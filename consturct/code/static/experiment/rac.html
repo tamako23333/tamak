@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5c4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>线圈 R_AC 实测记录 · Tamak Lab</title>
+<style>
+  :root{
+    --bg:#f4f6f7; --card:#fff; --ink:#11181c; --muted:#5b6b73;
+    --line:#dfe5e8; --accent:#0f5c4e; --accent-weak:#e6f2ef;
+    --warn:#a45b00; --warn-bg:#fff4e2; --bad:#a12626; --bad-bg:#fdecec;
+    --ok:#0f6b3d; --ok-bg:#e7f6ec;
+    --radius:12px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  header{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(160deg,#0f5c4e,#0a3f36); color:#fff;
+    padding:14px 16px calc(12px + 0px);
+    box-shadow:0 2px 10px rgba(0,0,0,.12);
+  }
+  header h1{font-size:17px; margin:0 0 2px; font-weight:650; letter-spacing:.02em}
+  header .sub{font-size:12px; opacity:.82}
+  .status{display:flex; gap:12px; margin-top:8px; font-size:12px; opacity:.95; flex-wrap:wrap}
+  .dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:#7ee2b8; margin-right:5px; vertical-align:1px}
+  main{max-width:760px; margin:0 auto; padding:14px 14px calc(28px + var(--safe-b))}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(15,30,40,.04);
+  }
+  .card h2{
+    font-size:15px; margin:0 0 10px; display:flex; align-items:center; gap:8px;
+    font-weight:650;
+  }
+  .card h2 .n{
+    flex:none; width:22px; height:22px; border-radius:50%;
+    background:var(--accent-weak); color:var(--accent);
+    font-size:12px; display:grid; place-items:center; font-weight:700;
+  }
+  h2 .tag{margin-left:auto; font-size:11px; font-weight:500; color:var(--muted)}
+  label{display:block; font-size:13px; color:var(--muted); margin-bottom:4px}
+  input[type=text],input[type=number],input[type=date],select,textarea{
+    width:100%; font:inherit; font-size:16px; color:var(--ink);
+    background:#fbfcfc; border:1px solid var(--line); border-radius:9px;
+    padding:10px 11px; min-height:44px; outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(15,92,78,.12); background:#fff}
+  textarea{min-height:60px; resize:vertical}
+  .grid{display:grid; gap:10px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:430px){.g3{grid-template-columns:1fr 1fr}}
+  .field{min-width:0}
+  .hint{font-size:12px; color:var(--muted); margin-top:4px}
+  .hint.warn{color:var(--warn)}
+  button{
+    font:inherit; font-size:15px; font-weight:600; border-radius:10px;
+    border:1px solid transparent; padding:11px 14px; min-height:46px; cursor:pointer;
+    background:var(--accent); color:#fff; width:100%;
+  }
+  button:active{transform:translateY(1px)}
+  button.secondary{background:#fff; color:var(--accent); border-color:var(--accent)}
+  button.ghost{background:#fff; color:var(--ink); border-color:var(--line)}
+  button.danger{background:#fff; color:var(--bad); border-color:#e6c4c4}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  .btnrow{display:grid; gap:8px; margin-top:10px}
+  .btnrow.two{grid-template-columns:1fr 1fr}
+  .btnrow.three{grid-template-columns:1fr 1fr 1fr}
+  .live{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+    background:var(--accent-weak); border-radius:10px; padding:10px; margin-top:10px;
+  }
+  .live .k{font-size:11px; color:#3d6b62; margin-bottom:2px}
+  .live .v{font-size:19px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; line-height:1.2}
+  .live .v small{font-size:11px; font-weight:500; color:#3d6b62}
+  .live.bad{background:var(--bad-bg)} .live.bad .v{color:var(--bad)}
+  .records{list-style:none; padding:0; margin:0}
+  .rec{
+    display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center;
+    padding:9px 2px; border-bottom:1px dashed var(--line);
+  }
+  .rec:last-child{border-bottom:0}
+  .rec .coil{
+    font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px;
+    background:#eef2f4; color:#33474f;
+  }
+  .rec .coil.rx{background:#eaf0fb; color:#28467e}
+  .rec .mainline{font-size:14px; font-variant-numeric:tabular-nums}
+  .rec .subline{font-size:11px; color:var(--muted); margin-top:1px}
+  .rec .del{
+    width:36px; height:36px; min-height:0; padding:0; border-radius:9px;
+    background:#fff; color:var(--bad); border:1px solid #ecd2d2; font-size:17px;
+  }
+  .empty{color:var(--muted); font-size:13px; text-align:center; padding:10px 0}
+  .filters{display:flex; gap:6px; margin-bottom:8px}
+  .filters button{
+    width:auto; min-height:34px; padding:5px 12px; font-size:12px; font-weight:600;
+    background:#fff; color:var(--muted); border:1px solid var(--line);
+  }
+  .filters button.on{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .fit{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px;
+    border:1px solid var(--line); border-radius:10px; padding:10px;
+  }
+  .fit .k{font-size:11px; color:var(--muted)}
+  .fit .v{font-size:17px; font-weight:700; font-variant-numeric:tabular-nums}
+  .verdict{margin-top:10px; padding:10px 12px; border-radius:10px; font-size:13px; line-height:1.55}
+  .verdict.ok{background:var(--ok-bg); color:var(--ok)}
+  .verdict.warn{background:var(--warn-bg); color:var(--warn)}
+  .verdict.bad{background:var(--bad-bg); color:var(--bad)}
+  .verdict.neutral{background:#eef2f4; color:#33474f}
+  table.ref{width:100%; border-collapse:collapse; font-size:12.5px; margin:6px 0}
+  table.ref th,table.ref td{border:1px solid var(--line); padding:5px 6px; text-align:center}
+  table.ref th{background:#f3f6f7; font-weight:600}
+  details.more{border-top:1px solid var(--line); margin-top:10px; padding-top:8px}
+  details.more summary{cursor:pointer; font-size:13px; color:var(--accent); font-weight:600; list-style:none}
+  details.more summary::-webkit-details-marker{display:none}
+  details.more summary::before{content:"＋ "; font-weight:700}
+  details.more[open] summary::before{content:"− "}
+  .check{
+    display:flex; gap:10px; align-items:flex-start; padding:8px 0;
+    border-bottom:1px dashed var(--line); font-size:14px; line-height:1.45;
+  }
+  .check:last-child{border-bottom:0}
+  .check input{width:22px; height:22px; min-height:0; margin:0; flex:none; accent-color:var(--accent); padding:0}
+  .check span small{display:block; color:var(--muted); font-size:12px}
+  .toast{
+    position:fixed; left:50%; bottom:calc(18px + var(--safe-b)); transform:translateX(-50%) translateY(20px);
+    background:#11181c; color:#fff; font-size:14px; padding:10px 16px; border-radius:999px;
+    opacity:0; pointer-events:none; transition:.22s; z-index:50; max-width:88vw; text-align:center;
+  }
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .footer{font-size:11px; color:var(--muted); text-align:center; margin-top:6px; line-height:1.6}
+  .warnbox{background:var(--warn-bg); color:var(--warn); border-radius:9px; padding:8px 10px; font-size:12.5px; margin-top:8px}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>线圈 R<sub>AC</sub> 实测记录</h1>
+  <div class="sub">谐振衰减法 · 100 kHz 口径 · 数据只存在这台设备上</div>
+  <div class="status">
+    <span><span class="dot"></span><span id="statusCount">已存 0 条</span></span>
+    <span id="statusSaved">尚未保存</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- 实验信息 -->
+  <section class="card">
+    <h2><span class="n">1</span>实验信息</h2>
+    <div class="grid g2">
+      <div class="field"><label for="mDate">日期</label><input type="date" id="mDate"></div>
+      <div class="field"><label for="mOperator">操作人</label><input type="text" id="mOperator" placeholder="姓名"></div>
+      <div class="field"><label for="mScope">示波器型号</label><input type="text" id="mScope" placeholder="如 DS2302A"></div>
+      <div class="field"><label for="mTemp">温度 ℃（起 / 止）</label>
+        <div class="grid g2"><input type="text" inputmode="decimal" id="mTempStart" placeholder="起"><input type="text" inputmode="decimal" id="mTempEnd" placeholder="止"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 录入 -->
+  <section class="card">
+    <h2><span class="n">2</span>录入一条测量</h2>
+    <div class="grid g3">
+      <div class="field"><label for="fCoil">线圈</label>
+        <select id="fCoil"><option value="TX">TX（14.0 μH）</option><option value="RX">RX（5.7 μH）</option></select>
+      </div>
+      <div class="field"><label for="fC">谐振电容</label>
+        <select id="fC">
+          <option value="0.68">0.68 μF · 684</option>
+          <option value="0.33">0.33 μF · 334</option>
+          <option value="0.22" selected>0.22 μF · 224</option>
+          <option value="0.10">0.10 μF · 104</option>
+          <option value="0.047">0.047 μF · 473</option>
+          <option value="0.47">0.47 μF · 474</option>
+        </select>
+      </div>
+      <div class="field"><label for="fN">周期数 N</label><input type="text" inputmode="numeric" id="fN" value="30"></div>
+      <div class="field"><label for="fT20">t₂₀（μs，20 个周期）</label><input type="text" inputmode="decimal" id="fT20" placeholder="例 220"></div>
+      <div class="field"><label for="fA0">A₀（mV）</label><input type="text" inputmode="decimal" id="fA0" placeholder="第 0 个峰"></div>
+      <div class="field"><label for="fAN">A_N（mV）</label><input type="text" inputmode="decimal" id="fAN" placeholder="第 N 个峰"></div>
+    </div>
+    <div class="hint" id="expectHint"></div>
+    <div class="field" style="margin-top:10px"><label for="fNote">备注（可选）</label><input type="text" id="fNote" placeholder="波形异常、换线、温度变化…"></div>
+
+    <div class="live" id="live" aria-live="polite">
+      <div><div class="k">f₀</div><div class="v" id="oF0">—<small> kHz</small></div></div>
+      <div><div class="k">Q</div><div class="v" id="oQ">—</div></div>
+      <div><div class="k">R</div><div class="v" id="oR">—<small> mΩ</small></div></div>
+    </div>
+    <div class="hint" id="calcHint"></div>
+
+    <div class="btnrow two">
+      <button id="btnSave" disabled>保存这条</button>
+      <button id="btnReset" class="ghost">清空输入</button>
+    </div>
+  </section>
+
+  <!-- 记录 -->
+  <section class="card">
+    <h2><span class="n">3</span>记录<span class="tag" id="recTag"></span></h2>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">全部</button>
+      <button data-f="TX">TX</button>
+      <button data-f="RX">RX</button>
+    </div>
+    <ul class="records" id="recList"></ul>
+    <div class="empty" id="recEmpty">还没有记录。填完一条点“保存这条”。</div>
+  </section>
+
+  <!-- 拟合 -->
+  <section class="card">
+    <h2><span class="n">4</span>拟合与判读<span class="tag">仅用 TX</span></h2>
+    <div id="fitBody">
+      <div class="empty">至少需要两个不同频点的 TX 数据才能拟合。</div>
+    </div>
+    <div id="verdict"></div>
+    <details class="more">
+      <summary>判读规则</summary>
+      <div class="hint" style="margin-top:8px">
+        拟合 R(f)=R<sub>dc</sub>+a·f²，截距 R<sub>dc</sub> 的几何预测为 80.2 mΩ。<br>
+        · 截距在 80.2 mΩ ±10% 内 → 测量链可信，R<sub>AC</sub>@100 kHz 取拟合插值。<br>
+        · 500 mΩ 量级 → 电容买错（电解 / X7R），换聚丙烯薄膜重测。<br>
+        · 100–150 mΩ → 引线过长或过细。<br>
+        · Q 随频率上升 → 匀质模型高估 R<sub>AC</sub>；Q 基本持平 → 匀质模型成立。<br>
+        · 实测落在 100–150 mΩ 属正常，写成“介于两模型之间”。
+      </div>
+    </details>
+  </section>
+
+  <!-- 检查清单 -->
+  <section class="card">
+    <h2><span class="n">5</span>现场清单</h2>
+    <details class="more" open>
+      <summary>拆线之前（不可逆）</summary>
+      <div id="checksPre"></div>
+    </details>
+    <details class="more">
+      <summary>电容验货（丝印须有 MKP/CBB21/CBB22）</summary>
+      <div id="checksCaps"></div>
+    </details>
+    <details class="more">
+      <summary>必拍 8 张照片</summary>
+      <div id="checksPhotos"></div>
+    </details>
+  </section>
+
+  <!-- 速查 -->
+  <section class="card">
+    <h2><span class="n">6</span>速查</h2>
+    <details class="more" open>
+      <summary>频点与预期 Q</summary>
+      <table class="ref">
+        <tr><th>电容</th><th>TX f₀</th><th>Q 利兹</th><th>Q 匀质</th><th>掉半周期 利兹/匀质</th></tr>
+        <tr><td>0.68 μF</td><td>51.6 kHz</td><td>56</td><td>44</td><td>12 / 10</td></tr>
+        <tr><td>0.33 μF</td><td>74.0 kHz</td><td>80</td><td>51</td><td>18 / 11</td></tr>
+        <tr><td>0.22 μF</td><td>90.7 kHz</td><td>97</td><td>53</td><td>21 / 12</td></tr>
+        <tr><td>0.10 μF</td><td>134.5 kHz</td><td>140</td><td>50</td><td>31 / 11</td></tr>
+        <tr><td>0.047 μF</td><td>196.2 kHz</td><td>194</td><td>42</td><td>43 / 9</td></tr>
+        <tr><td>RX 0.47 μF</td><td>97.2 kHz</td><td>72</td><td>51</td><td>—</td></tr>
+      </table>
+    </details>
+    <details class="more">
+      <summary>仪器设置</summary>
+      <div class="hint" style="margin-top:8px">
+        <b>DG1022</b>：方波 · 500 Hz · 20 Vpp · 偏置 0 · 输出阻抗 High-Z · CH1→47 kΩ<br>
+        <b>示波器</b>：DC · 探头 ×10（菜单也设 ×10）· 100 mV/div 起 · 500 μs/div · 边沿触发 CH1 · 平均 16–64 次
+      </div>
+    </details>
+    <details class="more">
+      <summary>异常速查</summary>
+      <table class="ref">
+        <tr><th>现象</th><th>先查</th></tr>
+        <tr><td>只有方波、无振荡</td><td>电容没接上 / 虚焊</td></tr>
+        <tr><td>振荡不衰减</td><td>R<sub>d</sub> 或接点短路了回路</td></tr>
+        <tr><td>读数小约 10 倍</td><td>探头柄与菜单 ×10 不一致</td></tr>
+        <tr><td>包络非指数</td><td>地线太长 / 探头未补偿</td></tr>
+        <tr><td>信号太小（A₀&lt;20 mV）</td><td>开平均 → 加幅度 → R<sub>d</sub> 换 22 kΩ</td></tr>
+        <tr><td>波形顶部削平</td><td>激励过大，降到 0.1–0.8 Vpp</td></tr>
+        <tr><td>读数漂移</td><td>触发不稳 / 温度变化（铜 +0.393%/℃）</td></tr>
+      </table>
+    </details>
+  </section>
+
+  <!-- 数据 -->
+  <section class="card">
+    <h2><span class="n">7</span>导出与备份</h2>
+    <div class="hint">数据存在本机浏览器里。换手机或清缓存前，先导出 JSON 或 CSV。</div>
+    <div class="btnrow two">
+      <button id="btnCsv" class="secondary">下载 CSV</button>
+      <button id="btnJson" class="secondary">下载 JSON</button>
+    </div>
+    <div class="btnrow two">
+      <button id="btnShare" class="ghost">分享汇总</button>
+      <button id="btnImport" class="ghost">导入 JSON</button>
+    </div>
+    <input type="file" id="fileImport" accept="application/json,.json">
+    <div class="btnrow">
+      <button id="btnClear" class="danger">清空全部数据</button>
+    </div>
+  </section>
+
+  <div class="footer">
+    页面：tamak.xyz/experiment/rac · 数据不上传服务器<br>
+    方法：Q=πN/ln(A₀/A_N)，R=ωL(1/Q−ωL/R_d)，L_TX=14.0 μH，L_RX=5.7 μH，R_d=47 kΩ
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "tamak.rac.lab.v1";
+  var L = { TX: 14.0e-6, RX: 5.7e-6 };
+  var RD = 47000;
+  var EXPECT = { TX: {0.68:51.6, 0.33:74.0, 0.22:90.7, 0.10:134.5, 0.047:196.2}, RX: {0.47:97.2} };
+
+  var state = {
+    meta: {date:"", operator:"", scope:"", tempStart:"", tempEnd:""},
+    checks: {},
+    records: []
+  };
+
+  var filter = "all";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var $$ = function(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+  }
+
+  function num(v){
+    if (v === null || v === undefined) return NaN;
+    var s = String(v).replace(/[，,]/g, ".").replace(/[^\d.\-+eE]/g, "").trim();
+    if (s === "" || s === "." || s === "-" || s === "+") return NaN;
+    return parseFloat(s);
+  }
+
+  function fmt(x, d){
+    if (!isFinite(x)) return "—";
+    return x.toFixed(d === undefined ? 1 : d);
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === "object") {
+          if (o.meta && typeof o.meta === "object") state.meta = Object.assign(state.meta, o.meta);
+          if (o.checks && typeof o.checks === "object") state.checks = o.checks;
+          if (Array.isArray(o.records)) state.records = o.records.filter(validRecord);
+        }
+      }
+    }catch(e){ /* 损坏就重来 */ }
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify(state));
+      $("statusSaved").textContent = "已保存 " + new Date().toLocaleTimeString("zh-CN", {hour:"2-digit", minute:"2-digit"});
+    }catch(e){
+      toast("本机存储不可用，请先导出备份");
+    }
+  }
+
+  function validRecord(r){
+    return r && (r.coil === "TX" || r.coil === "RX") &&
+      isFinite(Number(r.C)) && isFinite(Number(r.t20)) &&
+      isFinite(Number(r.A0)) && isFinite(Number(r.AN)) && isFinite(Number(r.N));
+  }
+
+  // ---------- 计算 ----------
+  function calc(coil, C, t20, A0, AN, N){
+    var out = {ok:false};
+    if (!(t20 > 0) || !(A0 > 0) || !(AN > 0) || !(N > 0) || !(A0 > AN)) return out;
+    var f0 = 20000 / t20;                 // kHz
+    var Q = Math.PI * N / Math.log(A0 / AN);
+    var w = 2 * Math.PI * f0 * 1000;      // rad/s
+    var wl = w * (L[coil] || L.TX);
+    var R = wl * (1 / Q - wl / RD);       // Ω
+    return {ok:true, f0:f0, Q:Q, wl:wl, R:R*1000}; // R in mΩ
+  }
+
+  // ---------- 录入 ----------
+  function readForm(){
+    var coil = $("fCoil").value;
+    var C = parseFloat($("fC").value);
+    var t20 = num($("fT20").value);
+    var A0 = num($("fA0").value);
+    var AN = num($("fAN").value);
+    var N = num($("fN").value);
+    return {coil:coil, C:C, t20:t20, A0:A0, AN:AN, N:N, note:$("fNote").value.trim()};
+  }
+
+  function updateLive(){
+    var v = readForm();
+    var r = calc(v.coil, v.C, v.t20, v.A0, v.AN, v.N);
+    var live = $("live");
+    if (!r.ok){
+      $("oF0").innerHTML = "—<small> kHz</small>";
+      $("oQ").textContent = "—";
+      $("oR").innerHTML = "—<small> mΩ</small>";
+      live.classList.remove("bad");
+      $("btnSave").disabled = true;
+      $("calcHint").textContent = "填齐 t₂₀、A₀、A_N、N，且 A₀ > A_N。";
+      $("calcHint").className = "hint";
+      return;
+    }
+    $("oF0").innerHTML = fmt(r.f0, 1) + "<small> kHz</small>";
+    $("oQ").textContent = fmt(r.Q, 1);
+    $("oR").innerHTML = fmt(r.R, 1) + "<small> mΩ</small>";
+    $("btnSave").disabled = false;
+
+    var bad = r.R <= 0 || r.Q < 5;
+    live.classList.toggle("bad", bad);
+    var msgs = [];
+    if (r.R <= 0) msgs.push("R ≤ 0：检查 A₀/A_N 与 N 的读数。");
+    if (r.Q < 5) msgs.push("Q 过低：检查是否靠近金属或电容类型不对。");
+    var exp = EXPECT[v.coil] && EXPECT[v.coil][v.C];
+    if (exp && Math.abs(r.f0 - exp) / exp > 0.15){
+      msgs.push("f₀ 偏离预期 " + exp + " kHz 超过 15%：确认电容值与线圈。");
+    }
+    $("calcHint").textContent = msgs.join(" ") || "计算正常，可以保存。";
+    $("calcHint").className = msgs.length ? "hint warn" : "hint";
+  }
+
+  function expectHint(){
+    var coil = $("fCoil").value;
+    var C = parseFloat($("fC").value);
+    var exp = EXPECT[coil] && EXPECT[coil][C];
+    if (!exp){
+      $("expectHint").textContent = coil === "RX"
+        ? "RX 只用 0.47 μF（预期 97.2 kHz）。"
+        : "该线圈没有这个电容的预期值。";
+      $("expectHint").className = "hint warn";
+      return;
+    }
+    $("expectHint").textContent = "本组合预期 f₀ ≈ " + exp + " kHz；实测偏离 >15% 会提示。";
+    $("expectHint").className = "hint";
+  }
+
+  function saveRecord(){
+    var v = readForm();
+    var r = calc(v.coil, v.C, v.t20, v.A0, v.AN, v.N);
+    if (!r.ok){ toast("数据不完整"); return; }
+    var rec = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      coil: v.coil, C: v.C, t20: v.t20, A0: v.A0, AN: v.AN, N: v.N,
+      f0: r.f0, Q: r.Q, R: r.R, note: v.note,
+      ts: new Date().toISOString()
+    };
+    state.records.push(rec);
+    save(); renderRecords(); renderFit();
+    $("fT20").value = ""; $("fA0").value = ""; $("fAN").value = ""; $("fNote").value = "";
+    updateLive(); $("fT20").focus();
+    toast("已保存：" + rec.coil + " · " + rec.C + " μF · " + fmt(rec.R, 1) + " mΩ");
+  }
+
+  // ---------- 记录列表 ----------
+  function renderRecords(){
+    var list = $("recList");
+    var rows = state.records.slice().reverse().filter(function(r){
+      return filter === "all" || r.coil === filter;
+    });
+    list.innerHTML = "";
+    $("recEmpty").style.display = rows.length ? "none" : "block";
+    $("recTag").textContent = state.records.length ? state.records.length + " 条" : "";
+    $("statusCount").textContent = "已存 " + state.records.length + " 条";
+    rows.forEach(function(r){
+      var li = document.createElement("li");
+      li.className = "rec";
+      var badge = document.createElement("span");
+      badge.className = "coil" + (r.coil === "RX" ? " rx" : "");
+      badge.textContent = r.coil;
+
+      var mid = document.createElement("div");
+      var main = document.createElement("div");
+      main.className = "mainline";
+      main.textContent = r.C + " μF · " + fmt(r.f0,1) + " kHz · Q " + fmt(r.Q,1) + " · R " + fmt(r.R,1) + " mΩ";
+      var sub = document.createElement("div");
+      sub.className = "subline";
+      sub.textContent = "t₂₀ " + r.t20 + " μs · A₀/A_N " + r.A0 + "/" + r.AN + " mV · N " + r.N +
+        (r.note ? " · " + r.note : "");
+      mid.appendChild(main); mid.appendChild(sub);
+
+      var del = document.createElement("button");
+      del.className = "del"; del.type = "button";
+      del.setAttribute("aria-label", "删除这条记录");
+      del.textContent = "×";
+      del.addEventListener("click", function(){
+        if (!confirm("删除这条记录？")) return;
+        state.records = state.records.filter(function(x){ return x.id !== r.id; });
+        save(); renderRecords(); renderFit(); toast("已删除");
+      });
+
+      li.appendChild(badge); li.appendChild(mid); li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+
+  // ---------- 拟合 ----------
+  function groupTX(){
+    var groups = {};
+    state.records.forEach(function(r){
+      if (r.coil !== "TX") return;
+      var key = String(r.C);
+      (groups[key] = groups[key] || []).push(r);
+    });
+    return Object.keys(groups).map(function(k){
+      var arr = groups[k];
+      var Qs = arr.map(function(r){return r.Q;}).sort(function(a,b){return a-b;});
+      var Rs = arr.map(function(r){return r.R;}).sort(function(a,b){return a-b;});
+      var f0s = arr.map(function(r){return r.f0;}).sort(function(a,b){return a-b;});
+      return {
+        C: parseFloat(k), n: arr.length,
+        f: median(f0s), Q: median(Qs), R: median(Rs),
+        spread: Rs.length > 1 && median(Rs) !== 0
+          ? (Rs[Rs.length-1] - Rs[0]) / Math.abs(median(Rs)) * 100 : 0
+      };
+    }).sort(function(a,b){ return a.f - b.f; });
+  }
+
+  function median(a){
+    if (!a.length) return NaN;
+    var m = Math.floor(a.length/2);
+    return a.length % 2 ? a[m] : (a[m-1] + a[m]) / 2;
+  }
+
+  function linfit(xs, ys){
+    var n = xs.length;
+    if (n < 2) return null;
+    var sx=0, sy=0, sxx=0, sxy=0;
+    for (var i=0;i<n;i++){ sx+=xs[i]; sy+=ys[i]; sxx+=xs[i]*xs[i]; sxy+=xs[i]*ys[i]; }
+    var den = n*sxx - sx*sx;
+    if (Math.abs(den) < 1e-30) return null;
+    var a = (n*sxy - sx*sy) / den;
+    var b = (sy - a*sx) / n;
+    return {slope:a, intercept:b};
+  }
+
+  function renderFit(){
+    var body = $("fitBody");
+    var verdict = $("verdict");
+    verdict.className = "verdict neutral";
+    verdict.textContent = "";
+    var g = groupTX();
+    if (g.length < 2){
+      body.innerHTML = '<div class="empty">至少需要两个不同频点的 TX 数据才能拟合。</div>';
+      if (g.length === 1){
+        verdict.className = "verdict neutral";
+        verdict.textContent = "当前只有 1 个 TX 频点（" + g[0].C + " μF，R " + fmt(g[0].R,1) + " mΩ）。再测一个频点即可拟合。";
+      }
+      return;
+    }
+
+    var xs = g.map(function(d){ var f=d.f*1000; return f*f; });
+    var ys = g.map(function(d){ return d.R; });
+    var fit = linfit(xs, ys);
+    if (!fit){
+      body.innerHTML = '<div class="empty">频点过于集中，无法拟合。</div>';
+      return;
+    }
+    var r100 = fit.intercept + fit.slope * 1e10;
+    var dev = (fit.intercept - 80.2) / 80.2 * 100;
+
+    body.innerHTML = "";
+    var grid = document.createElement("div");
+    grid.className = "fit";
+    [
+      ["R_dc 截距", fmt(fit.intercept,1) + " mΩ"],
+      ["几何预测", "80.2 mΩ"],
+      ["R_AC @100 kHz", fmt(r100,1) + " mΩ"],
+      ["截距偏差", fmt(dev,1) + " %"]
+    ].forEach(function(pair){
+      var d = document.createElement("div");
+      var k = document.createElement("div"); k.className="k"; k.textContent = pair[0];
+      var v = document.createElement("div"); v.className="v"; v.textContent = pair[1];
+      d.appendChild(k); d.appendChild(v); grid.appendChild(d);
+    });
+    body.appendChild(grid);
+
+    var tbl = document.createElement("table");
+    tbl.className = "ref";
+    var head = document.createElement("tr");
+    ["电容","n","f₀ kHz","Q（中位）","R mΩ（中位）","极差 %"].forEach(function(h){
+      var th = document.createElement("th"); th.textContent = h; head.appendChild(th);
+    });
+    tbl.appendChild(head);
+    g.forEach(function(d){
+      var tr = document.createElement("tr");
+      [d.C, d.n, fmt(d.f,1), fmt(d.Q,1), fmt(d.R,1), fmt(d.spread,1)].forEach(function(v){
+        var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+      });
+      tbl.appendChild(tr);
+    });
+    body.appendChild(tbl);
+
+    var first = g[0], last = g[g.length-1];
+    var trend = first.Q > 0 ? last.Q / first.Q : NaN;
+    var trendText = !isFinite(trend) ? "—"
+      : trend >= 1.3 ? "Q 随频率明显上升（利兹倾向）"
+      : trend <= 1.1 ? "Q 基本持平（匀质倾向）"
+      : "Q 介于两者之间";
+
+    if (Math.abs(dev) <= 10){
+      verdict.className = "verdict ok";
+      verdict.textContent = "测量链可信：截距 " + fmt(fit.intercept,1) + " mΩ，与几何预测 80.2 mΩ 相差 " + fmt(dev,1) + "%。"
+        + " R_AC@100 kHz = " + fmt(r100,1) + " mΩ。" + trendText + "。";
+    } else if (fit.intercept > 400){
+      verdict.className = "verdict bad";
+      verdict.textContent = "截距 " + fmt(fit.intercept,1) + " mΩ，偏高过多：先排查电容是否为聚丙烯薄膜（电解可达 500 mΩ 量级）。" + trendText + "。";
+    } else {
+      verdict.className = "verdict warn";
+      verdict.textContent = "截距 " + fmt(fit.intercept,1) + " mΩ，偏差 " + fmt(dev,1) + "%，超出 ±10%：检查引线长度（≤15 cm、≥1 mm² 绞合）、探头接地弹簧与电容类型。" + trendText + "。";
+    }
+  }
+
+  // ---------- 清单 ----------
+  var CHECKS = {
+    pre: [
+      ["p_geo", "量几何并在记录里登记", "TX 内径 60 / 外径 83 / 11 匝；RX 70 / 83 / 6 匝；偏差 >2 mm 停下查"],
+      ["p_desolder", "解焊 TX、RX 两颗线圈", "确认背面无铁氧体、无金属屏蔽"],
+      ["p_rxfar", "RX 移到 ≥30 cm 外并悬空", "开路线圈仍会产生涡流"],
+      ["p_camera", "相机就位", "准备拍 8 张照片"]
+    ],
+    caps: [
+      ["c_068", "0.68 μF（684）", "丝印有 MKP / CBB21 / CBB22，≥100 V"],
+      ["c_047", "0.47 μF（474）", "RX 单点用"],
+      ["c_033", "0.33 μF（334）", ""],
+      ["c_022", "0.22 μF（224）", "先跑通用这个"],
+      ["c_010", "0.10 μF（104）", ""],
+      ["c_0047", "0.047 μF（473，可选）", ""]
+    ],
+    photos: [
+      ["ph1","整体俯视（含刻度尺）","photo_01_setup_top.jpg"],
+      ["ph2","整体侧视","photo_02_setup_side.jpg"],
+      ["ph3","裸线圈特写","photo_03_coil.jpg"],
+      ["ph4","电容丝印","photo_04_cap.jpg"],
+      ["ph5","探头接地弹簧","photo_05_probe_gnd.jpg"],
+      ["ph6","90.7 kHz 完整衰减波形","photo_06_scope_90k.jpg"],
+      ["ph7","光标读 A₀ / A_N","photo_07_scope_cursor.jpg"],
+      ["ph8","四频点屏幕拼图","photo_08_scope_4freq.jpg"]
+    ]
+  };
+
+  function renderChecks(id, items){
+    var box = $(id);
+    box.innerHTML = "";
+    items.forEach(function(it){
+      var lab = document.createElement("label");
+      lab.className = "check";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!state.checks[it[0]];
+      cb.addEventListener("change", function(){
+        state.checks[it[0]] = cb.checked; save();
+      });
+      var span = document.createElement("span");
+      span.textContent = it[1];
+      if (it[2]){ var sm = document.createElement("small"); sm.textContent = it[2]; span.appendChild(sm); }
+      lab.appendChild(cb); lab.appendChild(span);
+      box.appendChild(lab);
+    });
+  }
+
+  // ---------- 导出 ----------
+  function csvCell(v){
+    var s = String(v === null || v === undefined ? "" : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function download(name, content, type){
+    var blob = new Blob([content], {type:type || "text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  function stamp(){
+    var d = new Date();
+    var p = function(n){ return String(n).padStart(2,"0"); };
+    return d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function exportCsv(){
+    if (!state.records.length){ toast("还没有记录"); return; }
+    var rows = [["时间","线圈","C(μF)","t20(μs)","f0(kHz)","A0(mV)","AN(mV)","N","Q","R(mΩ)","备注"]];
+    state.records.forEach(function(r){
+      rows.push([new Date(r.ts).toLocaleString("zh-CN"), r.coil, r.C, r.t20, fmt(r.f0,2), r.A0, r.AN, r.N, fmt(r.Q,2), fmt(r.R,2), r.note || ""]);
+    });
+    var g = groupTX();
+    if (g.length >= 2){
+      var fit = linfit(g.map(function(d){ var f=d.f*1000; return f*f; }), g.map(function(d){ return d.R; }));
+      if (fit){
+        rows.push([]);
+        rows.push(["拟合 R(f)=Rdc+a·f²"]);
+        rows.push(["Rdc(mΩ)", fmt(fit.intercept,2)]);
+        rows.push(["几何预测(mΩ)", "80.2"]);
+        rows.push(["a(Ω/Hz²)", (fit.slope/1000).toExponential(4)]);
+        rows.push(["R@100kHz(mΩ)", fmt(fit.intercept + fit.slope*1e10, 2)]);
+      }
+    }
+    var csv = "﻿" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+    download("rac_" + stamp() + ".csv", csv, "text/csv;charset=utf-8");
+    toast("CSV 已生成");
+  }
+
+  function exportJson(){
+    download("rac_" + stamp() + ".json", JSON.stringify(state, null, 2), "application/json");
+    toast("JSON 已生成");
+  }
+
+  function summaryText(){
+    var lines = ["线圈 R_AC 实测记录"];
+    var m = state.meta;
+    lines.push("日期：" + (m.date || "—") + "　操作人：" + (m.operator || "—") + "　示波器：" + (m.scope || "—"));
+    lines.push("温度：" + (m.tempStart || "—") + " → " + (m.tempEnd || "—") + " ℃");
+    lines.push("");
+    var g = groupTX();
+    if (g.length >= 2){
+      var fit = linfit(g.map(function(d){ var f=d.f*1000; return f*f; }), g.map(function(d){ return d.R; }));
+      if (fit){
+        lines.push("Rdc = " + fmt(fit.intercept,1) + " mΩ（几何 80.2，偏差 " + fmt((fit.intercept-80.2)/80.2*100,1) + "%）");
+        lines.push("R_AC@100kHz = " + fmt(fit.intercept + fit.slope*1e10,1) + " mΩ");
+        lines.push("");
+      }
+    }
+    lines.push("共 " + state.records.length + " 条：");
+    state.records.forEach(function(r){
+      lines.push([r.coil, r.C+"μF", "f0 "+fmt(r.f0,1)+"kHz", "Q "+fmt(r.Q,1), "R "+fmt(r.R,1)+"mΩ", r.note].filter(Boolean).join(" | "));
+    });
+    return lines.join("\n");
+  }
+
+  function shareSummary(){
+    if (!state.records.length){ toast("还没有记录"); return; }
+    var text = summaryText();
+    if (navigator.share){
+      navigator.share({title:"线圈 R_AC 实测记录", text:text}).catch(function(){});
+    } else if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("汇总已复制"); }, function(){ toast("复制失败"); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast("汇总已复制"); }catch(e){ toast("复制失败"); }
+      ta.remove();
+    }
+  }
+
+  // ---------- 导入 ----------
+  function importJson(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var o = JSON.parse(reader.result);
+        var incoming = [];
+        if (o && Array.isArray(o.records)) incoming = o.records.filter(validRecord);
+        else if (Array.isArray(o)) incoming = o.filter(validRecord);
+        else throw new Error("格式不符");
+        if (!incoming.length){ toast("文件里没有有效记录"); return; }
+        if (!confirm("导入 " + incoming.length + " 条记录？将替换当前全部数据。")) return;
+        state.records = incoming;
+        if (o.meta && typeof o.meta === "object") state.meta = Object.assign(state.meta, o.meta);
+        if (o.checks && typeof o.checks === "object") state.checks = o.checks;
+        save(); fillMeta(); renderChecks("checksPre", CHECKS.pre);
+        renderChecks("checksCaps", CHECKS.caps); renderChecks("checksPhotos", CHECKS.photos);
+        renderRecords(); renderFit();
+        toast("已导入 " + incoming.length + " 条");
+      }catch(e){ toast("导入失败：文件格式不对"); }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  // ---------- 元信息 ----------
+  function fillMeta(){
+    $("mDate").value = state.meta.date || "";
+    $("mOperator").value = state.meta.operator || "";
+    $("mScope").value = state.meta.scope || "";
+    $("mTempStart").value = state.meta.tempStart || "";
+    $("mTempEnd").value = state.meta.tempEnd || "";
+    if (!state.meta.date){
+      var d = new Date();
+      var p = function(n){ return String(n).padStart(2,"0"); };
+      state.meta.date = d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+      $("mDate").value = state.meta.date;
+    }
+  }
+
+  function bindMeta(){
+    [["mDate","date"],["mOperator","operator"],["mScope","scope"],["mTempStart","tempStart"],["mTempEnd","tempEnd"]].forEach(function(p){
+      $(p[0]).addEventListener("input", function(){
+        state.meta[p[1]] = this.value; save();
+      });
+    });
+  }
+
+  // ---------- 事件 ----------
+  function bind(){
+    ["fCoil","fC"].forEach(function(id){
+      $(id).addEventListener("change", function(){ expectHint(); updateLive(); });
+    });
+    ["fT20","fA0","fAN","fN"].forEach(function(id){
+      $(id).addEventListener("input", updateLive);
+    });
+    $("btnSave").addEventListener("click", saveRecord);
+    $("btnReset").addEventListener("click", function(){
+      $("fT20").value=""; $("fA0").value=""; $("fAN").value=""; $("fNote").value="";
+      updateLive();
+    });
+    $$("#filters button").forEach(function(b){
+      b.addEventListener("click", function(){
+        filter = b.getAttribute("data-f");
+        $$("#filters button").forEach(function(x){ x.classList.toggle("on", x === b); });
+        renderRecords();
+      });
+    });
+    $("btnCsv").addEventListener("click", exportCsv);
+    $("btnJson").addEventListener("click", exportJson);
+    $("btnShare").addEventListener("click", shareSummary);
+    $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
+    $("fileImport").addEventListener("change", function(){
+      if (this.files && this.files[0]) importJson(this.files[0]);
+      this.value = "";
+    });
+    $("btnClear").addEventListener("click", function(){
+      if (!state.records.length && !Object.keys(state.checks).length){ toast("已经是空的"); return; }
+      if (!confirm("清空全部记录与勾选？这会删除本机数据。")) return;
+      state.records = []; state.checks = {};
+      save(); renderRecords(); renderFit();
+      renderChecks("checksPre", CHECKS.pre);
+      renderChecks("checksCaps", CHECKS.caps);
+      renderChecks("checksPhotos", CHECKS.photos);
+      toast("已清空");
+    });
+    window.addEventListener("beforeunload", function(){ save(); });
+    document.addEventListener("visibilitychange", function(){ if (document.hidden) save(); });
+  }
+
+  // ---------- 启动 ----------
+  load();
+  fillMeta();
+  bindMeta();
+  bind();
+  renderChecks("checksPre", CHECKS.pre);
+  renderChecks("checksCaps", CHECKS.caps);
+  renderChecks("checksPhotos", CHECKS.photos);
+  expectHint();
+  updateLive();
+  renderRecords();
+  renderFit();
+  $("statusCount").textContent = "已存 " + state.records.length + " 条";
+})();
+</script>
+</body>
+</html>
