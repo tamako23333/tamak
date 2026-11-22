@@ -177,7 +177,10 @@
     <h2><span class="n">2</span>录入一条测量</h2>
     <div class="grid g3">
       <div class="field"><label for="fCoil">线圈</label>
-        <select id="fCoil"><option value="TX">TX（14.0 μH）</option><option value="RX">RX（5.7 μH）</option></select>
+        <select id="fCoil">
+          <option value="TX">TX · 发射端（大，11 匝 / 14.0 μH）</option>
+          <option value="RX">RX · 接收端（6 匝 / 5.7 μH）</option>
+        </select>
       </div>
       <div class="field"><label for="fC">谐振电容</label>
         <select id="fC">
@@ -265,7 +268,7 @@
     <details class="more" open>
       <summary>频点与预期 Q</summary>
       <table class="ref">
-        <tr><th>电容</th><th>TX f₀</th><th>Q 利兹</th><th>Q 匀质</th><th>掉半周期 利兹/匀质</th></tr>
+        <tr><th>电容</th><th>TX 发射 f₀</th><th>Q 利兹</th><th>Q 匀质</th><th>掉半周期 利兹/匀质</th></tr>
         <tr><td>0.68 μF</td><td>51.6 kHz</td><td>56</td><td>44</td><td>12 / 10</td></tr>
         <tr><td>0.33 μF</td><td>74.0 kHz</td><td>80</td><td>51</td><td>18 / 11</td></tr>
         <tr><td>0.22 μF</td><td>90.7 kHz</td><td>97</td><td>53</td><td>21 / 12</td></tr>
@@ -493,7 +496,7 @@
       li.className = "rec";
       var badge = document.createElement("span");
       badge.className = "coil" + (r.coil === "RX" ? " rx" : "");
-      badge.textContent = r.coil;
+      badge.textContent = r.coil === "RX" ? "RX 接收" : "TX 发射";
 
       var mid = document.createElement("div");
       var main = document.createElement("div");
@@ -640,7 +643,7 @@
   // ---------- 清单 ----------
   var CHECKS = {
     pre: [
-      ["p_geo", "量几何并在记录里登记", "TX 内径 60 / 外径 83 / 11 匝；RX 70 / 83 / 6 匝；偏差 >2 mm 停下查"],
+      ["p_geo", "量几何并在记录里登记", "TX 发射（大）：内径 60 / 外径 83 / 11 匝；RX 接收：70 / 83 / 6 匝；偏差 >2 mm 停下查"],
       ["p_desolder", "解焊 TX、RX 两颗线圈", "确认背面无铁氧体、无金属屏蔽"],
       ["p_rxfar", "RX 移到 ≥30 cm 外并悬空", "开路线圈仍会产生涡流"],
       ["p_camera", "相机就位", "准备拍 8 张照片"]
@@ -656,7 +659,7 @@
     photos: [
       ["ph1","整体俯视（含刻度尺）","photo_01_setup_top.jpg"],
       ["ph2","整体侧视","photo_02_setup_side.jpg"],
-      ["ph3","裸线圈特写","photo_03_coil.jpg"],
+      ["ph3","TX 发射线圈特写（大）","photo_03_coil.jpg"],
       ["ph4","电容丝印","photo_04_cap.jpg"],
       ["ph5","探头接地弹簧","photo_05_probe_gnd.jpg"],
       ["ph6","90.7 kHz 完整衰减波形","photo_06_scope_90k.jpg"],
@@ -710,9 +713,10 @@
 
   function exportCsv(){
     if (!state.records.length){ toast("还没有记录"); return; }
-    var rows = [["时间","线圈","C(μF)","t20(μs)","f0(kHz)","A0(mV)","AN(mV)","N","Q","R(mΩ)","备注"]];
+    var rows = [["时间","线圈","端","C(μF)","t20(μs)","f0(kHz)","A0(mV)","AN(mV)","N","Q","R(mΩ)","备注"]];
     state.records.forEach(function(r){
-      rows.push([new Date(r.ts).toLocaleString("zh-CN"), r.coil, r.C, r.t20, fmt(r.f0,2), r.A0, r.AN, r.N, fmt(r.Q,2), fmt(r.R,2), r.note || ""]);
+      rows.push([new Date(r.ts).toLocaleString("zh-CN"), r.coil, r.coil === "TX" ? "发射端" : "接收端",
+        r.C, r.t20, fmt(r.f0,2), r.A0, r.AN, r.N, fmt(r.Q,2), fmt(r.R,2), r.note || ""]);
     });
     var g = groupTX();
     if (g.length >= 2){
@@ -753,7 +757,7 @@
     }
     lines.push("共 " + state.records.length + " 条：");
     state.records.forEach(function(r){
-      lines.push([r.coil, r.C+"μF", "f0 "+fmt(r.f0,1)+"kHz", "Q "+fmt(r.Q,1), "R "+fmt(r.R,1)+"mΩ", r.note].filter(Boolean).join(" | "));
+      lines.push([r.coil === "TX" ? "TX 发射" : "RX 接收", r.C+"μF", "f0 "+fmt(r.f0,1)+"kHz", "Q "+fmt(r.Q,1), "R "+fmt(r.R,1)+"mΩ", r.note].filter(Boolean).join(" | "));
     });
     return lines.join("\n");
   }
