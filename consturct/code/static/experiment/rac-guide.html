@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5c4e">
+<title>线圈 R_AC 实测 · 小白图文说明书</title>
+<style>
+  :root{
+    --bg:#f4f6f7; --card:#fff; --ink:#11181c; --muted:#5b6b73;
+    --line:#dfe5e8; --accent:#0f5c4e; --accent-weak:#e6f2ef;
+    --warn:#a45b00; --warn-bg:#fff4e2; --bad:#a12626; --bad-bg:#fdecec;
+    --ok:#0f6b3d; --ok-bg:#e7f6ec;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(160deg,#0f5c4e,#0a3f36); color:#fff; padding:18px 16px 16px}
+  header h1{font-size:19px; margin:0 0 4px; font-weight:650}
+  header p{font-size:13px; margin:0; opacity:.85}
+  header .back{display:inline-block; margin-top:10px; color:#cfe9e3; font-size:13px; text-decoration:none; border-bottom:1px solid rgba(207,233,227,.5)}
+  main{max-width:760px; margin:0 auto; padding:14px 14px 40px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:15px; margin-bottom:12px; box-shadow:0 1px 2px rgba(15,30,40,.04)}
+  .card h2{font-size:16px; margin:0 0 10px; font-weight:650; display:flex; gap:8px; align-items:center}
+  .card h2 .n{flex:none; width:24px; height:24px; border-radius:50%; background:var(--accent-weak);
+    color:var(--accent); font-size:13px; display:grid; place-items:center; font-weight:700}
+  .card h3{font-size:14px; margin:14px 0 6px}
+  p{margin:0 0 9px}
+  .lead{font-size:15px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  ul,ol{margin:0 0 9px; padding-left:22px}
+  li{margin:0 0 5px}
+  b{font-weight:700}
+  .term{display:grid; gap:8px; margin-top:4px}
+  .term .row{border:1px solid var(--line); border-radius:9px; padding:9px 11px}
+  .term .t{font-weight:700; font-size:14px}
+  .term .t em{font-style:normal; color:var(--accent); font-size:12px; margin-left:6px}
+  .term .d{font-size:13.5px; color:#33474f; margin-top:2px}
+  .see{background:var(--ok-bg); color:var(--ok); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .see b{color:var(--ok)}
+  .warnbox{background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .badbox{background:var(--bad-bg); color:var(--bad); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .note{background:#eef2f4; border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0; color:#33474f}
+  figure{margin:12px 0; background:#fbfcfc; border:1px solid var(--line); border-radius:10px; padding:8px}
+  figure svg{display:block; width:100%; height:auto}
+  figcaption{font-size:12.5px; color:var(--muted); margin-top:6px; text-align:center}
+  table{width:100%; border-collapse:collapse; font-size:13px; margin:8px 0}
+  th,td{border:1px solid var(--line); padding:6px 7px; text-align:left; vertical-align:top}
+  th{background:#f3f6f7; font-weight:600}
+  td.c,th.c{text-align:center}
+  .step{display:flex; gap:10px; margin:0 0 12px}
+  .step .no{flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff;
+    font-size:13px; font-weight:700; display:grid; place-items:center; margin-top:1px}
+  .step .body{flex:1; min-width:0}
+  .step .body .h{font-weight:700; font-size:14.5px; margin-bottom:3px}
+  .step .body .x{font-size:13.5px; color:#33474f}
+  .cta{display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none;
+    border-radius:10px; padding:12px; font-weight:700; margin:12px 0 4px}
+  .cta.secondary{background:#fff; color:var(--accent); border:1px solid var(--accent)}
+  .kbd{display:inline-block; border:1px solid #c9d2d6; border-bottom-width:2px; border-radius:5px;
+    padding:1px 6px; font-size:12.5px; background:#fff; font-family:ui-monospace,Consolas,monospace}
+  .tag{display:inline-block; background:var(--accent-weak); color:var(--accent); border-radius:999px;
+    padding:1px 9px; font-size:12px; font-weight:600; margin-left:6px}
+  .toc{display:grid; gap:6px}
+  .toc a{color:var(--accent); text-decoration:none; font-size:14px; border-bottom:1px dashed var(--line); padding:5px 0}
+  .footer{font-size:12px; color:var(--muted); text-align:center; margin-top:12px; line-height:1.7}
+  @media(max-width:430px){table{font-size:12.5px} th,td{padding:5px 5px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>线圈 R<sub>AC</sub> 实测 · 小白图文说明书</h1>
+  <p>从接线到读数，每一步都写清楚“应该看到什么”</p>
+  <a class="back" href="/experiment/rac">← 打开记录表</a>
+</header>
+
+<main>
+
+<section class="card">
+  <h2><span class="n">0</span>先用 1 分钟看懂这个实验</h2>
+  <p class="lead">线圈不是纯电感，它在 100 kHz 下有一个“交流电阻” R<sub>AC</sub>。这个电阻越小，无线供电效率越高。</p>
+  <p>现在的麻烦是：仿真算出来是 <b>167 mΩ</b>，另一套理论算出来是 <b>82 mΩ</b>，差了一倍。谁对？只能测。</p>
+  <p>测法是：给线圈并联一个电容，让它自己“来回振荡”，然后看振荡<b>衰减得多快</b>。衰减快 = 电阻大；衰减慢 = 电阻小。用示波器读出衰减速度，就能反算出 R<sub>AC</sub>。</p>
+  <div class="note">你不需要懂公式。你只需要在示波器上数几个数、读几个高度，剩下的计算由记录表自动完成。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">1</span>先认识 6 个词</h2>
+  <div class="term">
+    <div class="row"><div class="t">周期数 N <em>你要数的“间隔数”</em></div>
+    <div class="d">从第 0 个波峰开始，往后数到第 N 个波峰。中间隔了几个周期，N 就是几。例如第 0 个峰和第 8 个峰之间隔了 8 个周期，N = 8。</div></div>
+    <div class="row"><div class="t">t₂₀ <em>20 个周期一共多长时间</em></div>
+    <div class="d">用示波器光标量 20 个完整周期，读出的时间（微秒）。它只用来算频率，和 N 是两回事。</div></div>
+    <div class="row"><div class="t">A₀ <em>第 0 个波峰有多高</em></div>
+    <div class="d">方波边沿之后，第一个明显的波峰，从中心线量到峰顶，单位 mV。</div></div>
+    <div class="row"><div class="t">A_N <em>第 N 个波峰有多高</em></div>
+    <div class="d">数到第 N 个波峰时的高度，同样从中心线量到峰顶，单位 mV。</div></div>
+    <div class="row"><div class="t">Q <em>衰减快慢的分数</em></div>
+    <div class="d">Q 越大，衰减越慢。记录表用 Q = πN / ln(A₀/A_N) 自动算，你不用手算。</div></div>
+    <div class="row"><div class="t">R<sub>AC</sub> <em>最后要得到的电阻</em></div>
+    <div class="d">记录表用 Q、频率和线圈电感自动算，单位 mΩ。TX 发射线圈用电感 14.0 μH，RX 接收线圈用 5.7 μH。</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="n">2</span>动手前：把东西摆齐</h2>
+  <table>
+    <tr><th style="width:34%">要用的</th><th>要求</th></tr>
+    <tr><td>示波器</td><td>2 通道，带宽 ≥5 MHz 就够；要有 <b>平均采集（Averaging）</b></td></tr>
+    <tr><td>探头</td><td>示波器标配的 10× 无源探头，必须带 <b>接地弹簧</b></td></tr>
+    <tr><td>信号源</td><td>RIGOL DG1022，能出方波</td></tr>
+    <tr><td>谐振电容</td><td>聚丙烯薄膜：0.68 / 0.33 / 0.22 / 0.10 μF（0.047 可选）；RX 用 0.47 μF。<b>丝印必须有 MKP 或 CBB21/CBB22</b></td></tr>
+    <tr><td>隔离电阻</td><td>47 kΩ，金属膜，1/4 W，1%</td></tr>
+    <tr><td>引线</td><td>1 mm² 铜线，每根 ≤15 cm，两根绞在一起</td></tr>
+    <tr><td>垫块</td><td>纸箱 / 泡沫 / 木块，把线圈架空；<b>不能有金属</b></td></tr>
+    <tr><td>其他</td><td>卡尺或钢尺、焊台、手机（拍照）</td></tr>
+  </table>
+  <div class="badbox"><b>不要买 LCR 表。</b>这个实验不需要。唯一必须看准的是电容丝印：买成电解电容或 X7R 陶瓷，测出来的数会完全错。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>接线：一共只有 6 个接点</h2>
+  <figure class="portrait">
+    <svg viewBox="0 0 420 620" role="img" aria-label="接线示意图">
+      <rect x="0" y="0" width="420" height="620" fill="none"/>
+      <!-- DG1022 -->
+      <rect x="18" y="40" width="142" height="90" rx="9" fill="#fff" stroke="#33474f" stroke-width="2"/>
+      <text x="89" y="74" font-size="18" text-anchor="middle" font-weight="700" fill="#11181c">DG1022</text>
+      <text x="89" y="96" font-size="13" text-anchor="middle" fill="#5b6b73">CH1 方波</text>
+      <text x="89" y="116" font-size="13" text-anchor="middle" fill="#5b6b73">500 Hz / 20 Vpp</text>
+      <!-- red signal -->
+      <path d="M160 65 L196 65" fill="none" stroke="#c0392b" stroke-width="3"/>
+      <rect x="196" y="51" width="44" height="28" fill="#fff" stroke="#c0392b" stroke-width="2.5"/>
+      <path d="M240 65 L350 65 L350 140" fill="none" stroke="#c0392b" stroke-width="3"/>
+      <text x="218" y="43" font-size="15" text-anchor="middle" fill="#c0392b" font-weight="700">47 kΩ</text>
+      <!-- black ground -->
+      <path d="M60 130 L60 580 L350 580 L350 476" fill="none" stroke="#333" stroke-width="3"/>
+      <!-- loop -->
+      <path d="M90 140 L350 140" fill="none" stroke="#c0392b" stroke-width="3"/>
+      <path d="M90 470 L350 470" fill="none" stroke="#333" stroke-width="3"/>
+      <!-- coil -->
+      <path d="M90 140 L90 160" fill="none" stroke="#8a5a2b" stroke-width="3"/>
+      <path d="M90 160 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5 q-20 8.75 0 17.5" fill="none" stroke="#8a5a2b" stroke-width="3"/>
+      <path d="M90 370 L90 470" fill="none" stroke="#8a5a2b" stroke-width="3"/>
+      <text x="42" y="278" font-size="15" fill="#8a5a2b" font-weight="700">线圈</text>
+      <!-- capacitor -->
+      <path d="M350 140 L350 268" fill="none" stroke="#333" stroke-width="3"/>
+      <line x1="324" y1="268" x2="376" y2="268" stroke="#333" stroke-width="4"/>
+      <line x1="324" y1="282" x2="376" y2="282" stroke="#333" stroke-width="4"/>
+      <path d="M350 282 L350 470" fill="none" stroke="#333" stroke-width="3"/>
+      <text x="356" y="260" font-size="15" fill="#33474f" font-weight="700">电容</text>
+      <!-- nodes -->
+      <circle cx="350" cy="140" r="7" fill="#c0392b"/>
+      <circle cx="350" cy="470" r="7" fill="#333"/>
+      <text x="362" y="134" font-size="18" fill="#c0392b" font-weight="700">A</text>
+      <text x="362" y="496" font-size="18" fill="#333" font-weight="700">B</text>
+      <!-- probe -->
+      <rect x="182" y="250" width="56" height="110" rx="12" fill="#e8f0fe" stroke="#1f6feb" stroke-width="2.5"/>
+      <text x="210" y="310" font-size="14" text-anchor="middle" fill="#1f6feb" font-weight="700">探头</text>
+      <path d="M210 250 L210 140" fill="none" stroke="#1f6feb" stroke-width="3"/>
+      <circle cx="210" cy="140" r="5" fill="#1f6feb"/>
+      <text x="220" y="130" font-size="13" fill="#1f6feb" font-weight="700">探头尖 → A</text>
+      <path d="M238 300 L268 300 L268 470" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <path d="M268 430 l-10 6 l10 6 l-10 6 l10 6" fill="none" stroke="#1f6feb" stroke-width="2.5"/>
+      <text x="274" y="452" font-size="13" fill="#1f6feb" font-weight="700">地弹簧 → B</text>
+      <!-- legend -->
+      <text x="20" y="606" font-size="12.5" fill="#5b6b73">红线 = 信号　黑线 = 地　蓝线 = 探头　棕线 = 线圈</text>
+    </svg>
+    <figcaption>图 1　接线总图：只有 A、B 两个节点</figcaption>
+  </figure>
+
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">先别通电，把两个线圈解焊下来</div>
+    <div class="x">TX 是发射端、大线圈（11 匝）；RX 是接收端（6 匝）。拆之前先用卡尺量：TX 内径 60 / 外径 83 / 11 匝；RX 内径 70 / 外径 83 / 6 匝。偏差超过 2 mm 就先停下检查。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">把被测线圈（先测 TX）焊到 A、B 两点</div>
+    <div class="x">线圈两端各接一根 ≤15 cm 的粗铜线，分别焊到 A 和 B。<b>必须焊，不能用鳄鱼夹</b>——夹子的接触电阻有 10–20 mΩ，会把 80 mΩ 的线圈电阻污染掉一大截。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">把电容焊到 A、B 两点</div>
+    <div class="x">电容没有正负极，两脚分别焊到 A 和 B，和线圈并联。先装 0.22 μF，用它把整套装置调通。</div></div></div>
+  <div class="step"><div class="no">4</div><div class="body"><div class="h">接信号源：红夹 → 47 kΩ → A；黑夹 → B</div>
+    <div class="x">DG1022 的 CH1 红夹接 47 kΩ 一端，47 kΩ 另一端接 A；黑夹直接接 B。这根 47 kΩ 只是“轻轻踢一下”回路，让它可以自由衰减，不参与谐振。</div></div></div>
+  <div class="step"><div class="no">5</div><div class="body"><div class="h">接探头：探针 → A，接地弹簧 → B</div>
+    <div class="x"><b>一定要用接地弹簧，不要用长鳄鱼夹地线。</b>长地线在 100 kHz 以上会振铃，波形会失真。示波器探头柄拨到 ×10，示波器菜单里也设成 ×10。</div></div></div>
+  <div class="step"><div class="no">6</div><div class="body"><div class="h">把 RX 移到 30 cm 外，线圈架空</div>
+    <div class="x">被测线圈用纸箱/泡沫垫高 ≥100 mm，离示波器、信号源、金属架 ≥150 mm。另一颗线圈虽然没接线，但开路的线圈仍会吸收能量，必须移远。</div></div></div>
+
+  <div class="see"><b>接完检查：</b>整个回路只有 A、B 两个节点；电容和线圈都焊在这两点上；探头跨在 A、B 上；回路是浮地的，不要再把任何一点接到大地。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">4</span>调示波器：照这张表设</h2>
+  <table>
+    <tr><th style="width:38%">项目</th><th>设置</th></tr>
+    <tr><td>CH1 耦合</td><td>DC</td></tr>
+    <tr><td>探头倍率</td><td>探头柄 <b>×10</b>，示波器菜单里也设 <b>10×</b></td></tr>
+    <tr><td>垂直档位</td><td>先 100 mV/div，看到波形后再调</td></tr>
+    <tr><td>时基</td><td>先 500 μs/div</td></tr>
+    <tr><td>触发</td><td>边沿触发，源 CH1，电平取波形中间，Auto / Normal</td></tr>
+    <tr><td>采集模式</td><td><b>Averaging，16–64 次</b></td></tr>
+  </table>
+  <div class="see"><b>应该看到：</b>屏幕上是一段一段分开的“衰减振荡”——方波每跳变一次，就出现一串越来越小的波，大约 500–800 μs 后消失，然后安静，等下一次跳变。两段之间是平的。</div>
+  <div class="warnbox"><b>看不到波？</b>先按顺序查：① 电容是不是虚焊；② 探头倍率两处是否一致；③ 垂直档位是不是太大；④ 触发源是不是 CH1。详细排查见第 9 节。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">5</span>调信号源 DG1022</h2>
+  <table>
+    <tr><th style="width:38%">项目</th><th>设置</th></tr>
+    <tr><td>波形</td><td><b>方波</b>（Square），不能用正弦</td></tr>
+    <tr><td>频率</td><td>500 Hz</td></tr>
+    <tr><td>幅度</td><td>20 Vpp</td></tr>
+    <tr><td>直流偏置</td><td>0 V</td></tr>
+    <tr><td>输出阻抗</td><td><b>High-Z</b></td></tr>
+    <tr><td>输出</td><td>CH1 → 47 kΩ</td></tr>
+  </table>
+  <p class="small muted">为什么用方波：方波的“边沿”相当于踢一下，回路会按自己的频率振荡。这样不需要让信号源频率去对准谐振频率，电容买偏 5% 也没关系。</p>
+  <div class="see"><b>30 秒自检：</b>先不接谐振回路，把探头接在 47 kΩ 的输入端，看示波器上的幅度是不是你设的值。顺便确认探头倍率和 High-Z 两个设置都对。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">6</span>第一次测量：只测 0.22 μF 这一点</h2>
+  <p>装 0.22 μF 时，TX 的振荡频率应该在 <b>90.7 kHz</b> 左右。先只把这一点测通，不要急着换电容。</p>
+
+  <h3>6.1　先量 t₂₀（用来算频率）</h3>
+  <figure>
+    <svg viewBox="0 0 390 320" role="img" aria-label="t20 测量示意">
+      <rect x="0" y="0" width="390" height="320" fill="none"/>
+      <line x1="24" y1="190" x2="378" y2="190" stroke="#c9d2d6" stroke-width="1.5"/>
+      <polyline points="35,190.0 36,170.1 37,153.2 38,142.0 39,138.0 40,142.0 41,153.2 42,170.1 43,190.0 44,209.9 45,226.8 46,238.0 47,242.0 48,238.0 49,226.8 50,209.9 51,190.0 52,170.1 53,153.2 54,142.0 55,138.0 56,142.0 57,153.2 58,170.1 59,190.0 60,209.9 61,226.8 62,238.0 63,242.0 64,238.0 65,226.8 66,209.9 67,190.0 68,170.1 69,153.2 70,142.0 71,138.0 72,142.0 73,153.2 74,170.1 75,190.0 76,209.9 77,226.8 78,238.0 79,242.0 80,238.0 81,226.8 82,209.9 83,190.0 84,170.1 85,153.2 86,142.0 87,138.0 88,142.0 89,153.2 90,170.1 91,190.0 92,209.9 93,226.8 94,238.0 95,242.0 96,238.0 97,226.8 98,209.9 99,190.0 100,170.1 101,153.2 102,142.0 103,138.0 104,142.0 105,153.2 106,170.1 107,190.0 108,209.9 109,226.8 110,238.0 111,242.0 112,238.0 113,226.8 114,209.9 115,190.0 116,170.1 117,153.2 118,142.0 119,138.0 120,142.0 121,153.2 122,170.1 123,190.0 124,209.9 125,226.8 126,238.0 127,242.0 128,238.0 129,226.8 130,209.9 131,190.0 132,170.1 133,153.2 134,142.0 135,138.0 136,142.0 137,153.2 138,170.1 139,190.0 140,209.9 141,226.8 142,238.0 143,242.0 144,238.0 145,226.8 146,209.9 147,190.0 148,170.1 149,153.2 150,142.0 151,138.0 152,142.0 153,153.2 154,170.1 155,190.0 156,209.9 157,226.8 158,238.0 159,242.0 160,238.0 161,226.8 162,209.9 163,190.0 164,170.1 165,153.2 166,142.0 167,138.0 168,142.0 169,153.2 170,170.1 171,190.0 172,209.9 173,226.8 174,238.0 175,242.0 176,238.0 177,226.8 178,209.9 179,190.0 180,170.1 181,153.2 182,142.0 183,138.0 184,142.0 185,153.2 186,170.1 187,190.0 188,209.9 189,226.8 190,238.0 191,242.0 192,238.0 193,226.8 194,209.9 195,190.0 196,170.1 197,153.2 198,142.0 199,138.0 200,142.0 201,153.2 202,170.1 203,190.0 204,209.9 205,226.8 206,238.0 207,242.0 208,238.0 209,226.8 210,209.9 211,190.0 212,170.1 213,153.2 214,142.0 215,138.0 216,142.0 217,153.2 218,170.1 219,190.0 220,209.9 221,226.8 222,238.0 223,242.0 224,238.0 225,226.8 226,209.9 227,190.0 228,170.1 229,153.2 230,142.0 231,138.0 232,142.0 233,153.2 234,170.1 235,190.0 236,209.9 237,226.8 238,238.0 239,242.0 240,238.0 241,226.8 242,209.9 243,190.0 244,170.1 245,153.2 246,142.0 247,138.0 248,142.0 249,153.2 250,170.1 251,190.0 252,209.9 253,226.8 254,238.0 255,242.0 256,238.0 257,226.8 258,209.9 259,190.0 260,170.1 261,153.2 262,142.0 263,138.0 264,142.0 265,153.2 266,170.1 267,190.0 268,209.9 269,226.8 270,238.0 271,242.0 272,238.0 273,226.8 274,209.9 275,190.0 276,170.1 277,153.2 278,142.0 279,138.0 280,142.0 281,153.2 282,170.1 283,190.0 284,209.9 285,226.8 286,238.0 287,242.0 288,238.0 289,226.8 290,209.9 291,190.0 292,170.1 293,153.2 294,142.0 295,138.0 296,142.0 297,153.2 298,170.1 299,190.0 300,209.9 301,226.8 302,238.0 303,242.0 304,238.0 305,226.8 306,209.9 307,190.0 308,170.1 309,153.2 310,142.0 311,138.0 312,142.0 313,153.2 314,170.1 315,190.0 316,209.9 317,226.8 318,238.0 319,242.0 320,238.0 321,226.8 322,209.9 323,190.0 324,170.1 325,153.2 326,142.0 327,138.0 328,142.0 329,153.2 330,170.1 331,190.0 332,209.9 333,226.8 334,238.0 335,242.0 336,238.0 337,226.8 338,209.9 339,190.0 340,170.1 341,153.2 342,142.0 343,138.0 344,142.0 345,153.2 346,170.1 347,190.0 348,209.9 349,226.8 350,238.0 351,242.0 352,238.0 353,226.8 354,209.9 355,190.0" fill="none" stroke="#e0a800" stroke-width="2"/>
+      <line x1="35" y1="118" x2="35" y2="190" stroke="#1f6feb" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <line x1="355" y1="118" x2="355" y2="190" stroke="#1f6feb" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <line x1="35" y1="128" x2="355" y2="128" stroke="#1f6feb" stroke-width="1.5"/>
+      <path d="M35 122 L35 134 M355 122 L355 134" stroke="#1f6feb" stroke-width="1.5"/>
+      <text x="195" y="114" font-size="14" text-anchor="middle" fill="#1f6feb" font-weight="700">t₂₀ = 20 个周期的时间</text>
+      <text x="35" y="262" font-size="12" text-anchor="middle" fill="#5b6b73">起点</text>
+      <text x="355" y="262" font-size="12" text-anchor="middle" fill="#5b6b73">终点</text>
+      <text x="195" y="286" font-size="12.5" text-anchor="middle" fill="#5b6b73">用两个光标夹住 20 个完整周期，读 Δt（μs）</text>
+      <text x="195" y="307" font-size="12.5" text-anchor="middle" fill="#5b6b73">不要只量 1 个周期，误差太大</text>
+    </svg>
+    <figcaption>图 2　t₂₀ 的读法：量 20 个完整周期（示意，实际幅度会逐渐变小）</figcaption>
+  </figure>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">把时基调到能看见 20 个周期</div>
+    <div class="x">如果 500 μs/div 只看到几个波，就把时基调小（例如 200 μs/div），直到屏幕上能数出 20 个完整周期。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">打开光标（Cursor）→ 时间测量</div>
+    <div class="x">把光标 1 放在第一个波峰的顶点，光标 2 放在第 21 个波峰的顶点（这样中间正好 20 个周期）。读 Δt。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">把 Δt 填进记录表的 t₂₀</div>
+    <div class="x">例如读数是 220.5 μs，就填 220.5。记录表会自动算出 f₀ ≈ 90.7 kHz。如果算出来和预期差很多，先检查电容值和探头倍率。</div></div></div>
+  <div class="see"><b>应该看到：</b>0.22 μF 时 f₀ 在 90.7 kHz 附近（±15% 内都正常，记录表会提示）。</div>
+
+  <h3>6.2　再量 A₀ 和 A_N（用来算 Q）</h3>
+  <figure>
+    <svg viewBox="0 0 390 330" role="img" aria-label="A0 与 AN 测量示意">
+      <rect x="0" y="0" width="390" height="330" fill="none"/>
+      <line x1="20" y1="200" x2="380" y2="200" stroke="#c9d2d6" stroke-width="1.5"/>
+      <polyline points="30,200.0 32,177.4 34,157.5 36,142.5 38,133.8 40,132.4 42,138.3 44,150.7 46,168.3 48,189.1 50,210.8 52,231.1 54,247.7 56,259.1 58,263.9 60,261.7 62,253.0 64,238.6 66,220.3 68,200.0 70,180.0 72,162.3 74,149.0 76,141.3 78,140.1 80,145.3 82,156.3 84,171.9 86,190.3 88,209.6 90,227.6 92,242.3 94,252.4 96,256.6 98,254.7 100,247.0 102,234.3 104,218.0 106,200.0 108,182.2 110,166.6 112,154.8 114,148.0 116,146.8 118,151.4 120,161.2 122,175.1 124,191.4 126,208.5 128,224.4 130,237.6 132,246.5 134,250.2 136,248.6 138,241.7 140,230.4 142,216.0 144,200.0 146,184.2 148,170.4 150,159.9 152,153.8 154,152.8 156,156.9 158,165.6 160,177.9 162,192.4 164,207.5 166,221.7 168,233.3 170,241.2 172,244.6 174,243.1 176,237.0 178,226.9 180,214.2 182,200.0 184,186.0 186,173.7 188,164.4 190,159.1 192,158.2 194,161.8 196,169.5 198,180.4 200,193.3 202,206.7 204,219.2 206,229.5 208,236.5 210,239.5 212,238.2 214,232.8 216,223.9 218,212.6 220,200.0 222,187.6 224,176.7 226,168.4 228,163.7 230,162.9 232,166.1 234,173.0 236,182.6 238,194.0 240,205.9 242,217.1 244,226.2 246,232.4 248,235.0 250,233.9 252,229.1 254,221.2 256,211.1 258,200.0 260,189.0 262,179.3 264,172.0 266,167.8 268,167.1 270,170.0 272,176.0 274,184.6 276,194.7 278,205.3 280,215.1 282,223.2 284,228.7 286,231.1 288,230.0 290,225.8 292,218.8 294,209.9 296,200.0 298,190.2 300,181.7 302,175.2 304,171.4 306,170.8 308,173.4 310,178.7 312,186.3 314,195.3 316,204.7 318,213.4 320,220.6 322,225.5 324,227.6 326,226.6 328,222.9 330,216.7 332,208.8 334,200.0 336,191.4 338,183.7 340,178.0 342,174.7 344,174.1 346,176.4 348,181.1 350,187.9 352,195.8 354,204.1 356,211.9 358,218.3 360,222.6 362,224.5 364,223.6 366,220.3 368,214.8 370,207.8 372,200.0" fill="none" stroke="#e0a800" stroke-width="2"/>
+      <line x1="39.5" y1="132" x2="39.5" y2="200" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <line x1="26" y1="132" x2="53" y2="132" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="39.5" y="122" font-size="15" text-anchor="middle" fill="#c0392b" font-weight="700">A₀</text>
+      <line x1="343.5" y1="174" x2="343.5" y2="200" stroke="#1f6feb" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <line x1="330" y1="174" x2="357" y2="174" stroke="#1f6feb" stroke-width="1.5"/>
+      <text x="343.5" y="164" font-size="15" text-anchor="middle" fill="#1f6feb" font-weight="700">A_N</text>
+      <path d="M39.5 225 Q 191 252 343.5 225" fill="none" stroke="#5b6b73" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <text x="191" y="272" font-size="13" text-anchor="middle" fill="#5b6b73">中间隔了 N 个周期（图中 N = 8）</text>
+      <text x="195" y="300" font-size="12.5" text-anchor="middle" fill="#5b6b73">A₀、A_N 都从中心线量到峰顶</text>
+      <text x="195" y="320" font-size="12.5" text-anchor="middle" fill="#5b6b73">取同一侧（都取向上的峰）</text>
+    </svg>
+    <figcaption>图 3　A₀ 与 A_N 的读法：数和量要对应同一个波峰</figcaption>
+  </figure>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">找到第 0 个峰</div>
+    <div class="x">方波边沿之后，第一个明显向上的峰就是第 0 个峰。用光标量它的高度 A₀（从中心线到峰顶）。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">选一个合适的 N</div>
+    <div class="x">沿着波峰往后数，让 A₀/A_N 落在 <b>4–10 倍</b>。不要数太多，否则后面的峰太小、读数误差大；也不要数太少，比值太小、算 Q 不准。表 1 给了参考。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">量第 N 个峰的高度 A_N</div>
+    <div class="x">还是从中心线量到峰顶，和 A₀ 同一侧。把 N、A₀、A_N 一起填进记录表。</div></div></div>
+
+  <h3>表 1　A₀/A_N 掉到一半需要数几个周期（现场快速判读）</h3>
+  <table>
+    <tr><th>电容（TX）</th><th class="c">f₀</th><th class="c">若是利兹模型</th><th class="c">若是匀质模型</th></tr>
+    <tr><td>0.68 μF</td><td class="c">51.6 kHz</td><td class="c">约 12 个周期</td><td class="c">约 10 个周期</td></tr>
+    <tr><td>0.33 μF</td><td class="c">74.0 kHz</td><td class="c">约 18 个</td><td class="c">约 11 个</td></tr>
+    <tr><td>0.22 μF</td><td class="c">90.7 kHz</td><td class="c">约 21 个</td><td class="c">约 12 个</td></tr>
+    <tr><td>0.10 μF</td><td class="c">134.5 kHz</td><td class="c">约 31 个</td><td class="c">约 11 个</td></tr>
+    <tr><td>0.047 μF</td><td class="c">196.2 kHz</td><td class="c">约 43 个</td><td class="c">约 9 个</td></tr>
+  </table>
+  <p class="small muted">不用精确数。只要看“频率越高，衰减是不是明显变慢”——利兹模型会明显变慢，匀质模型几乎不变。这个形状本身就是结论。</p>
+
+  <div class="see"><b>一个算好的例子：</b>0.22 μF，t₂₀ = 220.5 μs → f₀ = 90.7 kHz；N = 30，A₀ = 200 mV，A_N = 75.7 mV → Q ≈ 97，R ≈ 80.9 mΩ。把这四个数填进记录表，它会自动算出同样的结果。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">7</span>接着测其余三个频点</h2>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">换电容：0.68 → 0.33 → 0.10 μF</div>
+    <div class="x">每换一个电容，重新调一次垂直档位（低频信号大、高频信号小），但<b>时基和触发电平不要动</b>。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">每个频点重复 5 次</div>
+    <div class="x">每次重新触发，记录 5 组（t₂₀、A₀、A_N、N）。5 次的读数应该很接近；如果差得远，说明触发不稳或探头松了。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">最后测 RX（可选，时间紧可跳过）</div>
+    <div class="x">移走 TX，装上 RX，用 0.47 μF，预期 97.2 kHz。只测一点即可。跳过 RX 就算不出效率，但不影响 TX 的 R<sub>AC</sub> 结论。</div></div></div>
+  <div class="note">四个频点（51.6 / 74.0 / 90.7 / 134.5 kHz）都测到，记录表才能拟合出一条 R(f) 曲线，并自动判断测量链可不可信。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">8</span>填记录表：每个格子填什么</h2>
+  <table>
+    <tr><th style="width:30%">格子</th><th>填什么</th></tr>
+    <tr><td>线圈</td><td>先选 TX · 发射端（大）</td></tr>
+    <tr><td>谐振电容</td><td>你手上装的那颗，例如 0.22 μF</td></tr>
+    <tr><td>周期数 N</td><td>你数到第几个峰，例如 30</td></tr>
+    <tr><td>t₂₀</td><td>20 个周期的总时间，例如 220.5</td></tr>
+    <tr><td>A₀ / A_N</td><td>第 0 个峰、第 N 个峰的高度，例如 200 / 75.7</td></tr>
+    <tr><td>备注</td><td>波形异常、换线、温度变化等，没有就空着</td></tr>
+  </table>
+  <p>填完看下面的三个数字：f₀、Q、R。确认不是“—”或红色警告，再点<b>保存这条</b>。一条一条存，别一次填很多条再存。</p>
+  <a class="cta" href="/experiment/rac">打开记录表，开始填 →</a>
+</section>
+
+<section class="card">
+  <h2><span class="n">9</span>看不到、读不准怎么办</h2>
+  <table>
+    <tr><th style="width:38%">现象</th><th>先查什么</th></tr>
+    <tr><td>只有方波，没有振荡</td><td>电容没接上 / 虚焊；检查 A、B 两点是否真的连到电容两脚</td></tr>
+    <tr><td>振荡不衰减，一直等幅</td><td>47 kΩ 或某个接点把回路短路了；或信号源还在持续驱动</td></tr>
+    <tr><td>读数比预期小约 10 倍</td><td>探头柄拨了 ×10，但示波器菜单里还是 ×1（或反过来）。两处都设 ×10</td></tr>
+    <tr><td>波形不是平滑衰减，有毛刺/振铃</td><td>地线太长；换接地弹簧；重新校准探头</td></tr>
+    <tr><td>信号太小（A₀ &lt; 20 mV）</td><td>打开平均模式 → 提高信号源幅度 → 把 47 kΩ 换成 22 kΩ</td></tr>
+    <tr><td>波形顶部被削平</td><td>信号源幅度太大，降到 0.1–0.8 Vpp</td></tr>
+    <tr><td>5 次读数差很多</td><td>触发不稳、探头松动、温度在变（铜的电阻随温度 +0.393%/℃）</td></tr>
+    <tr><td>频率和预期差很多</td><td>电容值装错、线圈装错（TX/RX 弄反）、引线太长</td></tr>
+  </table>
+  <div class="badbox"><b>最严重的两个错：</b>① 电容买成电解电容（ESR 几百 mΩ，直接淹没线圈的 80 mΩ）；② 用长鳄鱼夹地线（高频振铃）。这两个错会让整组数据作废。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">10</span>顺手拍 8 张照片</h2>
+  <table>
+    <tr><th class="c" style="width:12%">编号</th><th>拍什么</th></tr>
+    <tr><td class="c">1</td><td>整体俯视，画面里放一把尺子</td></tr>
+    <tr><td class="c">2</td><td>整体侧视，能看清线圈离台面的高度</td></tr>
+    <tr><td class="c">3</td><td>TX 发射线圈特写（大线圈，含引出线）</td></tr>
+    <tr><td class="c">4</td><td>电容特写，丝印清晰可见</td></tr>
+    <tr><td class="c">5</td><td>探头接地特写，能看清用了接地弹簧</td></tr>
+    <tr><td class="c">6</td><td>示波器屏幕：90.7 kHz 的完整衰减波形</td></tr>
+    <tr><td class="c">7</td><td>示波器屏幕：光标读 A₀ 与 A_N</td></tr>
+    <tr><td class="c">8</td><td>四个频点的屏幕拼图</td></tr>
+  </table>
+  <p class="small muted">拍屏幕时把时基、垂直档位、探头倍率留在屏幕边缘；不要用手机闪光灯直射屏幕。照片存到 <span class="mono">docs/实验记录/photos/</span>。</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">11</span>测完会发生什么</h2>
+  <p>记录表会用你的四个 TX 频点拟合 R(f) = R<sub>dc</sub> + a·f²，然后看截距：</p>
+  <ul>
+    <li><b>截距 ≈ 80.2 mΩ（±10%）</b>：整条测量链可信，直接读 R<sub>AC</sub>@100 kHz。</li>
+    <li><b>截距 500 mΩ 量级</b>：电容买错了，换聚丙烯薄膜重测。</li>
+    <li><b>截距 100–150 mΩ</b>：引线太长或太细，换短粗线重测。</li>
+    <li><b>Q 随频率上升</b>：仿真用的匀质模型高估了 R<sub>AC</sub>；<b>Q 基本持平</b>：匀质模型成立。</li>
+  </ul>
+  <p>把 CSV 发给我，我把它写进论文第三章，并把“R<sub>AC</sub> 实测”从后续工作改成实测结论。</p>
+  <a class="cta secondary" href="/experiment/rac">回到记录表</a>
+</section>
+
+<div class="footer">
+  线圈 R<sub>AC</sub> 实测 · 小白图文说明书<br>
+  配套：记录表 /experiment/rac　·　详细原理见 docs/实验记录/Rac测量操作手册.md
+</div>
+
+</main>
+</body>
+</html>
