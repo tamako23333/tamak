@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5c4e">
+<title>整机效率实测 · 小白图文说明书</title>
+<style>
+  :root{
+    --bg:#f4f6f7; --card:#fff; --ink:#11181c; --muted:#5b6b73;
+    --line:#dfe5e8; --accent:#0f5c4e; --accent-weak:#e6f2ef;
+    --warn:#a45b00; --warn-bg:#fff4e2; --bad:#a12626; --bad-bg:#fdecec;
+    --ok:#0f6b3d; --ok-bg:#e7f6ec;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(160deg,#0f5c4e,#0a3f36); color:#fff; padding:18px 16px 16px}
+  header h1{font-size:19px; margin:0 0 4px; font-weight:650}
+  header p{font-size:13px; margin:0; opacity:.85}
+  header .back{display:inline-block; margin-top:10px; color:#cfe9e3; font-size:13px; text-decoration:none; border-bottom:1px solid rgba(207,233,227,.5)}
+  main{max-width:760px; margin:0 auto; padding:14px 14px 40px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:15px; margin-bottom:12px; box-shadow:0 1px 2px rgba(15,30,40,.04)}
+  .card h2{font-size:16px; margin:0 0 10px; font-weight:650; display:flex; gap:8px; align-items:center}
+  .card h2 .n{flex:none; width:24px; height:24px; border-radius:50%; background:var(--accent-weak);
+    color:var(--accent); font-size:13px; display:grid; place-items:center; font-weight:700}
+  .card h3{font-size:14px; margin:14px 0 6px}
+  p{margin:0 0 9px}
+  .lead{font-size:15px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  ul,ol{margin:0 0 9px; padding-left:22px}
+  li{margin:0 0 5px}
+  b{font-weight:700}
+  .term{display:grid; gap:8px; margin-top:4px}
+  .term .row{border:1px solid var(--line); border-radius:9px; padding:9px 11px}
+  .term .t{font-weight:700; font-size:14px}
+  .term .t em{font-style:normal; color:var(--accent); font-size:12px; margin-left:6px}
+  .term .d{font-size:13.5px; color:#33474f; margin-top:2px}
+  .see{background:var(--ok-bg); color:var(--ok); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .warnbox{background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .badbox{background:var(--bad-bg); color:var(--bad); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .note{background:#eef2f4; border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0; color:#33474f}
+  figure{margin:12px 0; background:#fbfcfc; border:1px solid var(--line); border-radius:10px; padding:8px}
+  figure svg{display:block; width:100%; height:auto}
+  figcaption{font-size:12.5px; color:var(--muted); margin-top:6px; text-align:center}
+  table{width:100%; border-collapse:collapse; font-size:13px; margin:8px 0}
+  th,td{border:1px solid var(--line); padding:6px 7px; text-align:left; vertical-align:top}
+  th{background:#f3f6f7; font-weight:600}
+  td.c,th.c{text-align:center}
+  .step{display:flex; gap:10px; margin:0 0 12px}
+  .step .no{flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff;
+    font-size:13px; font-weight:700; display:grid; place-items:center; margin-top:1px}
+  .step .body{flex:1; min-width:0}
+  .step .body .h{font-weight:700; font-size:14.5px; margin-bottom:3px}
+  .step .body .x{font-size:13.5px; color:#33474f}
+  .cta{display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none;
+    border-radius:10px; padding:12px; font-weight:700; margin:12px 0 4px}
+  .cta.secondary{background:#fff; color:var(--accent); border:1px solid var(--accent)}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+  .tag{display:inline-block; background:var(--accent-weak); color:var(--accent); border-radius:999px;
+    padding:1px 9px; font-size:12px; font-weight:600; margin-left:6px}
+  .footer{font-size:12px; color:var(--muted); text-align:center; margin-top:12px; line-height:1.7}
+  @media(max-width:430px){table{font-size:12.5px} th,td{padding:5px 5px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>整机效率实测 · 小白图文说明书</h1>
+  <p>从桌面曲线到螺旋桨台架单点验证</p>
+  <a class="back" href="/experiment/rac-guide">← 线圈 R<sub>AC</sub> 说明书</a>
+</header>
+
+<main>
+
+<section class="card">
+  <h2><span class="n">0</span>先搞清楚：这个实验测的不是线圈效率</h2>
+  <p class="lead">第三章的 η 是<b>只计线圈和补偿网络</b>的理论值；这里要测的是<b>整机 DC–DC 效率</b>——从直流电源输入，到接收板直流输出，中间所有环节都算进去。</p>
+  <p>两者的差别就是逆变器、整流器、稳压电路的损耗。所以实测值一定比第三章的仿真 η 低，低 10–20 个百分点是正常的。</p>
+  <div class="note">写作口径：本章实测 η<sub>sys</sub> = P<sub>out</sub> / P<sub>in</sub> = (U<sub>out</sub>·I<sub>out</sub>) / (U<sub>in</sub>·I<sub>in</sub>)，直流源到直流输出。不要和第三章只计铜损的 η 直接比较。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">1</span>先认识 5 个量</h2>
+  <div class="term">
+    <div class="row"><div class="t">U<sub>in</sub> / I<sub>in</sub> <em>输入电压 / 电流</em></div>
+    <div class="d">直流电源送到 TX 驱动板之前的电压和电流，单位 V 和 A。</div></div>
+    <div class="row"><div class="t">U<sub>out</sub> / I<sub>out</sub> <em>输出电压 / 电流</em></div>
+    <div class="d">RX 接收板输出到负载两端的电压和电流，单位 V 和 A。</div></div>
+    <div class="row"><div class="t">η<sub>sys</sub> <em>整机效率</em></div>
+    <div class="d">η = P<sub>out</sub> / P<sub>in</sub> = (U<sub>out</sub>·I<sub>out</sub>) / (U<sub>in</sub>·I<sub>in</sub>)。记录表可以直接算，不用手算。</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="n">2</span>要准备什么</h2>
+  <table>
+    <tr><th style="width:34%">器材</th><th>要求</th></tr>
+    <tr><td>直流稳压电源</td><td><b>24 V</b>，能显示电压和电流最好；不能显示电流就串 0.1 Ω 分流电阻</td></tr>
+    <tr><td>功率电阻</td><td>12 / 24 / 48 / 120 Ω，<b>至少 10 W</b>（12 Ω 那档会到 12 W）</td></tr>
+    <tr><td>示波器</td><td>2 通道，DC 耦合；测 U<sub>in</sub>、U<sub>out</sub> 的平均值/有效值</td></tr>
+    <tr><td>万用表</td><td>测电阻实际值、静态电压；不要用标称值代替实测电阻</td></tr>
+    <tr><td>卡尺 / 垫块</td><td>定气隙 5–50 mm；垫块必须非金属</td></tr>
+    <tr><td>被测模块</td><td>TX 板 + TX 线圈 + RX 板 + RX 线圈，确认是 24 V 输入版本</td></tr>
+    <tr><td>温度计</td><td>记录线圈和板子温度；没有就写室温</td></tr>
+  </table>
+  <div class="badbox"><b>先确认输入电压。</b>XKT-801 有的版本是 12 V 输入，直接上 24 V 会烧。看模块标签或卖家参数；板载电容是 35 V 耐压只能说明它扛得住 24 V，不能证明它设计是 24 V。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>接线：一条链，两个测点</h2>
+  <figure>
+    <svg viewBox="0 0 390 700" role="img" aria-label="效率测量接线框图">
+      <defs>
+        <marker id="ar" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+          <path d="M0,0 L10,4 L0,8 z" fill="#33474f"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="390" height="700" fill="none"/>
+      <!-- boxes -->
+      <rect x="80" y="24" width="230" height="62" rx="9" fill="#fff" stroke="#33474f" stroke-width="2"/>
+      <text x="195" y="50" font-size="15" text-anchor="middle" font-weight="700">直流稳压电源</text>
+      <text x="195" y="72" font-size="13" text-anchor="middle" fill="#5b6b73">24 V</text>
+
+      <rect x="80" y="128" width="230" height="62" rx="9" fill="#fff" stroke="#33474f" stroke-width="2"/>
+      <text x="195" y="154" font-size="15" text-anchor="middle" font-weight="700">TX 驱动板</text>
+      <text x="195" y="176" font-size="13" text-anchor="middle" fill="#5b6b73">XKT-801-46（逆变）</text>
+
+      <rect x="80" y="232" width="230" height="62" rx="9" fill="#fff" stroke="#8a5a2b" stroke-width="2"/>
+      <text x="195" y="258" font-size="15" text-anchor="middle" font-weight="700" fill="#8a5a2b">TX 发射线圈</text>
+      <text x="195" y="280" font-size="13" text-anchor="middle" fill="#5b6b73">大线圈 · 11 匝</text>
+
+      <text x="195" y="320" font-size="13" text-anchor="middle" fill="#5b6b73">气隙 d（5–50 mm）</text>
+      <line x1="195" y1="334" x2="195" y2="366" stroke="#33474f" stroke-width="2" marker-end="url(#ar)"/>
+
+      <rect x="80" y="376" width="230" height="62" rx="9" fill="#fff" stroke="#8a5a2b" stroke-width="2"/>
+      <text x="195" y="402" font-size="15" text-anchor="middle" font-weight="700" fill="#8a5a2b">RX 接收线圈</text>
+      <text x="195" y="424" font-size="13" text-anchor="middle" fill="#5b6b73">小线圈 · 6 匝</text>
+
+      <rect x="80" y="480" width="230" height="62" rx="9" fill="#fff" stroke="#33474f" stroke-width="2"/>
+      <text x="195" y="506" font-size="15" text-anchor="middle" font-weight="700">RX 整流 / 稳压板</text>
+      <text x="195" y="528" font-size="13" text-anchor="middle" fill="#5b6b73">输出 12 V</text>
+
+      <rect x="80" y="584" width="230" height="62" rx="9" fill="#fff" stroke="#33474f" stroke-width="2"/>
+      <text x="195" y="610" font-size="15" text-anchor="middle" font-weight="700">负载电阻</text>
+      <text x="195" y="632" font-size="13" text-anchor="middle" fill="#5b6b73">12 / 24 / 48 / 120 Ω</text>
+
+      <!-- arrows -->
+      <line x1="195" y1="86" x2="195" y2="124" stroke="#33474f" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="195" y1="190" x2="195" y2="228" stroke="#33474f" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="195" y1="438" x2="195" y2="476" stroke="#33474f" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="195" y1="542" x2="195" y2="580" stroke="#33474f" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- input measurement -->
+      <line x1="80" y1="105" x2="42" y2="105" stroke="#1f6feb" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <circle cx="80" cy="105" r="4" fill="#1f6feb"/>
+      <text x="76" y="96" font-size="12.5" fill="#1f6feb" font-weight="700" text-anchor="end">Uin / Iin</text>
+      <!-- output measurement -->
+      <line x1="310" y1="555" x2="348" y2="555" stroke="#1f6feb" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <circle cx="310" cy="555" r="4" fill="#1f6feb"/>
+      <text x="306" y="566" font-size="12.5" fill="#1f6feb" font-weight="700" text-anchor="end">Uout / Iout</text>
+
+      <text x="195" y="678" font-size="12" text-anchor="middle" fill="#5b6b73">测点：输入在电源与 TX 板之间；输出在 RX 板与负载之间</text>
+    </svg>
+    <figcaption>图 1　整机效率测量链路与两个测点</figcaption>
+  </figure>
+  <ul>
+    <li>U<sub>in</sub>、I<sub>in</sub>：测电源输出端（TX 板输入端）。</li>
+    <li>U<sub>out</sub>、I<sub>out</sub>：测负载两端（RX 板输出端）。</li>
+    <li>电流优先用电源自带显示；没有就串 <b>0.1 Ω / 5 W</b> 分流电阻，示波器测电阻两端压降，I = U / 0.1。</li>
+    <li>负载电阻的实际值用万用表量，别用标称值算 P<sub>out</sub>。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span class="n">4</span>通电前检查</h2>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">确认输入电压</div>
+    <div class="x">电源先设 24 V、限流 1 A；模块标签若写 12 V，改 12 V 并相应调整负载，不要硬上 24 V。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">确认负载功率</div>
+    <div class="x">12 Ω 在 12 V 下是 12 W，电阻额定功率至少 10 W；小功率电阻会烫、阻值漂移。每点测量不超过 2 min，间歇散热。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">确认气隙</div>
+    <div class="x">用非金属垫块定距，卡尺复核；线圈同轴，不要偏。金属垫块会改变磁场。</div></div></div>
+  <div class="step"><div class="no">4</div><div class="body"><div class="h">先空载上电</div>
+    <div class="x">不接负载，确认 RX 输出有电压、板子不烫、没有异味，再逐步加负载。</div></div></div>
+  <div class="see"><b>应该看到：</b>空载时 U<sub>out</sub> 接近 12 V；接 12 Ω 后 U<sub>out</sub> 略降、电源电流上升。若空载就没有输出，先查线圈接线和板子供电。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">5</span>实验一：距离扫描（固定 12 Ω）</h2>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">装 12 Ω 负载</div>
+    <div class="x">负载接在 RX 板输出端，万用表量实际阻值并记录。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">依次测 5 / 10 / 15 / 25 / 35 / 50 mm 六个气隙</div>
+    <div class="x">每个气隙稳定 1 min 后读数，记录 U<sub>in</sub>、I<sub>in</sub>、U<sub>out</sub>、I<sub>out</sub>。每点重复 3 次，每次重新装夹。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">记录温度</div>
+    <div class="x">开始和结束各记一次环境温度；线圈发烫时停一下再测。</div></div></div>
+  <div class="see"><b>应该看到：</b>气隙越大，U<sub>out</sub> 越低、效率越低。5 mm 处整机效率落在 <b>75%–85%</b> 属正常；低于 60% 先查补偿网络是否失谐、线圈是否同轴。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">6</span>实验二：负载扫描（固定 15 mm）</h2>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">把气隙固定在 15 mm</div>
+    <div class="x">这是名义设计点；用垫块定距，卡尺复核。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">依次换 12 / 24 / 48 / 120 Ω，再加空载</div>
+    <div class="x">每个负载稳定 1 min 后读数，重复 3 次。轻载 0.8 W 那档（约 180 Ω）如果读数噪声大，只记趋势，不参与拟合。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">标出实际数采节点的工作点</div>
+    <div class="x">第四章的数采节点功耗约 <b>0.8 W</b>，在 η–P<sub>out</sub> 曲线上标出这个点。它通常落在轻载、效率较低的区域，要单独说明。</div></div></div>
+  <div class="see"><b>应该看到：</b>效率随负载先升后降，存在一个较平的峰值区；轻载时效率明显下降。不要拿 12 W 的峰值效率代表 0.8 W 的实际工况。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">7</span>记录表</h2>
+  <table>
+    <tr><th>字段</th><th>说明</th></tr>
+    <tr><td>工况编号</td><td>D05-1 表示距离 5 mm 第 1 次；L12-1 表示负载 12 Ω 第 1 次</td></tr>
+    <tr><td>d_mm</td><td>气隙，卡尺实测</td></tr>
+    <tr><td>R_load_Ω</td><td>万用表实测电阻</td></tr>
+    <tr><td>U_in_V / I_in_A</td><td>输入电压、电流</td></tr>
+    <tr><td>U_out_V / I_out_A</td><td>输出电压、电流</td></tr>
+    <tr><td>P_in_W / P_out_W / η</td><td>由记录表自动算</td></tr>
+    <tr><td>温度 / 备注</td><td>发烫、跳变、异味等</td></tr>
+  </table>
+  <div class="note">每工况取 3 次的中位数与极差；极差/中位数 &gt;5% 的工况标记复测。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">8</span>算完怎么看</h2>
+  <ul>
+    <li><b>η–d 曲线</b>：叠加第三章仿真值（0.935@5 mm、0.524@50 mm）。实测低 10–20 个百分点属正常，差值由逆变、整流、稳压损耗解释。</li>
+    <li><b>η–P<sub>out</sub> 曲线</b>：标出数采节点 0.8 W 工作点。</li>
+    <li><b>不确定度</b>：3 次重复的标准差作为 A 类；万用表、示波器精度按手册取 B 类，合成后给扩展不确定度（k=2）。</li>
+    <li><b>若 5 mm 处低于 0.60</b>：先查补偿网络失谐、线圈同轴度、负载是否匹配，不要急着写结论。</li>
+  </ul>
+  <div class="see"><b>一个算好的例子：</b>U<sub>in</sub>=24.0 V，I<sub>in</sub>=0.625 A → P<sub>in</sub>=15.0 W；U<sub>out</sub>=11.5 V，I<sub>out</sub>=1.00 A → P<sub>out</sub>=11.5 W；η = 76.7%。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">9</span>在你的螺旋桨台架上怎么做</h2>
+  <p class="lead"><b>结论：台架只做单点验证，不要在上面做效率曲线。</b></p>
+  <p>你的台架是“数据采集板和螺旋桨一起转、无线供电”，它和效率实验的要求有三个冲突：</p>
+  <ul>
+    <li><b>气隙固定</b>：线圈已经按设计装在轴系上，做不了 5–50 mm 扫描；拆装还会破坏同轴度。</li>
+    <li><b>负载固定</b>：负载是数采板（约 0.8 W），不是 12–120 Ω 的功率电阻；轻载点的效率不能代表整机峰值效率。</li>
+    <li><b>旋转侧难测</b>：转起来以后，接收板的电压电流引不出来；除非有滑环或无线遥测，否则只能静止测。</li>
+  </ul>
+  <h3>正确的分工</h3>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">桌面上做完整曲线</div>
+    <div class="x">把模块的 TX/RX 板和线圈取下来（或另购一套），按第 5、6 节做距离扫描和负载扫描。这是论文 4.5.4 的主体数据。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">台架上做单点验证</div>
+    <div class="x">电机断电、转子静止；气隙按设计值（约 15 mm）实测；负载就是数采板。测 U<sub>in</sub>、I<sub>in</sub> 和接收板输出到数采板的 U<sub>out</sub>、I<sub>out</sub>，连续记录 60 s 取平均。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">把这个点写进论文</div>
+    <div class="x">作为“实际工况点”与桌面曲线对照，说明装配后的整机效率与桌面测试一致或偏低多少。不要把它当作效率曲线的一部分。</div></div></div>
+  <div class="warnbox"><b>不要一边转一边测。</b>旋转侧引线会缠绕、拉扯，且电刷/滑环会引入额外损耗。要做旋转工况下的效率，需要滑环或无线遥测，这不在本轮实验范围内。</div>
+  <div class="note">如果线圈根本拆不下来：只能在台架上做<b>固定气隙的负载扫描</b>（前提是接收板输出能引出来接功率电阻），再加一个空载点；距离扫描放弃，在论文里说明“受装配约束，距离特性由桌面模块测试给出”。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">10</span>异常排查</h2>
+  <table>
+    <tr><th style="width:40%">现象</th><th>先查什么</th></tr>
+    <tr><td>空载就没有输出</td><td>TX 板供电极性、线圈焊点、RX 板是否上电</td></tr>
+    <tr><td>输出有电压但一接负载就掉到 0</td><td>负载太小/短路；电源限流触发；线圈气隙过大</td></tr>
+    <tr><td>效率明显低于 60%</td><td>补偿电容失谐、线圈不同轴、负载不匹配</td></tr>
+    <tr><td>读数跳动大</td><td>开关电源纹波；用示波器平均值或增加平均次数</td></tr>
+    <tr><td>电阻发烫、阻值变化</td><td>功率余量不够；换 ≥10 W 电阻，缩短测量时间</td></tr>
+    <tr><td>板子异味/发烫</td><td>立即断电；检查输入电压是否超过额定</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2><span class="n">11</span>数据写进论文哪里</h2>
+  <ul>
+    <li><b>4.2.1 供电链路</b>：补上“数采节点功耗约 0.8 W”的实测支撑。</li>
+    <li><b>4.5 新增 4.5.4 整机效率实测</b>：放 η–d 与 η–P<sub>out</sub> 两张图、不确定度、实际工况点。</li>
+    <li><b>3.7 局限性</b>：用实测值说明第三章仿真 η 的口径边界。</li>
+    <li>把 CSV 发我，我按现有章节格式写进去。</li>
+  </ul>
+  <a class="cta" href="/experiment/rac-guide">去看线圈 R<sub>AC</sub> 说明书</a>
+</section>
+
+<div class="footer">
+  整机效率实测 · 小白图文说明书<br>
+  完整方案：docs/实验记录/../大论文/实验方案_效率补测.md　·　数据口径：DC–DC
+</div>
+
+</main>
+</body>
+</html>
