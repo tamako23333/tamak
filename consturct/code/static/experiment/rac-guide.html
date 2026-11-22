@@ -48,6 +48,9 @@
   .note{background:#eef2f4; border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0; color:#33474f}
   figure{margin:12px 0; background:#fbfcfc; border:1px solid var(--line); border-radius:10px; padding:8px}
   figure svg{display:block; width:100%; height:auto}
+  figure img{display:block; width:100%; height:auto; border-radius:6px}
+  .imgzoom{display:block; text-decoration:none}
+  .zoominfo{font-size:11.5px; color:var(--accent); text-align:center; margin-top:4px}
   figcaption{font-size:12.5px; color:var(--muted); margin-top:6px; text-align:center}
   table{width:100%; border-collapse:collapse; font-size:13px; margin:8px 0}
   th,td{border:1px solid var(--line); padding:6px 7px; text-align:left; vertical-align:top}
@@ -108,8 +111,58 @@
   </div>
 </section>
 
+
 <section class="card">
-  <h2><span class="n">2</span>动手前：把东西摆齐</h2>
+  <h2><span class="n">2</span>先认器材：你手上的三样东西</h2>
+  <p>开始接线前，先对照这三张照片认一遍。图上已经标了名称；点图可以看大图。</p>
+
+  <h3>TX 发射线圈与驱动板</h3>
+  <figure>
+    <a class="imgzoom" href="/experiment/img/tx-coil-board.jpg" target="_blank" rel="noopener">
+      <img src="/experiment/img/tx-coil-board.jpg" alt="TX 发射线圈与驱动板，标注了线圈、双绞引出线、XKT-801-46 驱动板、铝散热片、TO-220 功率开关管、1000 微法电解电容和红黑电源线" loading="lazy">
+    </a>
+    <figcaption>器材照片 1　TX 发射线圈（大，11 匝）与 XKT-801-46 驱动板</figcaption>
+    <div class="zoominfo">点图看大图</div>
+  </figure>
+  <ul>
+    <li>线圈是白色多股利兹线绕成的圆环，两端是双绞引出线，焊在绿色小板上。</li>
+    <li>绿色小板正面竖着一颗黑色 <b>TO-220 功率开关管</b>，用螺丝固定在 <b>铝散热片</b>上。</li>
+    <li>板上那颗黑色圆柱是 <b>1000 μF 电解电容</b>，属于驱动板的滤波电容，<b>不是这次要用的谐振电容</b>。</li>
+    <li>红、黑两根是直流电源线。</li>
+  </ul>
+  <div class="warnbox">本实验只测线圈本身：需要把线圈从驱动板上解焊下来。驱动板、散热片和板载 1000 μF 电容都不参与测量。</div>
+
+  <h3>示波器：Tektronix TBS 1202C</h3>
+  <figure>
+    <a class="imgzoom" href="/experiment/img/scope-tbs1202c.jpg" target="_blank" rel="noopener">
+      <img src="/experiment/img/scope-tbs1202c.jpg" alt="Tektronix TBS 1202C 数字示波器，标注了显示屏、右侧菜单软键、Save 键、数字与 FFT 功能键、USB 接口和型号标签" loading="lazy">
+    </a>
+    <figcaption>器材照片 2　Tektronix TBS 1202C 数字示波器</figcaption>
+    <div class="zoominfo">点图看大图</div>
+  </figure>
+  <ul>
+    <li>本实验只用到 <b>CH1</b>、右侧五个 <b>菜单软键</b>，以及 <b>Save</b> 键。</li>
+    <li>右侧软键对应屏幕右列出现的选项；垂直档位、时基、触发、平均都在这里选。</li>
+    <li>机身顶部写的是 TBS 1000C 系列，右下角型号标签是 <b>TBS 1202C</b>。</li>
+  </ul>
+
+  <h3>信号源：RIGOL DG1022Z</h3>
+  <figure>
+    <a class="imgzoom" href="/experiment/img/signal-generator-dg1022z.jpg" target="_blank" rel="noopener">
+      <img src="/experiment/img/signal-generator-dg1022z.jpg" alt="RIGOL DG1022Z 信号发生器，标注了型号标签、波形选择键、屏幕菜单软键、数字键盘、旋钮、Output1 CH1 与 CH2 Output2" loading="lazy">
+    </a>
+    <figcaption>器材照片 3　RIGOL DG1022Z 函数/任意波形发生器</figcaption>
+    <div class="zoominfo">点图看大图</div>
+  </figure>
+  <ul>
+    <li>型号标签：DG1022Z，2 通道，25 MHz，200 MSa/s。</li>
+    <li>波形键里按 <b>Square</b>（方波）；频率和幅度用数字键盘输入，旋钮用来微调。</li>
+    <li>输出用 <b>Output1 / CH1</b>。照片里 CH1 已经插了一根 BNC 转鳄鱼夹线；CH2 / Output2 本实验不用。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>动手前：把东西摆齐</h2>
   <table>
     <tr><th style="width:34%">要用的</th><th>要求</th></tr>
     <tr><td>示波器</td><td>2 通道，带宽 ≥5 MHz 就够；要有 <b>平均采集（Averaging）</b></td></tr>
@@ -125,7 +178,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">3</span>接线：一共只有 6 个接点</h2>
+  <h2><span class="n">4</span>接线：一共只有 6 个接点</h2>
   <figure class="portrait">
     <svg viewBox="0 0 420 620" role="img" aria-label="接线示意图">
       <rect x="0" y="0" width="420" height="620" fill="none"/>
@@ -192,7 +245,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">4</span>调示波器：照这张表设</h2>
+  <h2><span class="n">5</span>调示波器：照这张表设</h2>
   <table>
     <tr><th style="width:38%">项目</th><th>设置</th></tr>
     <tr><td>CH1 耦合</td><td>DC</td></tr>
@@ -203,11 +256,11 @@
     <tr><td>采集模式</td><td><b>Averaging，16–64 次</b></td></tr>
   </table>
   <div class="see"><b>应该看到：</b>屏幕上是一段一段分开的“衰减振荡”——方波每跳变一次，就出现一串越来越小的波，大约 500–800 μs 后消失，然后安静，等下一次跳变。两段之间是平的。</div>
-  <div class="warnbox"><b>看不到波？</b>先按顺序查：① 电容是不是虚焊；② 探头倍率两处是否一致；③ 垂直档位是不是太大；④ 触发源是不是 CH1。详细排查见第 9 节。</div>
+  <div class="warnbox"><b>看不到波？</b>先按顺序查：① 电容是不是虚焊；② 探头倍率两处是否一致；③ 垂直档位是不是太大；④ 触发源是不是 CH1。详细排查见第 10 节。</div>
 </section>
 
 <section class="card">
-  <h2><span class="n">5</span>调信号源 DG1022</h2>
+  <h2><span class="n">6</span>调信号源 DG1022</h2>
   <table>
     <tr><th style="width:38%">项目</th><th>设置</th></tr>
     <tr><td>波形</td><td><b>方波</b>（Square），不能用正弦</td></tr>
@@ -222,10 +275,10 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">6</span>第一次测量：只测 0.22 μF 这一点</h2>
+  <h2><span class="n">7</span>第一次测量：只测 0.22 μF 这一点</h2>
   <p>装 0.22 μF 时，TX 的振荡频率应该在 <b>90.7 kHz</b> 左右。先只把这一点测通，不要急着换电容。</p>
 
-  <h3>6.1　先量 t₂₀（用来算频率）</h3>
+  <h3>7.1　先量 t₂₀（用来算频率）</h3>
   <figure>
     <svg viewBox="0 0 390 320" role="img" aria-label="t20 测量示意">
       <rect x="0" y="0" width="390" height="320" fill="none"/>
@@ -251,7 +304,7 @@
     <div class="x">例如读数是 220.5 μs，就填 220.5。记录表会自动算出 f₀ ≈ 90.7 kHz。如果算出来和预期差很多，先检查电容值和探头倍率。</div></div></div>
   <div class="see"><b>应该看到：</b>0.22 μF 时 f₀ 在 90.7 kHz 附近（±15% 内都正常，记录表会提示）。</div>
 
-  <h3>6.2　再量 A₀ 和 A_N（用来算 Q）</h3>
+  <h3>7.2　再量 A₀ 和 A_N（用来算 Q）</h3>
   <figure>
     <svg viewBox="0 0 390 330" role="img" aria-label="A0 与 AN 测量示意">
       <rect x="0" y="0" width="390" height="330" fill="none"/>
@@ -292,7 +345,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">7</span>接着测其余三个频点</h2>
+  <h2><span class="n">8</span>接着测其余三个频点</h2>
   <div class="step"><div class="no">1</div><div class="body"><div class="h">换电容：0.68 → 0.33 → 0.10 μF</div>
     <div class="x">每换一个电容，重新调一次垂直档位（低频信号大、高频信号小），但<b>时基和触发电平不要动</b>。</div></div></div>
   <div class="step"><div class="no">2</div><div class="body"><div class="h">每个频点重复 5 次</div>
@@ -303,7 +356,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">8</span>填记录表：每个格子填什么</h2>
+  <h2><span class="n">9</span>填记录表：每个格子填什么</h2>
   <table>
     <tr><th style="width:30%">格子</th><th>填什么</th></tr>
     <tr><td>线圈</td><td>先选 TX · 发射端（大）</td></tr>
@@ -318,7 +371,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">9</span>看不到、读不准怎么办</h2>
+  <h2><span class="n">10</span>看不到、读不准怎么办</h2>
   <table>
     <tr><th style="width:38%">现象</th><th>先查什么</th></tr>
     <tr><td>只有方波，没有振荡</td><td>电容没接上 / 虚焊；检查 A、B 两点是否真的连到电容两脚</td></tr>
@@ -334,7 +387,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">10</span>顺手拍 8 张照片</h2>
+  <h2><span class="n">11</span>顺手拍 8 张照片</h2>
   <table>
     <tr><th class="c" style="width:12%">编号</th><th>拍什么</th></tr>
     <tr><td class="c">1</td><td>整体俯视，画面里放一把尺子</td></tr>
@@ -350,7 +403,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">11</span>测完会发生什么</h2>
+  <h2><span class="n">12</span>测完会发生什么</h2>
   <p>记录表会用你的四个 TX 频点拟合 R(f) = R<sub>dc</sub> + a·f²，然后看截距：</p>
   <ul>
     <li><b>截距 ≈ 80.2 mΩ（±10%）</b>：整条测量链可信，直接读 R<sub>AC</sub>@100 kHz。</li>
