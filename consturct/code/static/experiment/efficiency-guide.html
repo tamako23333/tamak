@@ -72,7 +72,7 @@
 
 <header>
   <h1>整机效率实测 · 小白图文说明书</h1>
-  <p>从桌面曲线到螺旋桨台架单点验证</p>
+  <p>XKT801-11 · 24 V 输入 / 12 V 输出 · 气隙 &gt;10 mm · 黑点面相对</p>
   <a class="back" href="/experiment/rac-guide">← 线圈 R<sub>AC</sub> 说明书</a>
 </header>
 
@@ -102,14 +102,15 @@
   <table>
     <tr><th style="width:34%">器材</th><th>要求</th></tr>
     <tr><td>直流稳压电源</td><td><b>24 V</b>，能显示电压和电流最好；不能显示电流就串 0.1 Ω 分流电阻</td></tr>
-    <tr><td>功率电阻</td><td>12 / 24 / 48 / 120 Ω，<b>至少 10 W</b>（12 Ω 那档会到 12 W）</td></tr>
+    <tr><td>功率电阻</td><td>12 / 24 / <b>47</b> / 120 Ω；<b>12 Ω 用 50 W 滑变</b>，47 / 120 Ω 用 10 W</td></tr>
     <tr><td>示波器</td><td>2 通道，DC 耦合；测 U<sub>in</sub>、U<sub>out</sub> 的平均值/有效值</td></tr>
     <tr><td>万用表</td><td>测电阻实际值、静态电压；不要用标称值代替实测电阻</td></tr>
-    <tr><td>卡尺 / 垫块</td><td>定气隙 5–50 mm；垫块必须非金属</td></tr>
-    <tr><td>被测模块</td><td>TX 板 + TX 线圈 + RX 板 + RX 线圈，确认是 24 V 输入版本</td></tr>
+    <tr><td>卡尺 / 垫块</td><td>定气隙 <b>10–50 mm</b>；垫块必须非金属</td></tr>
+    <tr><td>被测模块</td><td><b>XKT801-11：24 V 输入、12 V 输出</b>；TX/RX 线圈各一只</td></tr>
     <tr><td>温度计</td><td>记录线圈和板子温度；没有就写室温</td></tr>
   </table>
-  <div class="badbox"><b>先确认输入电压。</b>XKT-801 有的版本是 12 V 输入，直接上 24 V 会烧。看模块标签或卖家参数；板载电容是 35 V 耐压只能说明它扛得住 24 V，不能证明它设计是 24 V。</div>
+  <div class="badbox"><b>先读模块标签：</b>XKT801-11，供电 <b>24 V</b>、输出 <b>12 V</b>；<b>气隙必须 &gt;10 mm</b>，放近会损坏；<b>两个线圈的黑点面要相对</b>，否则电流明显偏小。</div>
+  <div class="see"><b>如果 U<sub>out</sub> 只有 4–5 V：</b>先查气隙是否 &gt;10 mm、黑点面是否相对；都对了还低，模块可能在 &lt;10 mm 时已经受损，换一只 XKT801-11。</div>
 </section>
 
 <section class="card">
@@ -129,13 +130,13 @@
 
       <rect x="80" y="128" width="230" height="62" rx="9" fill="#fff" stroke="#33474f" stroke-width="2"/>
       <text x="195" y="154" font-size="15" text-anchor="middle" font-weight="700">TX 驱动板</text>
-      <text x="195" y="176" font-size="13" text-anchor="middle" fill="#5b6b73">XKT-801-46（逆变）</text>
+      <text x="195" y="176" font-size="13" text-anchor="middle" fill="#5b6b73">XKT801-11（逆变）</text>
 
       <rect x="80" y="232" width="230" height="62" rx="9" fill="#fff" stroke="#8a5a2b" stroke-width="2"/>
       <text x="195" y="258" font-size="15" text-anchor="middle" font-weight="700" fill="#8a5a2b">TX 发射线圈</text>
       <text x="195" y="280" font-size="13" text-anchor="middle" fill="#5b6b73">大线圈 · 11 匝</text>
 
-      <text x="195" y="320" font-size="13" text-anchor="middle" fill="#5b6b73">气隙 d（5–50 mm）</text>
+      <text x="195" y="320" font-size="13" text-anchor="middle" fill="#5b6b73">气隙 d（10–50 mm，&gt;10 mm）</text>
       <line x1="195" y1="334" x2="195" y2="366" stroke="#33474f" stroke-width="2" marker-end="url(#ar)"/>
 
       <rect x="80" y="376" width="230" height="62" rx="9" fill="#fff" stroke="#8a5a2b" stroke-width="2"/>
@@ -148,7 +149,7 @@
 
       <rect x="80" y="584" width="230" height="62" rx="9" fill="#fff" stroke="#33474f" stroke-width="2"/>
       <text x="195" y="610" font-size="15" text-anchor="middle" font-weight="700">负载电阻</text>
-      <text x="195" y="632" font-size="13" text-anchor="middle" fill="#5b6b73">12 / 24 / 48 / 120 Ω</text>
+      <text x="195" y="632" font-size="13" text-anchor="middle" fill="#5b6b73">12 / 24 / 47 / 120 Ω</text>
 
       <!-- arrows -->
       <line x1="195" y1="86" x2="195" y2="124" stroke="#33474f" stroke-width="2" marker-end="url(#ar)"/>
@@ -167,7 +168,7 @@
 
       <text x="195" y="678" font-size="12" text-anchor="middle" fill="#5b6b73">测点：输入在电源与 TX 板之间；输出在 RX 板与负载之间</text>
     </svg>
-    <figcaption>图 1　整机效率测量链路与两个测点</figcaption>
+    <figcaption>图 1　整机效率测量链路与两个测点；两个线圈的黑点面必须相对，气隙 &gt;10 mm</figcaption>
   </figure>
   <ul>
     <li>U<sub>in</sub>、I<sub>in</sub>：测电源输出端（TX 板输入端）。</li>
@@ -180,32 +181,48 @@
 <section class="card">
   <h2><span class="n">4</span>通电前检查</h2>
   <div class="step"><div class="no">1</div><div class="body"><div class="h">确认输入电压</div>
-    <div class="x">电源先设 24 V、限流 1 A；模块标签若写 12 V，改 12 V 并相应调整负载，不要硬上 24 V。</div></div></div>
+    <div class="x">电源设 24 V、限流 0.5 A（首测）/1 A；XKT801-11 是 24 V 输入、12 V 输出，不要接 12 V 输入。</div></div></div>
   <div class="step"><div class="no">2</div><div class="body"><div class="h">确认负载功率</div>
-    <div class="x">12 Ω 在 12 V 下是 12 W，电阻额定功率至少 10 W；小功率电阻会烫、阻值漂移。每点测量不超过 2 min，间歇散热。</div></div></div>
+    <div class="x"><b>12 Ω 在 12 V 下是 12 W，必须用 50 W 滑变</b>；47 Ω 约 3 W，10 W 电阻即可。小功率电阻会烫、阻值漂移；每点测量不超过 2 min，间歇散热。</div></div></div>
   <div class="step"><div class="no">3</div><div class="body"><div class="h">确认气隙</div>
-    <div class="x">用非金属垫块定距，卡尺复核；线圈同轴，不要偏。金属垫块会改变磁场。</div></div></div>
+    <div class="x">用非金属垫块定距，卡尺复核；<b>气隙必须 &gt;10 mm</b>；两个线圈<b>黑点面相对</b>；同轴不偏。金属垫块会改变磁场。</div></div></div>
   <div class="step"><div class="no">4</div><div class="body"><div class="h">先空载上电</div>
-    <div class="x">不接负载，确认 RX 输出有电压、板子不烫、没有异味，再逐步加负载。</div></div></div>
-  <div class="see"><b>应该看到：</b>空载时 U<sub>out</sub> 接近 12 V；接 12 Ω 后 U<sub>out</sub> 略降、电源电流上升。若空载就没有输出，先查线圈接线和板子供电。</div>
+    <div class="x">先接 <b>47 Ω 轻载</b>，确认 RX 输出约 12 V、板子不烫、没有异味，再逐步加负载。</div></div></div>
+  <div class="see"><b>应该看到：</b>47 Ω 时 U<sub>out</sub> 接近 12 V；接 12 Ω 后 U<sub>out</sub> 略降、电源电流上升。若只有 4–5 V，先查气隙 &gt;10 mm、黑点面是否相对；都对了还低，模块可能已受损。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">附</span>示波器怎么用（TBS1202C）</h2>
+  <p class="lead">测 12 V 直流，<b>万用表更简单</b>；示波器主要看纹波和线圈波形。先学会测直流输出，再碰交流侧。</p>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">探头接 CH1，设 10×</div>
+    <div class="x">探头 BNC 接示波器 CH1，探头柄拨到 <b>10×</b>；按 <b>CH1 菜单 → 探头 → 10×</b>，两处必须一致。耦合选 <b>DC</b>。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">接地夹夹在 DC 负极</div>
+    <div class="x">接地夹夹在<b>负载负端或 RX 板地</b>，探针尖接正端。<b>接地夹绝对不能夹线圈、半桥节点或交流侧</b>——示波器地是大地，夹错会通过大地短路。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">按 AUTO，再手动调档</div>
+    <div class="x">按 <b>AUTO</b>；波形不在屏幕时，把 <b>VOLTS/DIV</b> 调到 5 V/格，<b>SEC/DIV</b> 调到 1 ms/格；用 POSITION 把基线调到中间。</div></div></div>
+  <div class="step"><div class="no">4</div><div class="body"><div class="h">读电压</div>
+    <div class="x">按 <b>MEASURE → 添加测量 → 平均值 / DC RMS</b>，读数；或用光标量。12 V 输出应是一条接近水平的线。</div></div></div>
+  <div class="step"><div class="no">5</div><div class="body"><div class="h">看纹波</div>
+    <div class="x">CH1 耦合切 <b>AC</b>，垂直调到 <b>100 mV/格</b>，读 Vpp；测完切回 DC。</div></div></div>
+  <div class="warnbox"><b>整个电路只能有一个接地点。</b>示波器地夹已经接地；如果直流源负极也接了大地（绿色端子/黄线），确认没有第二个地夹，否则会形成地环路。测线圈交流电压需要差分探头或隔离变压器，本轮不要直接用普通探头夹线圈。</div>
 </section>
 
 <section class="card">
   <h2><span class="n">5</span>实验一：距离扫描（固定 12 Ω）</h2>
-  <div class="step"><div class="no">1</div><div class="body"><div class="h">装 12 Ω 负载</div>
-    <div class="x">负载接在 RX 板输出端，万用表量实际阻值并记录。</div></div></div>
-  <div class="step"><div class="no">2</div><div class="body"><div class="h">依次测 5 / 10 / 15 / 25 / 35 / 50 mm 六个气隙</div>
-    <div class="x">每个气隙稳定 1 min 后读数，记录 U<sub>in</sub>、I<sub>in</sub>、U<sub>out</sub>、I<sub>out</sub>。每点重复 3 次，每次重新装夹。</div></div></div>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">装 12 Ω 负载（50 W 滑变）</div>
+    <div class="x">负载接在 RX 板输出端；滑变调到 12 Ω，万用表量实际阻值并记录。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">依次测 10 / 15 / 25 / 35 / 50 mm 五个气隙</div>
+    <div class="x"><b>5 mm 不做</b>——XKT801-11 标签要求 &gt;10 mm，放近会损坏。每个气隙稳定 1 min 后读数，记录 U<sub>in</sub>、I<sub>in</sub>、U<sub>out</sub>、I<sub>out</sub>。每点重复 3 次，每次重新装夹。</div></div></div>
   <div class="step"><div class="no">3</div><div class="body"><div class="h">记录温度</div>
     <div class="x">开始和结束各记一次环境温度；线圈发烫时停一下再测。</div></div></div>
-  <div class="see"><b>应该看到：</b>气隙越大，U<sub>out</sub> 越低、效率越低。5 mm 处整机效率落在 <b>75%–85%</b> 属正常；低于 60% 先查补偿网络是否失谐、线圈是否同轴。</div>
+  <div class="see"><b>应该看到：</b>气隙越大，U<sub>out</sub> 越低、效率越低。10 mm 处是本次可测的最近点；实测比第三章仿真低 10–20 个百分点属正常。低于 60% 先查黑点面是否相对、线圈是否同轴、补偿是否失谐。</div>
 </section>
 
 <section class="card">
   <h2><span class="n">6</span>实验二：负载扫描（固定 15 mm）</h2>
   <div class="step"><div class="no">1</div><div class="body"><div class="h">把气隙固定在 15 mm</div>
     <div class="x">这是名义设计点；用垫块定距，卡尺复核。</div></div></div>
-  <div class="step"><div class="no">2</div><div class="body"><div class="h">依次换 12 / 24 / 48 / 120 Ω，再加空载</div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">依次换 12 / 24 / 47 / 120 Ω，再加空载</div>
     <div class="x">每个负载稳定 1 min 后读数，重复 3 次。轻载 0.8 W 那档（约 180 Ω）如果读数噪声大，只记趋势，不参与拟合。</div></div></div>
   <div class="step"><div class="no">3</div><div class="body"><div class="h">标出实际数采节点的工作点</div>
     <div class="x">第四章的数采节点功耗约 <b>0.8 W</b>，在 η–P<sub>out</sub> 曲线上标出这个点。它通常落在轻载、效率较低的区域，要单独说明。</div></div></div>
@@ -216,7 +233,7 @@
   <h2><span class="n">7</span>记录表</h2>
   <table>
     <tr><th>字段</th><th>说明</th></tr>
-    <tr><td>工况编号</td><td>D05-1 表示距离 5 mm 第 1 次；L12-1 表示负载 12 Ω 第 1 次</td></tr>
+    <tr><td>工况编号</td><td>D10-1 表示距离 10 mm 第 1 次；L12-1 表示负载 12 Ω 第 1 次</td></tr>
     <tr><td>d_mm</td><td>气隙，卡尺实测</td></tr>
     <tr><td>R_load_Ω</td><td>万用表实测电阻</td></tr>
     <tr><td>U_in_V / I_in_A</td><td>输入电压、电流</td></tr>
@@ -230,10 +247,10 @@
 <section class="card">
   <h2><span class="n">8</span>算完怎么看</h2>
   <ul>
-    <li><b>η–d 曲线</b>：叠加第三章仿真值（0.935@5 mm、0.524@50 mm）。实测低 10–20 个百分点属正常，差值由逆变、整流、稳压损耗解释。</li>
+    <li><b>η–d 曲线</b>：叠加第三章仿真值（0.935@5 mm、0.524@50 mm）；<b>5 mm 仅作仿真参考，XKT801-11 不能测 5 mm</b>。实测从 10 mm 起，低 10–20 个百分点属正常，差值由逆变、整流、稳压损耗解释。</li>
     <li><b>η–P<sub>out</sub> 曲线</b>：标出数采节点 0.8 W 工作点。</li>
     <li><b>不确定度</b>：3 次重复的标准差作为 A 类；万用表、示波器精度按手册取 B 类，合成后给扩展不确定度（k=2）。</li>
-    <li><b>若 5 mm 处低于 0.60</b>：先查补偿网络失谐、线圈同轴度、负载是否匹配，不要急着写结论。</li>
+    <li><b>若 10 mm 处低于 0.60</b>：先查黑点面是否相对、气隙是否 &gt;10 mm、线圈同轴度、负载是否匹配，不要急着写结论。</li>
   </ul>
   <div class="see"><b>一个算好的例子：</b>U<sub>in</sub>=24.0 V，I<sub>in</sub>=0.625 A → P<sub>in</sub>=15.0 W；U<sub>out</sub>=11.5 V，I<sub>out</sub>=1.00 A → P<sub>out</sub>=11.5 W；η = 76.7%。</div>
 </section>
@@ -243,7 +260,7 @@
   <p class="lead"><b>结论：台架只做单点验证，不要在上面做效率曲线。</b></p>
   <p>你的台架是“数据采集板和螺旋桨一起转、无线供电”，它和效率实验的要求有三个冲突：</p>
   <ul>
-    <li><b>气隙固定</b>：线圈已经按设计装在轴系上，做不了 5–50 mm 扫描；拆装还会破坏同轴度。</li>
+    <li><b>气隙固定</b>：线圈已经按设计装在轴系上，做不了 10–50 mm 扫描；拆装还会破坏同轴度。</li>
     <li><b>负载固定</b>：负载是数采板（约 0.8 W），不是 12–120 Ω 的功率电阻；轻载点的效率不能代表整机峰值效率。</li>
     <li><b>旋转侧难测</b>：转起来以后，接收板的电压电流引不出来；除非有滑环或无线遥测，否则只能静止测。</li>
   </ul>
@@ -275,11 +292,13 @@
   <h2><span class="n">10</span>异常排查</h2>
   <table>
     <tr><th style="width:40%">现象</th><th>先查什么</th></tr>
-    <tr><td>空载就没有输出</td><td>TX 板供电极性、线圈焊点、RX 板是否上电</td></tr>
+    <tr><td>空载/轻载没有输出</td><td>先接 47 Ω 轻载；查 TX 板供电极性、线圈焊点、RX 板是否上电</td></tr>
+    <tr><td><b>输出只有 4–5 V</b></td><td>气隙是否 &lt;10 mm；两个线圈黑点面是否相对；模块可能在 &lt;10 mm 时已受损——换一只 XKT801-11 复测</td></tr>
     <tr><td>输出有电压但一接负载就掉到 0</td><td>负载太小/短路；电源限流触发；线圈气隙过大</td></tr>
-    <tr><td>效率明显低于 60%</td><td>补偿电容失谐、线圈不同轴、负载不匹配</td></tr>
+    <tr><td>效率明显低于 60%</td><td>黑点面未相对、气隙 &lt;10 mm、补偿电容失谐、线圈不同轴、负载不匹配</td></tr>
     <tr><td>读数跳动大</td><td>开关电源纹波；用示波器平均值或增加平均次数</td></tr>
-    <tr><td>电阻发烫、阻值变化</td><td>功率余量不够；换 ≥10 W 电阻，缩短测量时间</td></tr>
+    <tr><td>12 Ω 电阻发烫/阻值变化</td><td>12 Ω 必须用 50 W 滑变；10 W 电阻只用于 47/120 Ω；缩短测量时间</td></tr>
+    <tr><td>示波器波形异常/一夹就跳闸</td><td>地夹夹到了线圈/交流侧；只夹 DC 负极或板子地；检查探头 10× 与耦合 DC</td></tr>
     <tr><td>板子异味/发烫</td><td>立即断电；检查输入电压是否超过额定</td></tr>
   </table>
 </section>
