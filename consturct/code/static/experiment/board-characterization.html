@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5c4e">
+<title>板子黑盒表征 · 操作手册</title>
+<style>
+  :root{
+    --bg:#f4f6f7; --card:#fff; --ink:#11181c; --muted:#5b6b73;
+    --line:#dfe5e8; --accent:#0f5c4e; --accent-weak:#e6f2ef;
+    --warn:#a45b00; --warn-bg:#fff4e2; --bad:#a12626; --bad-bg:#fdecec;
+    --ok:#0f6b3d; --ok-bg:#e7f6ec;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(160deg,#0f5c4e,#0a3f36); color:#fff; padding:18px 16px 16px}
+  header h1{font-size:19px; margin:0 0 4px; font-weight:650}
+  header p{font-size:13px; margin:0; opacity:.85}
+  header .back{display:inline-block; margin-top:10px; color:#cfe9e3; font-size:13px; text-decoration:none; border-bottom:1px solid rgba(207,233,227,.5)}
+  main{max-width:760px; margin:0 auto; padding:14px 14px 40px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:15px; margin-bottom:12px; box-shadow:0 1px 2px rgba(15,30,40,.04)}
+  .card h2{font-size:16px; margin:0 0 10px; font-weight:650; display:flex; gap:8px; align-items:center}
+  .card h2 .n{flex:none; width:24px; height:24px; border-radius:50%; background:var(--accent-weak);
+    color:var(--accent); font-size:13px; display:grid; place-items:center; font-weight:700}
+  .card h3{font-size:14px; margin:14px 0 6px}
+  p{margin:0 0 9px}
+  .lead{font-size:15px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  ul,ol{margin:0 0 9px; padding-left:22px}
+  li{margin:0 0 5px}
+  b{font-weight:700}
+  .term{display:grid; gap:8px; margin-top:4px}
+  .term .row{border:1px solid var(--line); border-radius:9px; padding:9px 11px}
+  .term .t{font-weight:700; font-size:14px}
+  .term .d{font-size:13.5px; color:#33474f; margin-top:2px}
+  .see{background:var(--ok-bg); color:var(--ok); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .warnbox{background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .badbox{background:var(--bad-bg); color:var(--bad); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .note{background:#eef2f4; border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0; color:#33474f}
+  table{width:100%; border-collapse:collapse; font-size:13px; margin:8px 0}
+  th,td{border:1px solid var(--line); padding:6px 7px; text-align:left; vertical-align:top}
+  th{background:#f3f6f7; font-weight:600}
+  td.c,th.c{text-align:center}
+  .step{display:flex; gap:10px; margin:0 0 12px}
+  .step .no{flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff;
+    font-size:13px; font-weight:700; display:grid; place-items:center; margin-top:1px}
+  .step .body{flex:1; min-width:0}
+  .step .body .h{font-weight:700; font-size:14.5px; margin-bottom:3px}
+  .step .body .x{font-size:13.5px; color:#33474f}
+  .cta{display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none;
+    border-radius:10px; padding:12px; font-weight:700; margin:12px 0 4px}
+  .cta.secondary{background:#fff; color:var(--accent); border:1px solid var(--accent)}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+  .footer{font-size:12px; color:var(--muted); text-align:center; margin-top:12px; line-height:1.7}
+  @media(max-width:430px){table{font-size:12.5px} th,td{padding:5px 5px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>板子黑盒表征 · 操作手册</h1>
+  <p>未知模块的 V–I、效率、频率、热与匹配性</p>
+  <a class="back" href="/experiment/efficiency-guide">← 整机效率实测</a>
+</header>
+
+<main>
+
+<section class="card">
+  <h2><span class="n">0</span>什么时候用这份</h2>
+  <p class="lead">板子参数未知、厂家资料不可靠、或实测与标称对不上时，先用这份手册把板子的<b>外部特性</b>测出来；<b>不做内部电路逆向</b>。</p>
+  <p>要得到：实际最大电流 $I_{max}$、输出内阻 $R_{out}$、效率–负载曲线、开关频率、热限制，以及板子与线圈是否匹配。</p>
+  <div class="note">这份是“表征/诊断”，不是论文主数据。论文效率矩阵仍用 12/15/18 mm × 194/123.5/47 Ω。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">1</span>安全与边界</h2>
+  <ul>
+    <li><b>气隙 ≥10 mm</b>；标签写“放近会坏”，不要低于 10 mm，更不要低于 8 mm。</li>
+    <li><b>黑点面相对</b>；每次换距离都检查。</li>
+    <li>源 24 V，限流先 <b>0.5 A</b>；做 23.5/11.75 Ω 时再提到 <b>1.5 A</b>。</li>
+    <li>换负载/换距离<b>先关输出</b>；等 1000 µF 放电再碰板子。</li>
+    <li>示波器<b>地夹只夹 DC/源负极</b>，不要夹线圈、半桥节点或交流侧。</li>
+    <li>11.75 Ω 总功率约 12 W，每只 47 Ω 3 W；单点不超过 2～3 min，远离亚克力。</li>
+    <li>不要空载长时间运行；用 500 Ω 代替“完全空载”。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span class="n">2</span>器材</h2>
+  <table>
+    <tr><th style="width:32%">器材</th><th>用途</th></tr>
+    <tr><td>直流源 UTP1306S</td><td>24 V 供电，CURRENT 旋钮限流</td></tr>
+    <tr><td>万用表</td><td>量负载实际电阻、输出电压</td></tr>
+    <tr><td>示波器 TBS1202C + 10× 探头</td><td>看输入电流纹波/开关频率</td></tr>
+    <tr><td>0.1 Ω / 5 W 分流</td><td>输入电流纹波/频率（可选）</td></tr>
+    <tr><td>5×47 Ω、5×100 Ω，10 W</td><td>拼 500/194/123.5/47/23.5/11.75 Ω</td></tr>
+    <tr><td>卡尺/钢尺、温度计、相机</td><td>气隙、尺寸、温度、照片</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>A 外观 + B 近空载</h2>
+  <div class="step"><div class="no">A</div><div class="body"><div class="h">外观与静态信息（不上电）</div>
+    <div class="x">拍板子正反面、丝印、型号/版本；记录 MOSFET、整流管、稳压器型号；读补偿电容丝印（CBB/MKP、容量）；量 TX/RX 内径/外径/匝数/厚度。</div></div></div>
+  <div class="step"><div class="no">B</div><div class="body"><div class="h">15 mm、500 Ω 近空载</div>
+    <div class="x">500 Ω = 5×100 Ω 串联；黑点面相对；源 24 V、限流 0.5 A；测 $U_{out}$、$I_{in}$。正常应 12 V 左右；远高于 13 V 就关输出，换 194 Ω。</div></div></div>
+</section>
+
+<section class="card">
+  <h2><span class="n">4</span>C：V–I 曲线（核心）</h2>
+  <p>15 mm，按顺序接，<b>一次只接一个</b>；每点稳定 1 min，读 3 次：</p>
+  <table>
+    <tr><th>顺序</th><th>组合</th><th>实际</th><th class="c">12 V 下 $I_{out}$</th><th class="c">12 V 下总功率</th></tr>
+    <tr><td>1</td><td>5×100 Ω 串联</td><td>500 Ω</td><td class="c">0.024 A</td><td class="c">0.29 W</td></tr>
+    <tr><td>2</td><td>100+47+47 串联</td><td>194 Ω</td><td class="c">0.062 A</td><td class="c">0.74 W</td></tr>
+    <tr><td>3</td><td>100+(47∥47)</td><td>123.5 Ω</td><td class="c">0.097 A</td><td class="c">1.17 W</td></tr>
+    <tr><td>4</td><td>1×47 Ω</td><td>47 Ω</td><td class="c">0.255 A</td><td class="c">3.06 W</td></tr>
+    <tr><td>5</td><td>2×47 Ω 并联</td><td>23.5 Ω</td><td class="c">0.51 A</td><td class="c">6.1 W</td></tr>
+    <tr><td>6</td><td>4×47 Ω 并联</td><td>11.75 Ω</td><td class="c">1.02 A</td><td class="c">12.25 W</td></tr>
+  </table>
+  <p class="small muted">5 块 47 Ω、5 块 100 Ω 不够同时做所有组合；一次接一个，用香蕉/端子换。</p>
+  <div class="badbox"><b>如果 47 Ω 已经掉到 9 V 以下，就停在 47 Ω</b>，不要继续 23.5/11.75 Ω；用 500～47 四点算实际 $I_{max}$ 和内阻。</div>
+  <div class="see"><b>每点记录：</b>实际 $R$、$U_{in}$、$I_{in}$、$U_{out}$、$I_{out}=U_{out}/R$、$P_{in}$、$P_{out}$、$\eta$、温度、异常。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">5</span>D 距离 + E 频率 + F 补偿 + G 热</h2>
+  <div class="step"><div class="no">D</div><div class="body"><div class="h">距离趋势（固定 194 Ω）</div>
+    <div class="x">12 / 15 / 18 mm，各 3 次；看效率是否随距离下降。趋势反了先查黑点面/气隙/测量。</div></div></div>
+  <div class="step"><div class="no">E</div><div class="body"><div class="h">开关频率（可选）</div>
+    <div class="x">24 V 正极串 <b>0.1 Ω/5 W</b>；示波器并接分流两端，地夹接源负极；CH1 耦合 AC，读纹波周期 $T$，$f_{sw}=1/T$。<b>不要夹线圈/半桥节点</b>。</div></div></div>
+  <div class="step"><div class="no">F</div><div class="body"><div class="h">补偿/谐振核对</div>
+    <div class="x">读板上补偿电容 $C$；用 $f_0=1/(2\pi\sqrt{LC})$，TX 取 14 μH、RX 取 5.7 μH；和实测 $f_{sw}$ 比，差很多就是失谐。</div></div></div>
+  <div class="step"><div class="no">G</div><div class="body"><div class="h">热测试</div>
+    <div class="x">实际最大电流点连续跑 2～3 min，摸板子/MOSFET/线圈/电阻温度；烫手就降额。</div></div></div>
+</section>
+
+<section class="card">
+  <h2><span class="n">6</span>怎么判读</h2>
+  <ul>
+    <li><b>$I_{max}$</b>：$U_{out}$ 仍 ≥11.5 V 的最大 $I_{out}$；47 Ω 就掉到 9 V → 约 0.19 A。</li>
+    <li><b>$R_{out}$</b>：线性段 $(U_1-U_2)/(I_2-I_1)$；12.21→9.00 V、0→0.191 A ≈ 16.8 Ω。</li>
+    <li><b>效率</b>：$\eta$–$P_{out}$，标出 0.8 W、1.2 W、3 W。</li>
+    <li><b>实际规格</b>：$U_{nom}=12$ V，$I_{max}$ 实测，$P_{max}=12I_{max}$；和厂家标称对比。</li>
+    <li><b>匹配</b>：$f_0$ vs $f_{sw}$；V–I 是否明显掉头；换黑点面/距离是否改善。</li>
+  </ul>
+  <div class="warnbox"><b>如果 47 Ω 只有 9 V、R_out 十几欧</b>：板子实际是 0.2 A 级，不是标称 1 A/2 A；论文的“24 W、20～30 倍裕度”要按实测改。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">7</span>记录表</h2>
+  <p class="mono small">date,test_id,d_mm,R_load_ohm,U_in_V,I_in_A,U_out_V,I_out_A,P_in_W,P_out_W,eta,repeat,temp_C,notes</p>
+  <p class="small muted">test_id：A-01 外观 / B-01 近空载 / C-01～C-06 V–I / D-12/15/18 距离 / E-01 频率 / G-01 热。模板见 `06_数据模板/板子表征_记录表.csv`。</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">8</span>时间与异常</h2>
+  <table>
+    <tr><th>时段</th><th>内容</th></tr>
+    <tr><td>0:00–0:30</td><td>A 外观/丝印/尺寸</td></tr>
+    <tr><td>0:30–0:40</td><td>B 近空载</td></tr>
+    <tr><td>0:40–2:10</td><td>C V–I 六点</td></tr>
+    <tr><td>2:10–2:40</td><td>D 距离三点</td></tr>
+    <tr><td>2:40–3:20</td><td>E 频率</td></tr>
+    <tr><td>3:20–3:30</td><td>F 补偿核对</td></tr>
+    <tr><td>3:30–4:00</td><td>G 热 + 整理</td></tr>
+  </table>
+  <table>
+    <tr><th>现象</th><th>先查</th></tr>
+    <tr><td>500 Ω 都不到 10 V</td><td>黑点面、气隙、线圈接线、板子受损</td></tr>
+    <tr><td>47 Ω 掉到 9 V 以下</td><td>实际 $I_{max}$ 低；不要继续 23.5/11.75 Ω</td></tr>
+    <tr><td>源进入 CC、电压塌陷</td><td>负载超过源限流或板子短路；关输出</td></tr>
+    <tr><td>电阻/板子烫手</td><td>降负载/缩短时间；10 W 电阻不要贴亚克力</td></tr>
+    <tr><td>示波器一夹就跳闸</td><td>地夹夹错；只夹源负极/DC 负极</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2><span class="n">9</span>论文里怎么写</h2>
+  <ul>
+    <li>用实测 $I_{max}$、$R_{out}$、$\eta(P)$ 写“板子实际特性”，不直接引用厂家复制粘贴的规格。</li>
+    <li>厂家更正资料后，正文用更正规格 + 抽验值；脚注说明原标签标错。</li>
+    <li>论文主矩阵仍用 <b>12/15/18 mm × 194/123.5/47 Ω</b>；V–I 六点放附录或 4.5.4 开头一段。</li>
+    <li>如果实际 $I_{max}$ 远低于标称，电源预算/裕度按实测改；0.8 W 节点仍在能力内，但效率低要照实写。</li>
+  </ul>
+  <a class="cta" href="/experiment/efficiency-guide">回到整机效率实测</a>
+</section>
+
+<div class="footer">
+  板子黑盒表征 · 操作手册<br>
+  只做外部特性，不做内部电路逆向；安全边界：气隙 ≥10 mm，黑点面相对。
+</div>
+
+</main>
+</body>
+</html>

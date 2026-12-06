@@ -74,6 +74,7 @@
   <h1>整机效率实测 · 小白图文说明书</h1>
   <p>XKT801-11 · 24 V 输入 / 12 V 输出 · 气隙 &gt;10 mm · 黑点面相对</p>
   <a class="back" href="/experiment/rac-guide">← 线圈 R<sub>AC</sub> 说明书</a>
+  <a class="back" href="/experiment/board-characterization" style="margin-left:14px">板子黑盒表征 →</a>
 </header>
 
 <main>
@@ -205,6 +206,11 @@
   <div class="step"><div class="no">5</div><div class="body"><div class="h">看纹波</div>
     <div class="x">CH1 耦合切 <b>AC</b>，垂直调到 <b>100 mV/格</b>，读 Vpp；测完切回 DC。</div></div></div>
   <div class="warnbox"><b>整个电路只能有一个接地点。</b>示波器地夹已经接地；如果直流源负极也接了大地（绿色端子/黄线），确认没有第二个地夹，否则会形成地环路。测线圈交流电压需要差分探头或隔离变压器，本轮不要直接用普通探头夹线圈。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">附</span>板子参数未知？</h2>
+  <p>如果模块/板子规格不清楚、实测和标称对不上，先做 <a href="/experiment/board-characterization">板子黑盒表征</a>：V–I 曲线、输出内阻、效率、开关频率、热限制。测完再回到本页跑 12/15/18 mm × 194/123.5/47 Ω 主矩阵。</p>
 </section>
 
 <section class="card">
