@@ -68,6 +68,7 @@
   <h1>板子黑盒表征 · 操作手册</h1>
   <p>未知模块的 V–I、效率、频率、热与匹配性</p>
   <a class="back" href="/experiment/efficiency-guide">← 整机效率实测</a>
+  <a class="back" href="/experiment/efficiency-record" style="margin-left:14px">数据记录 →</a>
 </header>
 
 <main>
@@ -132,8 +133,8 @@
 
 <section class="card">
   <h2><span class="n">5</span>D 距离 + E 频率 + F 补偿 + G 热</h2>
-  <div class="step"><div class="no">D</div><div class="body"><div class="h">距离趋势（固定 194 Ω）</div>
-    <div class="x">12 / 15 / 18 mm，各 3 次；看效率是否随距离下降。趋势反了先查黑点面/气隙/测量。</div></div></div>
+  <div class="step"><div class="no">D</div><div class="body"><div class="h">距离趋势（先固定负载，再换负载）</div>
+    <div class="x">先固定 <b>194 Ω</b>，扫 <b>10.5 / 12 / 15 / 18 mm</b>，各 3 次；再换 <b>125 Ω</b> 同样扫四点。47 Ω 只补 10.5/15/18；500 Ω 只做 10.5/15/18 各 1 次近空载。距离用垫块/螺母调，不碰焊点。</div></div></div>
   <div class="step"><div class="no">E</div><div class="body"><div class="h">开关频率（可选）</div>
     <div class="x">24 V 正极串 <b>0.1 Ω/5 W</b>；示波器并接分流两端，地夹接源负极；CH1 耦合 AC，读纹波周期 $T$，$f_{sw}=1/T$。<b>不要夹线圈/半桥节点</b>。</div></div></div>
   <div class="step"><div class="no">F</div><div class="body"><div class="h">补偿/谐振核对</div>
@@ -187,10 +188,11 @@
   <ul>
     <li>用实测 $I_{max}$、$R_{out}$、$\eta(P)$ 写“板子实际特性”，不直接引用厂家复制粘贴的规格。</li>
     <li>厂家更正资料后，正文用更正规格 + 抽验值；脚注说明原标签标错。</li>
-    <li>论文主矩阵仍用 <b>12/15/18 mm × 194/123.5/47 Ω</b>；V–I 六点放附录或 4.5.4 开头一段。</li>
+    <li>论文主矩阵用 <b>10.5/12/15/18 mm × 194/125 Ω</b>；47 Ω 仅作边界点，500 Ω 作近空载；V–I 六点放附录或 4.5.4 开头一段。</li>
     <li>如果实际 $I_{max}$ 远低于标称，电源预算/裕度按实测改；0.8 W 节点仍在能力内，但效率低要照实写。</li>
   </ul>
-  <a class="cta" href="/experiment/efficiency-guide">回到整机效率实测</a>
+  <a class="cta" href="/experiment/efficiency-record">打开数据记录页</a>
+  <a class="cta secondary" href="/experiment/efficiency-guide">回到整机效率实测</a>
 </section>
 
 <div class="footer">
