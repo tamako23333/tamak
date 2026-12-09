@@ -159,6 +159,30 @@
     <li>波形键里按 <b>Square</b>（方波）；频率和幅度用数字键盘输入，旋钮用来微调。</li>
     <li>输出用 <b>Output1 / CH1</b>。照片里 CH1 已经插了一根 BNC 转鳄鱼夹线；CH2 / Output2 本实验不用。</li>
   </ul>
+
+  <h3>按钮地图：先认这几个键</h3>
+  <p>不用背说明书，先认下面两排键；实验里只会反复用这几项。</p>
+  <table>
+    <tr><th style="width:34%">示波器 TBS 1202C</th><th>本实验怎么用</th></tr>
+    <tr><td><span class="kbd">CH1 MENU</span></td><td>打开 CH1 菜单：探头 <b>10×</b>、耦合 <b>DC</b>、带宽限制 Off；顺手把 CH2 关掉</td></tr>
+    <tr><td><span class="kbd">CH1 Scale</span> / <span class="kbd">Position</span></td><td>调波形高度（先 100 mV/div）和上下位置</td></tr>
+    <tr><td><span class="kbd">Horizontal Scale</span></td><td>调时间轴快慢（先 500 μs/div）</td></tr>
+    <tr><td><span class="kbd">Trigger Menu</span> / <span class="kbd">Level</span></td><td>边沿触发，源 CH1，上升沿，Auto；有 <b>Set to 50%</b> 就按一下</td></tr>
+    <tr><td><span class="kbd">Acquire</span></td><td>采集模式选 <b>Average</b>，16 或 64 次</td></tr>
+    <tr><td><span class="kbd">Autoset</span></td><td>找不到波形时先按它；按完一定回 CH1 MENU 检查探头还是不是 10×</td></tr>
+    <tr><td><span class="kbd">Cursor</span></td><td>量 t₂₀ 选 Time；量 A₀/A_N 选 Amplitude</td></tr>
+    <tr><td><span class="kbd">Run/Stop</span> / <span class="kbd">Single</span></td><td>冻结屏幕，方便数 20 个周期</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:34%">信号源 DG1022Z</th><th>本实验怎么用</th></tr>
+    <tr><td><span class="kbd">Square</span></td><td>选方波；不要用 Sine</td></tr>
+    <tr><td>屏幕下方 <span class="kbd">Freq/Period</span></td><td>设 500 Hz</td></tr>
+    <tr><td>屏幕下方 <span class="kbd">Ampl/HighLevel</span></td><td>先设 5 Vpp，看到波形后再加到 10–20 Vpp</td></tr>
+    <tr><td>屏幕下方 <span class="kbd">Offset/LowLevel</span></td><td>设 0 V</td></tr>
+    <tr><td><span class="kbd">Utility</span></td><td>找 Output / Impedance，把 CH1 设成 <b>High-Z</b></td></tr>
+    <tr><td><span class="kbd">Output1 / CH1</span></td><td>打开输出，灯亮；CH2 输出保持关闭</td></tr>
+  </table>
+  <div class="warnbox"><b>三个最容易错的设置：</b>① 探头柄 ×10、示波器菜单却是 ×1；② DG1022Z 输出阻抗是 50 Ω，不是 High-Z；③ CH2 也开着，屏幕上多一条线。做完按钮地图再接线，能省一半排查时间。</div>
 </section>
 
 <section class="card">
@@ -167,7 +191,7 @@
     <tr><th style="width:34%">要用的</th><th>要求</th></tr>
     <tr><td>示波器</td><td>2 通道，带宽 ≥5 MHz 就够；要有 <b>平均采集（Averaging）</b></td></tr>
     <tr><td>探头</td><td>示波器标配的 10× 无源探头，必须带 <b>接地弹簧</b></td></tr>
-    <tr><td>信号源</td><td>RIGOL DG1022，能出方波</td></tr>
+    <tr><td>信号源</td><td>RIGOL DG1022Z，能出方波</td></tr>
     <tr><td>谐振电容</td><td>聚丙烯薄膜：0.68 / 0.33 / 0.22 / 0.10 μF（0.047 可选）；RX 用 0.47 μF。<b>丝印必须有 MKP 或 CBB21/CBB22</b></td></tr>
     <tr><td>隔离电阻</td><td>47 kΩ，金属膜，1/4 W，1%</td></tr>
     <tr><td>引线</td><td>1 mm² 铜线，每根 ≤15 cm，两根绞在一起</td></tr>
@@ -255,6 +279,21 @@
     <tr><td>触发</td><td>边沿触发，源 CH1，电平取波形中间，Auto / Normal</td></tr>
     <tr><td>采集模式</td><td><b>Averaging，16–64 次</b></td></tr>
   </table>
+
+  <h3>5.1 手把手按键（从开机到看见波形）</h3>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">按 <span class="kbd">CH1 MENU</span></div>
+    <div class="x">在屏幕下方/右侧菜单里找到 <b>Probe</b>，选 <b>10X</b>；找到 <b>Coupling</b>，选 <b>DC</b>；<b>Bandwidth Limit</b> 选 Off。再按 <span class="kbd">CH2 MENU</span>，把 CH2 关掉。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">转 <span class="kbd">CH1 Scale</span> 到 100 mV/div</div>
+    <div class="x">用 <span class="kbd">CH1 Position</span> 把零线放到屏幕中间。看到波形后再调：太高就 200 mV/div，太小就 50 或 20 mV/div。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">转 <span class="kbd">Horizontal Scale</span> 到 500 μs/div</div>
+    <div class="x">这个档位能看到 500 Hz 方波的半周期（1 ms）和约 0.5 ms 的衰减段，正好一屏能看全。</div></div></div>
+  <div class="step"><div class="no">4</div><div class="body"><div class="h">按 <span class="kbd">Trigger Menu</span></div>
+    <div class="x">Type = <b>Edge</b>，Source = <b>CH1</b>，Slope = <b>Rising</b>，Mode = <b>Auto</b>。有 <b>Set to 50%</b> 键就按一下；没有就转 <span class="kbd">Level</span>，让波形稳定不左右跑。</div></div></div>
+  <div class="step"><div class="no">5</div><div class="body"><div class="h">按 <span class="kbd">Acquire</span></div>
+    <div class="x">Mode 选 <b>Average</b>，平均次数 <b>16</b>；信号很小时改 64。平均后波形会明显变干净。</div></div></div>
+  <div class="step"><div class="no">6</div><div class="body"><div class="h">如果还是空白，按 <span class="kbd">Autoset</span></div>
+    <div class="x">Autoset 会自动找垂直档位和时间轴。看到波形后，<b>一定回 CH1 MENU 检查 Probe 还是不是 10X</b>，再按第 5 步打开 Average。</div></div></div>
+
   <div class="see"><b>应该看到：</b>屏幕上是一段一段分开的“衰减振荡”——方波每跳变一次，就出现一串越来越小的波，大约 500–800 μs 后消失，然后安静，等下一次跳变。两段之间是平的。</div>
   <div class="warnbox"><b>看不到波？</b>先按顺序查：① 电容是不是虚焊；② 探头倍率两处是否一致；③ 垂直档位是不是太大；④ 触发源是不是 CH1。详细排查见第 10 节。</div>
 </section>
@@ -265,18 +304,39 @@
     <tr><th style="width:38%">项目</th><th>设置</th></tr>
     <tr><td>波形</td><td><b>方波</b>（Square），不能用正弦</td></tr>
     <tr><td>频率</td><td>500 Hz</td></tr>
-    <tr><td>幅度</td><td>20 Vpp</td></tr>
+    <tr><td>幅度</td><td><b>5 Vpp 起步</b>，看到波形后可加到 10–20 Vpp</td></tr>
     <tr><td>直流偏置</td><td>0 V</td></tr>
     <tr><td>输出阻抗</td><td><b>High-Z</b></td></tr>
     <tr><td>输出</td><td>CH1 → 47 kΩ</td></tr>
   </table>
   <p class="small muted">为什么用方波：方波的“边沿”相当于踢一下，回路会按自己的频率振荡。这样不需要让信号源频率去对准谐振频率，电容买偏 5% 也没关系。</p>
+
+  <h3>6.1 手把手按键（DG1022Z）</h3>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">按 <span class="kbd">Square</span> 选方波</div>
+    <div class="x">不要按 Sine。屏幕上方应出现方波图标和频率/幅度参数。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">设频率 500 Hz</div>
+    <div class="x">按屏幕下方 <span class="kbd">Freq/Period</span> → 数字键盘输入 <b>500</b> → 按单位 <b>Hz</b>。屏幕应显示 <b>Freq = 500 Hz</b>。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">设幅度 5 Vpp</div>
+    <div class="x">按 <span class="kbd">Ampl/HighLevel</span> → 输入 <b>5</b> → 按 <b>Vpp</b>。先 5 Vpp 起步；看到衰减波形后再加到 10–20 Vpp。</div></div></div>
+  <div class="step"><div class="no">4</div><div class="body"><div class="h">设偏置 0 V</div>
+    <div class="x">按 <span class="kbd">Offset/LowLevel</span> → 输入 <b>0</b> → 按 <b>V</b>。</div></div></div>
+  <div class="step"><div class="no">5</div><div class="body"><div class="h">把输出阻抗设成 High-Z</div>
+    <div class="x">按 <span class="kbd">Utility</span>，找 <b>Output / Output Setup / Impedance / Load</b>，把 CH1 设为 <b>HighZ</b>。如果设成 50 Ω，屏幕幅度是“接 50 Ω 负载”的值；你的负载是 47 kΩ，实际幅度会是显示值的 2 倍。</div></div></div>
+  <div class="step"><div class="no">6</div><div class="body"><div class="h">按 <span class="kbd">Output1 / CH1</span> 打开输出</div>
+    <div class="x">按键灯亮，屏幕出现 <b>Output1 ON</b>。确认 CH2 输出是灭的。</div></div></div>
+
   <div class="see"><b>30 秒自检：</b>先不接谐振回路，把探头接在 47 kΩ 的输入端，看示波器上的幅度是不是你设的值。顺便确认探头倍率和 High-Z 两个设置都对。</div>
 </section>
 
 <section class="card">
   <h2><span class="n">7</span>第一次测量：只测 0.22 μF 这一点</h2>
   <p>装 0.22 μF 时，TX 的振荡频率应该在 <b>90.7 kHz</b> 左右。先只把这一点测通，不要急着换电容。</p>
+
+  <div class="see"><b>第一屏应该看到：</b>方波每跳一次，后面跟一串约 <b>90 kHz</b> 的振荡，幅度越变越小，约 <b>500–800 μs</b> 后归零；然后安静，等下一个方波边沿。它应该是指数衰减，不是等幅，也不是一条直线。</div>
+  <div class="note" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6">
+    方波上升沿 → ~~~~~ 越来越小 ~~~~~ → 归零 → 下一个方波
+  </div>
+  <div class="warnbox"><b>第一屏不对，先按这个顺序查：</b>① DG 的 Output1 灯亮不亮；② 电容/线圈有没有虚焊；③ 探头是不是钩在 A 点、地弹簧在 B 点；④ 示波器触发源是不是 CH1、模式是不是 Auto；⑤ 探头两处是不是都 10×。不要一上来就拆线。</div>
 
   <h3>7.1　先量 t₂₀（用来算频率）</h3>
   <figure>
@@ -374,14 +434,17 @@
   <h2><span class="n">10</span>看不到、读不准怎么办</h2>
   <table>
     <tr><th style="width:38%">现象</th><th>先查什么</th></tr>
-    <tr><td>只有方波，没有振荡</td><td>电容没接上 / 虚焊；检查 A、B 两点是否真的连到电容两脚</td></tr>
-    <tr><td>振荡不衰减，一直等幅</td><td>47 kΩ 或某个接点把回路短路了；或信号源还在持续驱动</td></tr>
+    <tr><td>只有方波，没有振荡</td><td>电容虚焊 / 线圈开路 / 47 kΩ 没接；用万用表量线圈通断，重新焊电容</td></tr>
+    <tr><td>振荡不衰减，一直等幅</td><td>47 kΩ 被短接，或信号源直接驱动回路；检查红夹是否越过 47 kΩ 直接碰到 A</td></tr>
     <tr><td>读数比预期小约 10 倍</td><td>探头柄拨了 ×10，但示波器菜单里还是 ×1（或反过来）。两处都设 ×10</td></tr>
     <tr><td>波形不是平滑衰减，有毛刺/振铃</td><td>地线太长；换接地弹簧；重新校准探头</td></tr>
     <tr><td>信号太小（A₀ &lt; 20 mV）</td><td>打开平均模式 → 提高信号源幅度 → 把 47 kΩ 换成 22 kΩ</td></tr>
-    <tr><td>波形顶部被削平</td><td>信号源幅度太大，降到 0.1–0.8 Vpp</td></tr>
+    <tr><td>波形顶部被削平</td><td>DG 幅度太大；先降到 5 Vpp，本实验回路摆幅只需 0.1–0.8 Vpp</td></tr>
     <tr><td>5 次读数差很多</td><td>触发不稳、探头松动、温度在变（铜的电阻随温度 +0.393%/℃）</td></tr>
-    <tr><td>频率和预期差很多</td><td>电容值装错、线圈装错（TX/RX 弄反）、引线太长</td></tr>
+    <tr><td>频率和预期差很多</td><td>电容值装错（例如把 0.68 当 0.22）、线圈装错（TX/RX 弄反）、引线太长</td></tr>
+    <tr><td>示波器只有一条直线</td><td>DG Output1 没开；探头没钩到 A；触发源不是 CH1；时间轴太慢/太快。先按 Autoset，再逐项查</td></tr>
+    <tr><td>DG 屏幕幅度和示波器差 2 倍</td><td>输出阻抗设成了 50 Ω；Utility → Output/Impedance → HighZ</td></tr>
+    <tr><td>按 Stop 后波形消失</td><td>按 Run 恢复，再按 Stop；或用 Single 重新抓一次</td></tr>
   </table>
   <div class="badbox"><b>最严重的两个错：</b>① 电容买成电解电容（ESR 几百 mΩ，直接淹没线圈的 80 mΩ）；② 用长鳄鱼夹地线（高频振铃）。这两个错会让整组数据作废。</div>
 </section>
@@ -414,6 +477,25 @@
   <p>把 CSV 发给我，我把它写进论文第三章，并把“R<sub>AC</sub> 实测”从后续工作改成实测结论。</p>
   <a class="cta secondary" href="/experiment/rac">回到记录表</a>
   <p class="small" style="text-align:center;margin-top:10px"><a href="/experiment/efficiency-guide" style="color:var(--accent);font-weight:600">下一步：整机效率实测说明书 →</a></p>
+</section>
+
+<section class="card">
+  <h2><span class="n">13</span>一页纸流程（打印带走）</h2>
+  <ol>
+    <li>TX 架空，RX 移到 30 cm 外；</li>
+    <li>0.22 μF 焊到 TX 两端；47 kΩ 串在 DG 红夹与 A 之间；</li>
+    <li>DG 黑夹、探头地弹簧接 B；探头钩 A；</li>
+    <li>探头 10×，示波器 CH1 也设 10×；CH2 关掉；</li>
+    <li>DG：Square、500 Hz、5 Vpp、0 V、High-Z、Output1 ON；</li>
+    <li>示波器：DC、100 mV/div、500 μs/div、Edge CH1 Rising、Average 16；</li>
+    <li>看到约 90 kHz 的衰减振荡；按 Stop 冻结；</li>
+    <li>Cursor Time：第 1 个峰到第 21 个峰，读 Δt，f₀ = 20/Δt；</li>
+    <li>Cursor Amplitude：读 A₀、A_N，选 N 让 A₀/A_N 在 4–10；</li>
+    <li>记录 t₂₀、A₀、A_N、N，填记录表；</li>
+    <li>换 0.68 / 0.33 / 0.10 μF 重复；</li>
+    <li>拍 8 张照片，导出 CSV。</li>
+  </ol>
+  <a class="cta" href="/experiment/rac">打开记录表，开始填 →</a>
 </section>
 
 <div class="footer">
