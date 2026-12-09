@@ -30,6 +30,8 @@ function text(v, max = 500) {
 
 async function handlePost(request, env) {
   if (!authorized(request, env)) return json({ error: 'unauthorized' }, 401);
+  const DB = env.DB || env['tamak-coil-eff'];
+  if (!DB) return json({ error: 'D1 binding not configured' }, 500);
 
   let b;
   try {
@@ -58,7 +60,7 @@ async function handlePost(request, env) {
   const notes = text(b.notes, 500);
   const temp = num(b.temp);
 
-  const stmt = env.DB.prepare(
+  const stmt = DB.prepare(
     `INSERT INTO records
      (date, test_id, d_mm, R_load_ohm, U_in_V, I_in_A, U_out_V, I_out_A,
       P_in_W, P_out_W, eta, repeat_no, temp_C, notes)
@@ -71,7 +73,9 @@ async function handlePost(request, env) {
 
 async function handleGet(request, env) {
   if (!authorized(request, env)) return json({ error: 'unauthorized' }, 401);
-  const result = await env.DB.prepare(
+  const DB = env.DB || env['tamak-coil-eff'];
+  if (!DB) return json({ error: 'D1 binding not configured' }, 500);
+  const result = await DB.prepare(
     'SELECT * FROM records ORDER BY id ASC LIMIT 10000'
   ).all();
   return json({ records: result.results || [] });
