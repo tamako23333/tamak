@@ -42,6 +42,7 @@
   .btnrow{display:grid; gap:8px; margin-top:10px}
   .btnrow.two{grid-template-columns:1fr 1fr}
   .btnrow.three{grid-template-columns:1fr 1fr 1fr}
+  .btnrow.four{grid-template-columns:1fr 1fr}
   .live{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px}
   @media(max-width:520px){.live{grid-template-columns:1fr 1fr}}
   .live .box{background:#f3f6f7; border-radius:9px; padding:8px 9px}
@@ -65,7 +66,7 @@
 
 <header>
   <h1>效率 / 板子表征 · 数据记录</h1>
-  <p>填 U/I，自动算 I_out、P_out、η；数据存在本机浏览器</p>
+  <p>填 U/I，自动算 I_out、P_out、η；可存本机，也可上传到云端</p>
   <a class="back" href="/experiment/board-characterization">← 板子黑盒表征手册</a>
 </header>
 
@@ -108,11 +109,12 @@
     <div class="box"><div class="t">η</div><div class="v" id="lEta">—</div></div>
   </div>
 
-  <div class="btnrow two">
-    <button id="add">保存这个点</button>
+  <div class="btnrow three">
+    <button id="add">保存到本机</button>
+    <button id="addCloud" class="secondary">保存并上传</button>
     <button id="clearForm" class="ghost">清空输入</button>
   </div>
-  <div class="hint">U_in、I_in、U_out 必须填；R 用万用表实测值，不要用标称值。</div>
+  <div class="hint">U_in、I_in、U_out 必须填；R 用万用表实测值，不要用标称值。首次“保存并上传”会要求输入云端写入密钥，密钥只存在本机。</div>
 </section>
 
 <section class="card">
@@ -128,12 +130,13 @@
       <tbody id="tbody"></tbody>
     </table>
   </div>
-  <div class="btnrow three">
-    <button id="csv" class="secondary">下载 CSV</button>
-    <button id="clearAll" class="danger">清空全部</button>
+  <div class="btnrow four">
+    <button id="csv" class="secondary">下载本机 CSV</button>
+    <button id="cloudCsv" class="secondary">云端导出 CSV</button>
+    <button id="clearAll" class="danger">清空本机</button>
     <button id="recalc" class="ghost">重算</button>
   </div>
-  <div class="hint warn">数据只存在本机浏览器；换设备或清缓存前，先下载 CSV。</div>
+  <div class="hint warn">本机数据只存在浏览器；云端数据在 D1。换设备前先“云端导出”或“下载本机 CSV”。</div>
 </section>
 
 <section class="card">
@@ -153,6 +156,7 @@
 <script>
 (function(){
   var KEY = 'eff-record-v1';
+  var CLOUD_KEY = 'eff-cloud-key';
   var rows = [];
   try { rows = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { rows = []; }
 
@@ -163,6 +167,38 @@
   function toast(msg){ var t = $( 'toast' ); t.textContent = msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1800); }
   function save(){ localStorage.setItem(KEY, JSON.stringify(rows)); }
   function testId(r){ return 'D' + r.d + '-' + r.r + '-' + r.repeat; }
+
+  function cloudKey(force){
+    var k = localStorage.getItem(CLOUD_KEY) || '';
+    if (!k || force) {
+      k = prompt('云端写入密钥（只存在本机，不会上传）', '') || '';
+      k = k.trim();
+      if (k) localStorage.setItem(CLOUD_KEY, k);
+    }
+    return k;
+  }
+
+  function upload(rec){
+    var key = cloudKey(false);
+    if (!key) { toast('已存本机；未设置云端密钥'); return; }
+    fetch('/api/records', {
+      method: 'POST',
+      headers: {'content-type': 'application/json', 'x-write-key': key},
+      body: JSON.stringify(rec)
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, j: j}; });
+    }).then(function(x){
+      if (x.ok) { toast('已上传云端'); return; }
+      if (x.j.error === 'unauthorized') {
+        localStorage.removeItem(CLOUD_KEY);
+        toast('云端密钥不对，已清除');
+      } else {
+        toast('云端失败：' + (x.j.error || '未知错误'));
+      }
+    }).catch(function(){
+      toast('已存本机；云端不可用');
+    });
+  }
 
   function calc(){
     var r = num('r'), ui = num('ui'), ii = num('ii'), uo = num('uo');
@@ -228,6 +264,13 @@
     toast('已保存 ' + rec.test_id);
   }
 
+  function addCloud(){
+    var rec = read(); if (!rec) return;
+    rows.push(rec); save(); render(); calc();
+    $('ui').value = ''; $('ii').value = ''; $('uo').value = ''; $('temp').value = ''; $('note').value = '';
+    upload(rec);
+  }
+
   function clearForm(){
     ['ui','ii','uo','temp','note'].forEach(function(id){ $(id).value = ''; });
     calc();
@@ -238,11 +281,10 @@
     return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
   }
 
-  function exportCsv(){
-    if (!rows.length) { toast('还没有数据'); return; }
+  function csvLines(data){
     var head = ['date','test_id','d_mm','R_load_ohm','U_in_V','I_in_A','U_out_V','I_out_A','P_in_W','P_out_W','eta','repeat','temp_C','notes'];
     var lines = [head.join(',')];
-    rows.forEach(function(r){
+    data.forEach(function(r){
       lines.push([r.date, r.test_id, r.d, r.r, r.ui, r.ii, r.uo,
         r.io === null ? '' : r.io.toFixed(4),
         r.pi === null ? '' : r.pi.toFixed(4),
@@ -250,13 +292,56 @@
         r.eta === null ? '' : r.eta.toFixed(4),
         r.repeat, r.temp, r.notes].map(csvCell).join(','));
     });
-    var blob = new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+    return lines.join('\r\n');
+  }
+
+  function downloadCsv(data, name){
+    if (!data.length) { toast('还没有数据'); return; }
+    var blob = new Blob(['﻿' + csvLines(data)], {type:'text/csv;charset=utf-8'});
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'efficiency_' + today() + '.csv';
+    a.download = name;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
     toast('CSV 已生成');
+  }
+
+  function exportCsv(){
+    downloadCsv(rows, 'efficiency_' + today() + '.csv');
+  }
+
+  function fromDb(x){
+    return {
+      date: x.date, test_id: x.test_id, d: x.d_mm, r: x.R_load_ohm,
+      ui: x.U_in_V, ii: x.I_in_A, uo: x.U_out_V, io: x.I_out_A,
+      pi: x.P_in_W, po: x.P_out_W, eta: x.eta,
+      repeat: x.repeat_no, temp: x.temp_C, notes: x.notes
+    };
+  }
+
+  function cloudExport(){
+    var key = cloudKey(false);
+    if (!key) return;
+    fetch('/api/records', {headers: {'x-write-key': key}, cache: 'no-store'})
+      .then(function(r){
+        return r.json().then(function(j){
+          if (!r.ok) {
+            if (j.error === 'unauthorized') {
+              localStorage.removeItem(CLOUD_KEY);
+              throw new Error('密钥不对，已清除，请重试');
+            }
+            throw new Error(j.error || ('HTTP ' + r.status));
+          }
+          return j;
+        });
+      })
+      .then(function(j){
+        var data = (j.records || []).map(fromDb);
+        downloadCsv(data, 'efficiency_cloud_' + today() + '.csv');
+      })
+      .catch(function(e){
+        toast('云端导出失败：' + e.message);
+      });
   }
 
   function clearAll(){
@@ -278,8 +363,10 @@
   $('date').value = today();
   ['ui','ii','uo','r','d'].forEach(function(id){ $(id).addEventListener('input', calc); });
   $('add').addEventListener('click', add);
+  $('addCloud').addEventListener('click', addCloud);
   $('clearForm').addEventListener('click', clearForm);
   $('csv').addEventListener('click', exportCsv);
+  $('cloudCsv').addEventListener('click', cloudExport);
   $('clearAll').addEventListener('click', clearAll);
   $('recalc').addEventListener('click', recalc);
   render(); calc();
