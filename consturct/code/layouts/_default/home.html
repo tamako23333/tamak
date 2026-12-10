@@ -1,114 +1,46 @@
 {{ define "main" }}
 
-<!-- ── Primary Block: 3-column ── -->
+<h1>{{ .Site.Title }}</h1>
 
-<div class="home-primary">
+{{ with .Params.hero_bio }}
+<p>{{ . }}</p>
+{{ end }}
 
-  <!-- Left: Videos -->
-  <div class="primary-col video-column">
-    <h3>{{ i18n "top_videos" }}</h3>
-    {{ $videos := hugo.Data.videos | first 2 }}
-    {{ range $videos }}
-    <div class="video-item">
-      <a href="{{ .url }}" target="_blank" rel="noopener noreferrer">
-        <img class="video-cover" src="{{ .cover }}" alt="{{ .title }}" loading="lazy">
-        <div class="video-title">{{ .title }}</div>
-        <div class="video-views">{{ .platform | title }} · {{ .views }}</div>
-      </a>
-    </div>
-    {{ end }}
-  </div>
+{{ with .Params.hero_socials }}
+<p>
+  {{ range . }}
+  <a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .emoji }} {{ .name }}</a>
+  {{ end }}
+</p>
+{{ end }}
 
-  <!-- Center: Posts (1 featured + small) -->
-  <div class="primary-col posts-column">
-    <h3>{{ i18n "latest_posts" }}</h3>
-    {{ $posts := where .Site.RegularPages "Section" "posts" }}
-    {{ range first 1 $posts }}
-    <article class="featured-post">
-      {{ with .Params.cover }}
-      <img class="featured-cover" src="{{ . }}" alt="{{ $.Title }}" loading="lazy">
-      {{ end }}
-      <h2><a href="{{ .Permalink }}">{{ .Title }}</a></h2>
-      {{ with .Params.subtitle }}
-      <p class="featured-subtitle">{{ . }}</p>
-      {{ end }}
-      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2006-01-02" }}</time>
-    </article>
-    {{ end }}
-    <div class="small-posts">
-      {{ range first 5 (after 1 $posts) }}
-      <div class="small-post-item">
-        <h4><a href="{{ .Permalink }}">{{ .Title }}</a></h4>
-        {{ with .Params.subtitle }}
-        <p class="small-post-subtitle">{{ . }}</p>
-        {{ end }}
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2006-01-02" }}</time>
-      </div>
-      {{ end }}
-    </div>
-  </div>
+<hr>
 
-  <!-- Right: Popular -->
-  <div class="primary-col popular-column">
-    <h3>{{ i18n "popular" }}</h3>
-    <ol class="popular-list">
-      {{ $shares := where .Site.RegularPages "Section" "shares" | first 3 }}
-      {{ $notes := where .Site.RegularPages "Section" "notes" | first 5 }}
-      {{ $popular := $shares | append $notes }}
-      {{ range $i, $p := $popular | first 8 }}
-      <li class="popular-item">
-        {{ $num := add $i 1 }}
-        <a href="{{ $p.Permalink }}">
-          <span class="popular-num">{{ printf "%02d" $num }}</span>
-          {{ $p.Title | default ($p.Summary | truncate 30) }}
-        </a>
-      </li>
-      {{ end }}
-    </ol>
-  </div>
+{{ $posts := where .Site.RegularPages "Section" "posts" }}
+{{ if len $posts }}
+<h2>{{ i18n "latest_posts" }}</h2>
+{{ range first 10 $posts }}
+<article class="summary-card">
+  <h3><a href="{{ .Permalink }}">{{ .Title }}</a></h3>
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2006-01-02" }}</time>
+  {{ with .Params.subtitle }}
+  <p>{{ . }}</p>
+  {{ end }}
+</article>
+{{ end }}
+<p><a href="{{ "/posts" | relLangURL }}">{{ i18n "view_all" }} →</a></p>
+{{ end }}
 
-</div>
-
-<!-- ── Divider ── -->
-
-<div class="section-divider">✦</div>
-
-<!-- ── Projects Block ── -->
-
-{{ $projectPages := where .Site.RegularPages "Section" "projects" }}
 {{ $projectSections := where .Site.Sections "Section" "projects" }}
-{{ $projectSubs := slice }}
-{{ range $projectSections }}{{ range .Sections }}{{ $projectSubs = $projectSubs | append . }}{{ end }}{{ end }}
-{{ $projects := $projectPages | append $projectSubs }}
-{{ if len $projects }}
-<section class="home-projects">
-  <div class="home-projects-header">
-    <h2>{{ i18n "home_projects" }}</h2>
-    <a class="home-projects-more" href="{{ "/projects" | relLangURL }}">{{ i18n "view_all" }} →</a>
-  </div>
-  <div class="home-projects-grid">
-    {{ range first 4 $projects }}
-    <article class="home-project-card">
-      <a href="{{ .Permalink }}">
-        {{ with .Params.cover }}
-        <img class="home-project-cover" src="{{ . }}" alt="{{ $.Title }}" loading="lazy">
-        {{ end }}
-        <div class="home-project-body">
-          <h3>{{ .Title }}</h3>
-          {{ with .Params.subtitle }}
-          <p class="home-project-subtitle">{{ . }}</p>
-          {{ end }}
-          {{ with .Params.tags }}
-          <div class="home-project-tags">
-            {{ range first 3 . }}<span class="tag">{{ . }}</span>{{ end }}
-          </div>
-          {{ end }}
-        </div>
-      </a>
-    </article>
+{{ if len $projectSections }}
+  {{ range $projectSections }}
+    {{ range .Sections }}
+<h2>{{ i18n "home_projects" }}</h2>
+<article class="summary-card">
+  <h3><a href="{{ .Permalink }}">{{ .Title }}</a></h3>
+</article>
     {{ end }}
-  </div>
-</section>
+  {{ end }}
 {{ end }}
 
 {{ end }}

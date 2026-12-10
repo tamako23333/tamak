@@ -2,7 +2,7 @@
 <h1>{{ .Title }}</h1>
 {{ .Content }}
 <div class="project-grid">
-  {{ $regularPages := .Pages.ByDate.Reverse }}
+  {{ $regularPages := .Pages.ByWeight }}
   {{ $subSections := slice }}
   {{ range .Sections }}{{ $subSections = $subSections | append . }}{{ end }}
   {{ $allProjects := $regularPages | append $subSections }}
