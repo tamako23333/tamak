@@ -162,7 +162,100 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">3</span>焊接顺序</h2>
+  <h2><span class="n">3</span>探头钩、地线、鳄鱼夹怎么接</h2>
+  <p>示波器探头不是“夹在焊盘上”，而是<b>钩在 A 点焊的一个小线环上</b>；信号发生器的两个鳄鱼夹分别夹 S 和 B。先把三个“可以夹/钩”的线环做出来，再接线。</p>
+
+  <h3>3.1　先做三个线环</h3>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">A 环：给探头钩</div>
+    <div class="x">用 1 mm² 裸铜线弯一个 U 形，两端焊在 A 焊盘相邻两个孔里，环高出板面约 8–10 mm。探头钩要能穿过这个环。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">B 环：给探头地 + DG 黑夹</div>
+    <div class="x">B 点焊<b>两个</b>同样的 U 形环：一个给探头接地弹簧/鳄鱼夹，一个给 DG 黑夹。两个环都焊在 B 铜排上，互相导通。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">S 环：给 DG 红夹</div>
+    <div class="x">S 点焊一个 U 形环，位置离 A 环至少 2 cm，避免鳄鱼夹碰到 A。</div></div></div>
+
+  <h3>3.2　示波器探头：钩子怎么勾</h3>
+  <figure>
+    <svg viewBox="0 0 700 330" role="img" aria-label="探头钩勾住 A 线环、接地弹簧压 B 线环">
+      <rect x="0" y="0" width="700" height="330" fill="none"/>
+      <!-- board -->
+      <rect x="30" y="210" width="640" height="90" rx="10" fill="#1f6b45" stroke="#123f2b" stroke-width="2"/>
+      <g fill="#0d2a1d" opacity=".65">
+        <circle cx="60" cy="240" r="2"/><circle cx="90" cy="240" r="2"/><circle cx="120" cy="240" r="2"/><circle cx="150" cy="240" r="2"/><circle cx="180" cy="240" r="2"/><circle cx="210" cy="240" r="2"/><circle cx="240" cy="240" r="2"/><circle cx="270" cy="240" r="2"/><circle cx="300" cy="240" r="2"/><circle cx="330" cy="240" r="2"/><circle cx="360" cy="240" r="2"/><circle cx="390" cy="240" r="2"/><circle cx="420" cy="240" r="2"/><circle cx="450" cy="240" r="2"/><circle cx="480" cy="240" r="2"/><circle cx="510" cy="240" r="2"/><circle cx="540" cy="240" r="2"/><circle cx="570" cy="240" r="2"/><circle cx="600" cy="240" r="2"/><circle cx="630" cy="240" r="2"/>
+      </g>
+      <!-- A loop -->
+      <path d="M160 270 L160 180 Q160 165 175 165 Q190 165 190 180 L190 270" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <text x="175" y="145" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">A 环</text>
+      <!-- B loop + second loop -->
+      <path d="M500 270 L500 185 Q500 170 515 170 Q530 170 530 185 L530 270" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <path d="M555 270 L555 185 Q555 170 570 170 Q585 170 585 185 L585 270" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <text x="540" y="145" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">B 环（两个）</text>
+      <!-- probe body -->
+      <rect x="70" y="45" width="150" height="44" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="3"/>
+      <text x="145" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#1f6feb">10× 探头</text>
+      <path d="M220 67 L260 67 L280 120 L175 165" fill="none" stroke="#1f6feb" stroke-width="4"/>
+      <!-- hook claw -->
+      <path d="M175 165 Q160 165 160 180 Q160 195 175 195 Q190 195 190 180" fill="none" stroke="#1f6feb" stroke-width="4" stroke-linecap="round"/>
+      <text x="300" y="100" font-size="14" fill="#1f6feb" font-weight="700">钩子穿过 A 环后松开</text>
+      <!-- ground spring -->
+      <path d="M420 70 L455 70 L455 150 L500 170" fill="none" stroke="#1f6feb" stroke-width="3"/>
+      <path d="M490 155 l10 8 l-10 8 l10 8 l-10 8" fill="none" stroke="#1f6feb" stroke-width="3"/>
+      <text x="410" y="50" font-size="14" fill="#1f6feb" font-weight="700">接地弹簧压 B 环</text>
+      <!-- labels -->
+      <text x="35" y="35" font-size="13" fill="#5b6b73">探头尖端：不是夹在焊盘上，而是穿过 A 环勾住</text>
+      <text x="35" y="315" font-size="13" fill="#5b6b73">B 点两个环：一个给探头地，一个给 DG 黑夹；两环都焊在 B 铜排上</text>
+    </svg>
+    <figcaption>图 2　探头钩 / 接地弹簧与 A/B 线环的接法</figcaption>
+  </figure>
+
+  <h3>3.3　如果只有鳄鱼夹地线</h3>
+  <p>示波器探头的地线如果只有长鳄鱼夹，没有接地弹簧：</p>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">夹在 B 环上</div><div class="x">不要夹 A，不要夹电容腿；只夹 B 环。夹子金属部分不要碰到 A 或 47 kΩ。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">把地线尽量缩短</div><div class="x">长地线在 100 kHz 会振铃；把多余长度盘起来用胶带固定，不要让它形成大环。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">优先换成接地弹簧</div><div class="x">如果能找到探头自带的短接地弹簧，直接压在 B 环/焊盘上，波形会明显干净。长鳄鱼夹地线是最后选择。</div></div></div>
+
+  <h3>3.4　DG1022Z 的两个鳄鱼夹</h3>
+  <figure>
+    <svg viewBox="0 0 700 260" role="img" aria-label="DG1022Z 红夹接 S 环、黑夹接 B 环">
+      <rect x="0" y="0" width="700" height="260" fill="none"/>
+      <rect x="30" y="170" width="640" height="60" rx="10" fill="#1f6b45" stroke="#123f2b" stroke-width="2"/>
+      <!-- S loop -->
+      <path d="M360 200 L360 115 Q360 100 375 100 Q390 100 390 115 L390 200" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <text x="375" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">S 环</text>
+      <!-- B loop -->
+      <path d="M560 200 L560 115 Q560 100 575 100 Q590 100 590 115 L590 200" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <text x="575" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">B 环</text>
+      <!-- red clip -->
+      <rect x="90" y="40" width="150" height="40" rx="8" fill="#fdecec" stroke="#a12626" stroke-width="2"/>
+      <text x="165" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#a12626">DG 红夹（中心）</text>
+      <path d="M240 60 L330 60 L355 95" fill="none" stroke="#a12626" stroke-width="4"/>
+      <path d="M340 80 L370 95 L340 110" fill="none" stroke="#a12626" stroke-width="4"/>
+      <text x="330" y="135" font-size="13" fill="#a12626">夹 S 环</text>
+      <!-- black clip -->
+      <rect x="430" y="40" width="150" height="40" rx="8" fill="#eef2f4" stroke="#222" stroke-width="2"/>
+      <text x="505" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#222">DG 黑夹（地）</text>
+      <path d="M505 80 L505 100 L560 100" fill="none" stroke="#222" stroke-width="4"/>
+      <path d="M545 90 L575 100 L545 110" fill="none" stroke="#222" stroke-width="4"/>
+      <text x="560" y="145" font-size="13" fill="#222">夹 B 环</text>
+      <!-- note -->
+      <text x="35" y="245" font-size="13" fill="#5b6b73">红夹 = BNC 中心导体 → S；黑夹 = BNC 屏蔽/地 → B。不要反接。</text>
+    </svg>
+    <figcaption>图 3　DG1022Z 红/黑鳄鱼夹：红夹 S，黑夹 B</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:30%">线的末端</th><th>板上接点</th><th>固定方式</th><th>注意</th></tr>
+    <tr><td>示波器探头钩</td><td>A 环</td><td>钩子穿过环，松开后勾住</td><td>不要钩焊盘、洞、电容腿</td></tr>
+    <tr><td>探头接地弹簧</td><td>B 环/焊盘</td><td>压住</td><td>越短越好</td></tr>
+    <tr><td>探头地鳄鱼夹</td><td>B 环</td><td>夹住</td><td>长地线会振铃，尽量缩短</td></tr>
+    <tr><td>DG 红夹</td><td>S 环</td><td>夹住</td><td>经 47 kΩ 到 A</td></tr>
+    <tr><td>DG 黑夹</td><td>B 环</td><td>夹住</td><td>与探头地同一点</td></tr>
+  </table>
+
+  <div class="warnbox"><b>不要：</b>探头钩直接钩洞洞板的孔/焊锡；地夹夹 A；红黑夹反接；多个夹子互相碰。探头线和鳄鱼夹线要用胶带/热熔胶做应力释放，不要吊在细环上。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">4</span>焊接顺序</h2>
   <div class="step"><div class="no">1</div><div class="body"><div class="h">裁板、磨边</div><div class="x">3×7 cm 洞洞板，四角磨圆；用万用表确认相邻孔不短路（单面板通常不短）。</div></div></div>
   <div class="step"><div class="no">2</div><div class="body"><div class="h">做 A/B 两条铜排</div><div class="x">用 1 mm² 裸铜线沿板子两侧各拉一条，焊在多个孔上；这就是 A、B 两个低阻节点。铜排越短越粗越好。</div></div></div>
   <div class="step"><div class="no">3</div><div class="body"><div class="h">焊线圈引线</div><div class="x">TX 两根细利兹线整束去漆、搪锡，分别焊到 A、B 铜排；焊点旁用热熔胶/胶带做应力释放。焊完用万用表量线圈两端，应该是通的（约 0.1 Ω，表笔短路归零后看）。</div></div></div>
@@ -174,7 +267,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">4</span>电容怎么换</h2>
+  <h2><span class="n">5</span>电容怎么换</h2>
   <table>
     <tr><th style="width:30%">方案</th><th>优点</th><th>代价</th></tr>
     <tr><td>直接焊/拆</td><td>接触电阻最低，数据最干净</td><td>每次要焊 2 个点；4 个电容共 8 次</td></tr>
@@ -185,7 +278,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">5</span>上电前检查</h2>
+  <h2><span class="n">6</span>上电前检查</h2>
   <table>
     <tr><th style="width:34%">检查</th><th>正常</th><th>异常怎么办</th></tr>
     <tr><td>A–B（不装电容）</td><td>开路</td><td>有阻值→铜排/焊锡短路，清理</td></tr>
@@ -198,7 +291,7 @@
 </section>
 
 <section class="card">
-  <h2><span class="n">6</span>成品照片怎么拍</h2>
+  <h2><span class="n">7</span>成品照片怎么拍</h2>
   <p>搭好后拍 3 张，方便论文和排查：</p>
   <ol>
     <li>俯视全景：能看到 A/B/S 三个插座、47 kΩ、电容、线圈引线；</li>
