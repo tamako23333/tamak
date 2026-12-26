@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5c4e">
+<title>东北旅行 · 体验选择器</title>
+<style>
+  :root{
+    --bg:#f2f6f4; --card:#fff; --ink:#14201d; --muted:#5f716b;
+    --line:#dce6e1; --accent:#0f5c4e; --accent-2:#c2410c;
+    --accent-weak:#e7f2ee; --amber:#d97706; --amber-weak:#fff5e6;
+    --danger:#b3261e; --danger-weak:#fdecea; --radius:16px;
+    --shadow:0 1px 2px rgba(16,40,32,.05),0 8px 24px rgba(16,40,32,.05);
+    --safe-b: env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 16px}
+  header.top{
+    background:
+      radial-gradient(1200px 400px at 10% -10%, rgba(255,255,255,.16), transparent 60%),
+      linear-gradient(150deg,#0f5c4e,#093f36);
+    color:#fff; padding:22px 0 18px; position:relative; overflow:hidden;
+  }
+  header.top:after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(255,255,255,.22) 1px, transparent 1px);
+    background-size:22px 22px; opacity:.25;
+    mask-image:linear-gradient(to bottom, #000, transparent 80%);
+  }
+  .topline{display:flex; align-items:center; gap:10px; flex-wrap:wrap; position:relative; z-index:1}
+  .topline h1{font-size:24px; line-height:1.2; margin:0; font-weight:750; letter-spacing:.01em}
+  .pill{font-size:12px; padding:4px 9px; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2)}
+  .sub{font-size:13px; opacity:.86; margin-top:6px; position:relative; z-index:1; max-width:760px}
+  .intro{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:12px;
+    margin:16px 0 6px;
+  }
+  .step{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+    display:flex; gap:10px; align-items:flex-start; box-shadow:var(--shadow);
+  }
+  .step .n{flex:none; width:24px; height:24px; border-radius:50%; background:var(--accent-weak); color:var(--accent); display:grid; place-items:center; font-weight:750; font-size:13px}
+  .step b{display:block; font-size:13px}
+  .step span{display:block; font-size:12px; color:var(--muted); margin-top:1px}
+  .namebar{display:flex; gap:10px; align-items:center; margin:14px 0 4px; flex-wrap:wrap}
+  .namebar input{
+    flex:1 1 220px; min-height:42px; border:1px solid var(--line); background:#fbfdfc;
+    border-radius:11px; padding:9px 12px; outline:none;
+  }
+  .namebar input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(15,92,78,.12)}
+  .namebar .hint{font-size:12px; color:var(--muted)}
+  .controls-bar{
+    position:sticky; top:0; z-index:30; background:rgba(242,246,244,.94);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+    padding:10px 0 8px; margin-top:10px;
+  }
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:11px; padding:7px 10px}
+  .stat .k{font-size:11px; color:var(--muted)}
+  .stat .v{font-size:18px; font-weight:750; font-variant-numeric:tabular-nums; line-height:1.2}
+  .stat.warn .v{color:var(--danger)}
+  .filters{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+  .chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none; border:1px solid var(--line); background:#fff; color:var(--muted);
+    border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; min-height:32px;
+  }
+  .chip.on{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .chip.city.on{background:var(--accent-2); border-color:var(--accent-2)}
+  .tools{display:flex; gap:6px; margin-left:auto; align-items:center; flex-wrap:wrap}
+  .tools input[type=search]{
+    border:1px solid var(--line); border-radius:9px; padding:6px 10px; min-height:32px;
+    background:#fff; outline:none; width:150px; font-size:12px;
+  }
+  .tools select{border:1px solid var(--line); border-radius:9px; padding:6px 8px; min-height:32px; background:#fff; font-size:12px}
+  .tools .toggle{border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:9px; padding:6px 10px; min-height:32px; font-size:12px; font-weight:600}
+  .tools .toggle.on{background:var(--amber-weak); border-color:#f1c27d; color:#8a4b00}
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:16px; padding:18px 0 120px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column;
+    transition:border-color .15s, transform .15s, box-shadow .15s;
+  }
+  .card:hover{transform:translateY(-2px); box-shadow:0 4px 8px rgba(16,40,32,.06),0 14px 30px rgba(16,40,32,.07)}
+  .card.on{border-color:var(--accent); box-shadow:0 0 0 2px rgba(15,92,78,.12), var(--shadow)}
+  .thumb{position:relative; height:180px; background:#e9efec; overflow:hidden; cursor:zoom-in}
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .35s}
+  .card:hover .thumb img{transform:scale(1.03)}
+  .badges{position:absolute; left:10px; top:10px; display:flex; gap:6px; flex-wrap:wrap; max-width:calc(100% - 20px)}
+  .badge{font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,.92); color:var(--ink); border:1px solid rgba(0,0,0,.06)}
+  .badge.city{background:rgba(194,65,12,.92); color:#fff; border-color:transparent}
+  .badge.rec{background:rgba(15,92,78,.92); color:#fff; border-color:transparent}
+  .badge.warn{background:rgba(179,38,30,.92); color:#fff; border-color:transparent}
+  .badge.note{background:rgba(255,245,230,.96); color:#8a4b00; border-color:#f1c27d}
+  .body{padding:13px 14px 12px; display:flex; flex-direction:column; gap:7px; flex:1}
+  .title{font-size:17px; font-weight:750; line-height:1.3; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .subtitle{font-size:12px; color:var(--muted); margin-top:-3px}
+  .desc{font-size:13px; color:#3d4d47; line-height:1.6}
+  .meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:2px}
+  .meta span{font-size:11px; color:#3d4d47; background:#f3f7f5; border:1px solid var(--line); border-radius:7px; padding:2px 7px}
+  .tags{display:flex; gap:5px; flex-wrap:wrap}
+  .tag{font-size:11px; color:var(--muted)}
+  .ctrls{
+    margin-top:auto; padding-top:10px; border-top:1px dashed var(--line);
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .row{display:flex; align-items:center; gap:8px}
+  .row .lab{font-size:11px; color:var(--muted); width:52px; flex:none}
+  .stars{display:flex; gap:2px}
+  .star{
+    width:30px; height:30px; border:none; background:transparent; color:#c8d4cf;
+    font-size:21px; line-height:1; padding:0; border-radius:7px;
+  }
+  .star.on{color:var(--amber)}
+  .star:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .star.clear{font-size:11px; width:auto; color:var(--muted); padding:0 4px}
+  .weight{width:100%; accent-color:var(--accent); height:24px}
+  .wval{font-size:12px; color:var(--accent); font-weight:700; width:16px; text-align:right}
+  .empty{grid-column:1/-1; text-align:center; color:var(--muted); padding:50px 0; font-size:14px}
+  .bottombar{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(255,255,255,.96); border-top:1px solid var(--line);
+    backdrop-filter:blur(10px); padding:9px 16px calc(9px + var(--safe-b));
+  }
+  .bottombar .inner{max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:10px}
+  .bottombar .sum{font-size:12px; color:var(--muted); line-height:1.35; flex:1}
+  .bottombar .sum b{color:var(--ink); font-size:14px}
+  .btn{
+    border:1px solid transparent; border-radius:11px; padding:10px 16px; min-height:44px;
+    font-weight:700; font-size:14px; background:var(--accent); color:#fff;
+  }
+  .btn.secondary{background:#fff; color:var(--accent); border-color:var(--accent)}
+  .btn.ghost{background:#fff; color:var(--ink); border-color:var(--line)}
+  .btn.small{min-height:36px; padding:7px 12px; font-size:12px}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .modal{
+    position:fixed; inset:0; z-index:80; display:none; align-items:flex-end; justify-content:center;
+    background:rgba(10,25,20,.48); padding:0;
+  }
+  .modal.on{display:flex}
+  .sheet{
+    width:100%; max-width:820px; max-height:88vh; overflow:auto; background:var(--bg);
+    border-radius:20px 20px 0 0; padding:18px 16px calc(22px + var(--safe-b));
+  }
+  @media(min-width:760px){.modal{align-items:center; padding:24px}.sheet{border-radius:20px}}
+  .sheet h2{font-size:19px; margin:0 0 4px}
+  .sheet .lead{font-size:13px; color:var(--muted); margin:0 0 12px}
+  .summary{background:#fff; border:1px solid var(--line); border-radius:14px; padding:13px 14px; margin-bottom:12px}
+  .summary .line{display:flex; justify-content:space-between; gap:12px; font-size:13px; padding:4px 0; border-bottom:1px dashed var(--line)}
+  .summary .line:last-child{border-bottom:0}
+  .summary .line b{font-variant-numeric:tabular-nums}
+  .group{margin:12px 0}
+  .group h3{font-size:13px; margin:0 0 6px; color:var(--accent)}
+  .pick{display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:5px 0; border-bottom:1px dashed var(--line)}
+  .pick:last-child{border-bottom:0}
+  .pick .r{color:var(--amber); font-size:12px; white-space:nowrap}
+  .linkbox{width:100%; min-height:88px; border:1px solid var(--line); border-radius:11px; padding:10px; font-size:12px; color:#33433d; background:#fff; resize:vertical; word-break:break-all}
+  .modal-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+  .modal-actions .wide{grid-column:1/-1}
+  .banner{
+    display:none; background:var(--amber-weak); border:1px solid #f1c27d; color:#7a4300;
+    border-radius:14px; padding:11px 13px; margin:14px 0 0; font-size:13px;
+    align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .banner.on{display:flex}
+  .banner b{color:#5f3400}
+  .lightbox{position:fixed; inset:0; z-index:90; display:none; background:rgba(5,10,8,.9); align-items:center; justify-content:center; padding:20px}
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:min(1100px,96vw); max-height:82vh; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .lightbox .cap{position:absolute; bottom:18px; left:0; right:0; text-align:center; color:#fff; font-size:13px; opacity:.9; padding:0 20px}
+  footer{border-top:1px solid var(--line); padding:24px 0 90px; color:var(--muted); font-size:12px}
+  footer a{color:var(--muted)}
+  @media(max-width:720px){
+    .intro{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .controls-bar{position:static; background:transparent; backdrop-filter:none; border-bottom:0; padding-top:0}
+    .tools{margin-left:0; width:100%}
+    .tools input[type=search]{flex:1; width:auto}
+    .topline h1{font-size:20px}
+    .grid{grid-template-columns:1fr; gap:13px}
+    .thumb{height:200px}
+    .bottombar .sum{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="topline">
+      <h1>东北旅行 · 体验选择器</h1>
+      <span class="pill">2026.12.12 — 12.20</span>
+      <span class="pill">7 天 / 9 天</span>
+    </div>
+    <div class="sub">把“想去”和“有多想”分开标。勾选你愿意为它花时间的体验，最后生成一个链接发回给我，我按你的权重排行程。</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="banner"></div>
+
+  <div class="intro">
+    <div class="step"><div class="n">1</div><div><b>点星</b><span>1–5 星表示“想去程度”，0 星 = 不想去</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>拖权重</b><span>特别执念的拉到 5，随便的保持 3</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>生成链接</b><span>复制发给我，我按你的选择排</span></div></div>
+  </div>
+
+  <div class="namebar">
+    <input id="nameInput" maxlength="20" placeholder="你的名字（可选，方便我知道是谁选的）">
+    <span class="hint">只保存在你自己的浏览器里，不会上传。</span>
+  </div>
+
+  <div class="controls-bar">
+    <div class="stats">
+      <div class="stat"><div class="k">已选</div><div class="v" id="statCount">0</div></div>
+      <div class="stat"><div class="k">约耗时</div><div class="v" id="statTime">0h</div></div>
+      <div class="stat"><div class="k">约花费</div><div class="v" id="statCost">¥0</div></div>
+      <div class="stat" id="statFitBox"><div class="k">7 天有效游玩</div><div class="v" id="statFit">0%</div></div>
+    </div>
+    <div class="filters">
+      <div class="chips" id="cityChips"></div>
+      <div class="tools">
+        <input type="search" id="search" placeholder="搜体验 / 食物 / 活动">
+        <select id="sort">
+          <option value="rec">推荐排序</option>
+          <option value="city">按城市</option>
+          <option value="time">按耗时</option>
+          <option value="cost">按价格</option>
+        </select>
+        <button class="toggle" id="onlySelected">只看已选</button>
+        <button class="toggle" id="clearAll">清空</button>
+      </div>
+    </div>
+    <div class="filters" style="margin-top:6px">
+      <div class="chips" id="catChips"></div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="bottombar">
+  <div class="inner">
+    <div class="sum" id="bottomSum"><b>0 项</b> · 约 0h · ¥0<br>还没选，先点几张卡</div>
+    <button class="btn" id="generate">生成结果链接</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2>你的选择</h2>
+    <p class="lead">把这个链接发回给我；也可以复制文字版直接发微信。</p>
+    <div class="summary" id="summary"></div>
+    <div id="groups"></div>
+    <label style="font-size:12px;color:var(--muted);display:block;margin-top:12px">结果链接</label>
+    <textarea class="linkbox" id="linkBox" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="copyLink">复制链接</button>
+      <button class="btn secondary" id="copyText">复制文字版</button>
+      <button class="btn ghost wide" id="closeModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <img id="lightImg" alt="">
+  <div class="cap" id="lightCap"></div>
+</div>
+
+<footer class="wrap">
+  <div>图片来自 Wikimedia Commons，遵循各自许可，仅作旅行参考；门票、开园日期、营业时间以官方当天公告为准。</div>
+  <div style="margin-top:6px">数据整理：2026-12-01 · <a href="route.html">双视角路线图</a> · <a href="credits.json" target="_blank" rel="noopener">图片来源</a> · <a href="https://tamak.xyz/">tamak.xyz</a></div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  const DATA = window.EXPERIENCES || [];
+  const CITIES = ["沈阳","长春","延吉","长白山","大连","哈尔滨","跨城"];
+  const CATS = ["历史古迹","城市街区","自然风光","冬季限定","美食","市井文化","演出民俗","市场购物","交通体验"];
+  const LS_KEY = "tripPickerV1";
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+  const state = {
+    ratings: {},       // id -> 1..5
+    weights: {},       // id -> 1..5
+    name: "",
+    filterCity: "全部",
+    filterCat: "全部",
+    q: "",
+    sort: "rec",
+    onlySelected: false,
+  };
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      const s = JSON.parse(raw);
+      if(s && typeof s === "object"){
+        state.ratings = s.ratings || {};
+        state.weights = s.weights || {};
+        state.name = s.name || "";
+      }
+    }catch(e){}
+  }
+  function save(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({ratings:state.ratings, weights:state.weights, name:state.name}));
+    }catch(e){}
+  }
+
+  // ---------- encoding ----------
+  function encodeState(){
+    const picks = DATA.filter(x => (state.ratings[x.id]||0) > 0)
+      .map(x => `${x.id}:${state.ratings[x.id]}:${state.weights[x.id]||3}`);
+    const obj = {v:1, n: state.name.trim().slice(0,20), p: picks};
+    const json = JSON.stringify(obj);
+    return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function decodeState(code){
+    try{
+      let b = code.replace(/-/g,"+").replace(/_/g,"/");
+      while(b.length % 4) b += "=";
+      const json = decodeURIComponent(escape(atob(b)));
+      const obj = JSON.parse(json);
+      if(!obj || !Array.isArray(obj.p)) return null;
+      const out = {ratings:{}, weights:{}, name: obj.n || ""};
+      const ALIASES = {"act-bindiao":"act-bingdiao"};
+      obj.p.forEach(p => {
+        const [rawId, r, w] = String(p).split(":");
+        if(!rawId) return;
+        const id = ALIASES[rawId] || rawId;
+        const rr = Math.max(1, Math.min(5, parseInt(r,10)||3));
+        const ww = Math.max(1, Math.min(5, parseInt(w,10)||3));
+        out.ratings[id] = rr;
+        out.weights[id] = ww;
+      });
+      return out;
+    }catch(e){ return null; }
+  }
+
+  // ---------- render chips ----------
+  function chip(text, on, cls, fn){
+    const b = document.createElement("button");
+    b.className = "chip " + (cls||"") + (on ? " on":"");
+    b.textContent = text;
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function renderChips(){
+    const cc = $("#cityChips"); cc.innerHTML = "";
+    cc.appendChild(chip("全部城市", state.filterCity==="全部", "city", ()=>{state.filterCity="全部"; renderChips(); render();}));
+    CITIES.forEach(c=>{
+      cc.appendChild(chip(c, state.filterCity===c, "city", ()=>{state.filterCity = state.filterCity===c ? "全部":c; renderChips(); render();}));
+    });
+    const kc = $("#catChips"); kc.innerHTML = "";
+    kc.appendChild(chip("全部类型", state.filterCat==="全部", "", ()=>{state.filterCat="全部"; renderChips(); render();}));
+    CATS.forEach(c=>{
+      kc.appendChild(chip(c, state.filterCat===c, "", ()=>{state.filterCat = state.filterCat===c ? "全部":c; renderChips(); render();}));
+    });
+  }
+
+  // ---------- card ----------
+  function starRow(item, rating){
+    let h = '<div class="stars" role="group" aria-label="想去程度">';
+    for(let n=1;n<=5;n++){
+      h += `<button class="star ${rating>=n?'on':''}" data-star="${n}" data-id="${item.id}" aria-label="${n} 星">★</button>`;
+    }
+    h += `<button class="star clear" data-star="0" data-id="${item.id}" aria-label="清除">清除</button></div>`;
+    return h;
+  }
+  function cardHTML(item){
+    const r = state.ratings[item.id] || 0;
+    const w = state.weights[item.id] || 3;
+    const badge = [];
+    badge.push(`<span class="badge city">${item.city}</span>`);
+    if(item.rec === 3) badge.push(`<span class="badge rec">编辑推荐</span>`);
+    if(item.rec === 0) badge.push(`<span class="badge warn">冬季避雷</span>`);
+    if(item.note) badge.push(`<span class="badge note">${item.note}</span>`);
+    const tags = (item.tags||[]).map(t=>`<span class="tag">#${t}</span>`).join("");
+    return `
+      <article class="card ${r>0?'on':''}" data-card="${item.id}">
+        <div class="thumb" data-light="${item.id}">
+          <img src="${item.img}" alt="${item.title}" loading="lazy">
+          <div class="badges">${badge.join("")}</div>
+        </div>
+        <div class="body">
+          <div class="title">${item.title}</div>
+          <div class="subtitle">${item.subtitle}</div>
+          <div class="desc">${item.desc}</div>
+          <div class="meta"><span>${item.time}</span><span>${item.price}</span><span>${item.season}</span></div>
+          <div class="tags">${tags}</div>
+          <div class="ctrls">
+            <div class="row"><span class="lab">想去</span>${starRow(item, r)}</div>
+            <div class="row"><span class="lab">权重</span><input class="weight" type="range" min="1" max="5" step="1" value="${w}" data-id="${item.id}" ${r>0?'':'disabled'} aria-label="权重"><span class="wval" id="w-${item.id}">${w}</span></div>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function filtered(){
+    let arr = DATA.filter(x=>{
+      if(state.filterCity!=="全部" && x.city!==state.filterCity) return false;
+      if(state.filterCat!=="全部" && x.cat!==state.filterCat) return false;
+      if(state.onlySelected && !(state.ratings[x.id]>0)) return false;
+      if(state.q){
+        const hay = (x.title+" "+x.subtitle+" "+x.desc+" "+(x.tags||[]).join(" ")+" "+x.city+" "+x.cat).toLowerCase();
+        if(!hay.includes(state.q.toLowerCase())) return false;
+      }
+      return true;
+    });
+    const cityIdx = Object.fromEntries(CITIES.map((c,i)=>[c,i]));
+    const catIdx = Object.fromEntries(CATS.map((c,i)=>[c,i]));
+    const order = new Map(DATA.map((x,i)=>[x.id,i]));
+    if(state.sort==="rec"){
+      arr.sort((a,b)=> (cityIdx[a.city]-cityIdx[b.city]) || (b.rec-a.rec) || (order.get(a.id)-order.get(b.id)));
+    }else if(state.sort==="city"){
+      arr.sort((a,b)=> (cityIdx[a.city]-cityIdx[b.city]) || (catIdx[a.cat]-catIdx[b.cat]) || (order.get(a.id)-order.get(b.id)));
+    }else if(state.sort==="time"){
+      arr.sort((a,b)=> a.timeH-b.timeH);
+    }else if(state.sort==="cost"){
+      arr.sort((a,b)=> a.cost-b.cost);
+    }
+    return arr;
+  }
+
+  function render(){
+    const grid = $("#grid");
+    const arr = filtered();
+    grid.innerHTML = arr.length ? arr.map(cardHTML).join("") :
+      `<div class="empty">没有匹配的体验。换个城市/类型，或清空搜索。</div>`;
+    updateStats();
+  }
+
+  // ---------- stats ----------
+  function selected(){
+    return DATA.filter(x=>(state.ratings[x.id]||0)>0);
+  }
+  function totals(){
+    const s = selected();
+    const time = s.reduce((a,x)=>a+(x.timeH||0),0);
+    const cost = s.reduce((a,x)=>a+(x.cost||0),0);
+    return {count:s.length, time, cost, items:s};
+  }
+  function updateStats(){
+    const t = totals();
+    $("#statCount").textContent = t.count;
+    $("#statTime").textContent = t.time.toFixed(t.time%1?1:0)+"h";
+    $("#statCost").textContent = "¥"+Math.round(t.cost);
+    const fit = Math.min(200, Math.round(t.time/50*100));
+    $("#statFit").textContent = fit+"%";
+    $("#statFitBox").classList.toggle("warn", t.time>50);
+    $("#bottomSum").innerHTML = `<b>${t.count} 项</b> · 约 ${t.time.toFixed(t.time%1?1:0)}h · ¥${Math.round(t.cost)}<br>${t.count? "7 天有效游玩约 50h，已用 "+fit+"%" : "还没选，先点几张卡"}`;
+    $("#generate").disabled = t.count===0;
+  }
+
+  // ---------- interactions ----------
+  function setRating(id, n){
+    const v = parseInt(n,10)||0;
+    if(v===0) delete state.ratings[id];
+    else state.ratings[id] = v;
+    if(v>0 && !state.weights[id]) state.weights[id] = 3;
+    save();
+    const card = document.querySelector(`[data-card="${id}"]`);
+    if(card){
+      card.classList.toggle("on", v>0);
+      const stars = $$(`.star[data-id="${id}"]`, card);
+      stars.forEach(b=>{
+        const k = parseInt(b.dataset.star,10);
+        if(k>0) b.classList.toggle("on", v>=k);
+      });
+      const w = $(`.weight[data-id="${id}"]`, card);
+      if(w){ w.disabled = v===0; }
+    }
+    updateStats();
+  }
+  function setWeight(id, n){
+    state.weights[id] = Math.max(1,Math.min(5,parseInt(n,10)||3));
+    save();
+    const el = document.getElementById("w-"+id);
+    if(el) el.textContent = state.weights[id];
+  }
+
+  document.addEventListener("click", e=>{
+    const st = e.target.closest(".star");
+    if(st){
+      e.preventDefault();
+      setRating(st.dataset.id, st.dataset.star);
+      return;
+    }
+    const th = e.target.closest(".thumb");
+    if(th){
+      const item = DATA.find(x=>x.id===th.dataset.light);
+      if(item) openLightbox(item);
+    }
+  });
+  document.addEventListener("input", e=>{
+    if(e.target.classList.contains("weight")){
+      setWeight(e.target.dataset.id, e.target.value);
+    }
+  });
+
+  function openLightbox(item){
+    $("#lightImg").src = item.img;
+    $("#lightImg").alt = item.title;
+    $("#lightCap").textContent = `${item.title} · ${item.city}`;
+    $("#lightbox").classList.add("on");
+  }
+  $("#lightbox").addEventListener("click", ()=>$("#lightbox").classList.remove("on"));
+
+  // filters
+  $("#search").addEventListener("input", e=>{ state.q = e.target.value.trim(); render(); });
+  $("#sort").addEventListener("change", e=>{ state.sort = e.target.value; render(); });
+  $("#onlySelected").addEventListener("click", ()=>{
+    state.onlySelected = !state.onlySelected;
+    $("#onlySelected").classList.toggle("on", state.onlySelected);
+    render();
+  });
+  $("#clearAll").addEventListener("click", ()=>{
+    if(!selected().length) return;
+    if(!confirm("清空所有选择？")) return;
+    state.ratings = {}; state.weights = {}; save();
+    history.replaceState(null,"",location.pathname);
+    $("#banner").classList.remove("on");
+    render();
+  });
+  $("#nameInput").addEventListener("input", e=>{ state.name = e.target.value; save(); });
+
+  // ---------- result ----------
+  function summaryBuild(){
+    const t = totals();
+    const byCity = {};
+    t.items.forEach(x=>{ (byCity[x.city]=byCity[x.city]||[]).push(x); });
+    const cats = {};
+    t.items.forEach(x=>{ cats[x.cat]=(cats[x.cat]||0)+1; });
+    const topCats = Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    const priority = [...t.items].sort((a,b)=>
+      ((state.ratings[b.id]||0)*(state.weights[b.id]||3)) - ((state.ratings[a.id]||0)*(state.weights[a.id]||3))
+    ).slice(0,6);
+    const name = state.name.trim() || "朋友";
+    let html = `<div class="line"><span>选择人</span><b>${escapeHTML(name)}</b></div>
+      <div class="line"><span>已选体验</span><b>${t.count} 项</b></div>
+      <div class="line"><span>约耗时</span><b>${t.time.toFixed(t.time%1?1:0)} 小时</b></div>
+      <div class="line"><span>约花费</span><b>¥${Math.round(t.cost)}</b></div>
+      <div class="line"><span>偏好类型</span><b>${topCats.map(x=>x[0]+"×"+x[1]).join(" · ") || "—"}</b></div>`;
+    if((state.ratings["cbs-beipo"]||0) > 0){
+      html += `<div class="line"><span>长白山提示</span><b>主峰约三成日子关闭，建议 2 个完整日/3 晚</b></div>`;
+    }
+    let groups = `<div class="group"><h3>优先级 Top ${priority.length}</h3>`;
+    priority.forEach(x=>{
+      groups += `<div class="pick"><span>${x.title} <small style="color:#7a8a84">· ${x.city}</small></span><span class="r">${"★".repeat(state.ratings[x.id]||0)} · 权重 ${state.weights[x.id]||3}</span></div>`;
+    });
+    groups += `</div>`;
+    CITIES.forEach(c=>{
+      if(!byCity[c]) return;
+      groups += `<div class="group"><h3>${c} · ${byCity[c].length} 项</h3>`;
+      byCity[c].forEach(x=>{
+        groups += `<div class="pick"><span>${x.title}</span><span class="r">${"★".repeat(state.ratings[x.id]||0)} · 权重 ${state.weights[x.id]||3}</span></div>`;
+      });
+      groups += `</div>`;
+    });
+    return {html, groups, t, name};
+  }
+  function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  function openResult(){
+    if(!selected().length){ alert("先选几个体验再生成。"); return; }
+    const {html, groups, t, name} = summaryBuild();
+    $("#summary").innerHTML = html;
+    $("#groups").innerHTML = groups;
+    const code = encodeState();
+    const url = location.origin + location.pathname + "#r=" + code;
+    $("#linkBox").value = url;
+    $("#modal").classList.add("on");
+  }
+  $("#generate").addEventListener("click", openResult);
+  $("#closeModal").addEventListener("click", ()=>$("#modal").classList.remove("on"));
+  $("#modal").addEventListener("click", e=>{ if(e.target===$("#modal")) $("#modal").classList.remove("on"); });
+
+  async function copyText(text, label){
+    try{
+      await navigator.clipboard.writeText(text);
+      toast(label+"已复制");
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast(label+"已复制"); }
+      catch(err){ alert("复制失败，请手动选择文本复制。"); }
+      ta.remove();
+    }
+  }
+  function toast(msg){
+    const d = document.createElement("div");
+    d.textContent = msg;
+    d.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14201d;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;z-index:200;opacity:.96";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 1800);
+  }
+  $("#copyLink").addEventListener("click", ()=>copyText($("#linkBox").value, "链接"));
+  $("#copyText").addEventListener("click", ()=>{
+    const {t, name} = summaryBuild();
+    let s = `${name}的东北旅行偏好\n已选 ${t.count} 项，约 ${t.time.toFixed(t.time%1?1:0)} 小时，约 ¥${Math.round(t.cost)}\n`;
+    CITIES.forEach(c=>{
+      const list = t.items.filter(x=>x.city===c);
+      if(!list.length) return;
+      s += `\n【${c}】\n`;
+      list.forEach(x=>{
+        s += `- ${x.title}：${"★".repeat(state.ratings[x.id]||0)}，权重 ${state.weights[x.id]||3}\n`;
+      });
+    });
+    s += `\n结果链接：${location.origin + location.pathname + "#r=" + encodeState()}`;
+    copyText(s, "文字版");
+  });
+
+  // ---------- load shared result ----------
+  function loadShared(){
+    const m = location.hash.match(/^#r=(.+)$/);
+    if(!m) return;
+    const dec = decodeState(m[1]);
+    if(!dec){ return; }
+    state.ratings = dec.ratings;
+    state.weights = dec.weights;
+    state.name = dec.name;
+    $("#nameInput").value = state.name;
+    const t = totals();
+    const banner = $("#banner");
+    banner.innerHTML = `<span>这是 <b>${escapeHTML(state.name||"朋友")}</b> 的选择：${t.count} 项，约 ${t.time.toFixed(t.time%1?1:0)} 小时，¥${Math.round(t.cost)}。你可以直接看结果，也可以点“编辑这份选择”继续改。</span>
+      <button class="btn small secondary" id="editShared">编辑这份选择</button>
+      <button class="btn small" id="viewShared">查看结果</button>`;
+    banner.classList.add("on");
+    $("#editShared").addEventListener("click", ()=>{
+      banner.classList.remove("on");
+      history.replaceState(null,"",location.pathname);
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    $("#viewShared").addEventListener("click", openResult);
+    render();
+  }
+
+  // ---------- init ----------
+  load();
+  $("#nameInput").value = state.name;
+  renderChips();
+  render();
+  loadShared();
+})();
+</script>
+</body>
+</html>

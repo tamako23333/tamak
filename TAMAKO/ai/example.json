@@ -1,0 +1,19 @@
+{
+ "version":1,
+ "title":"把两地的黄昏放在一起",
+ "summary":"用一段无声短片试试天空和灯光的过渡。",
+ "kind":"concept",
+ "theme":"midnight",
+ "topics":["影像与动画","观天记"],
+ "request":"color",
+ "parent":"sun",
+ "reuse":"可以先和朋友各拍一张窗外的照片，地平线放在同一高度，拼在一起看看。",
+ "cover":"asset:dusk.png",
+ "blocks":[
+  {"type":"video","src":"asset:dusk.webm","caption":"无声试片 · 本地素材","wide":true},
+  {"type":"heading","text":"灯亮了，太阳还没落下去"},
+  {"type":"text","text":"想让两座城市共用一条地平线。第一版先试太阳的位置，第二版才开始开灯。"},
+  {"type":"quote","text":"如果两扇窗之间只差十分钟，能一眼看出来吗？"},
+  {"type":"html","text":"<style>@keyframes light{from{background:#ec9e72}to{background:#323559}}.sky{padding:80px 18px;text-align:center;animation:light 6s ease-in-out infinite alternate;font:22px sans-serif;color:white}</style><div class='sky'>两座城市，同一分钟</div>","caption":"一段内联 CSS 动画"}
+ ]
+}

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>东北 7+2 日 · 共享环线</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+  :root{
+    --bg:#eef3f1; --card:#fff; --ink:#14201d; --muted:#63756e;
+    --line:#dce6e1; --accent:#0f5c4e; --accent-weak:#e7f2ee;
+    --me:#2563eb; --him:#c2410c; --amber-weak:#fff3e8;
+    --purple:#7c3aed; --radius:16px;
+    --shadow:0 1px 2px rgba(16,40,32,.06),0 10px 30px rgba(16,40,32,.08);
+    --safe-b: env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .app{display:flex; height:100vh; height:100dvh; overflow:hidden}
+  .map-wrap{position:relative; flex:1 1 62%; min-width:0}
+  #map{width:100%; height:100%; background:#dfe9e4}
+  .map-top{
+    position:absolute; z-index:500; left:58px; top:14px; right:16px;
+    display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap;
+    pointer-events:none;
+  }
+  .title{
+    pointer-events:auto; background:rgba(255,255,255,.94); border:1px solid var(--line);
+    border-radius:14px; padding:10px 14px; box-shadow:var(--shadow); backdrop-filter:blur(8px);
+  }
+  .title h1{font-size:17px; margin:0; font-weight:750; letter-spacing:.01em}
+  .title .sub{font-size:12px; color:var(--muted); margin-top:2px; max-width:620px}
+  .title .sub b{color:var(--accent)}
+  .legend{
+    pointer-events:auto; margin-left:auto; background:rgba(255,255,255,.94);
+    border:1px solid var(--line); border-radius:14px; padding:8px 12px;
+    box-shadow:var(--shadow); font-size:11px; color:var(--muted);
+    display:flex; gap:12px; flex-wrap:wrap; align-items:center; backdrop-filter:blur(8px);
+  }
+  .lg{display:flex; align-items:center; gap:5px}
+  .lg i{width:22px; height:0; border-top:3px solid var(--accent); display:inline-block; border-radius:2px}
+  .lg i.me{border-color:var(--me)}
+  .lg i.him{border-color:var(--him)}
+  .lg i.flight{border-top-style:dashed; border-color:#64748b}
+  .map-actions{
+    position:absolute; z-index:500; left:16px; bottom:16px;
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  }
+  .map-actions button, .map-actions .hint{
+    background:rgba(255,255,255,.95); border:1px solid var(--line); border-radius:11px;
+    padding:8px 12px; min-height:38px; font:inherit; font-size:12px; font-weight:650;
+    color:var(--ink); box-shadow:var(--shadow); cursor:pointer;
+  }
+  .map-actions button.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .map-actions .hint{font-weight:500; color:var(--muted); cursor:default; min-height:auto; padding:7px 10px}
+  .panel{
+    flex:1 1 38%; min-width:340px; max-width:520px; background:var(--card);
+    border-left:1px solid var(--line); overflow-y:auto; padding:16px 16px 80px;
+  }
+  .viewtoggle{
+    display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px;
+    background:#f1f6f4; border:1px solid var(--line); border-radius:13px; margin-bottom:12px;
+  }
+  .viewtoggle button{
+    border:0; background:transparent; border-radius:9px; padding:9px 8px;
+    font:inherit; font-size:13px; font-weight:750; color:var(--muted); cursor:pointer;
+  }
+  .viewtoggle button.on{background:#fff; color:var(--accent); box-shadow:0 1px 4px rgba(16,40,32,.10)}
+  .viewtoggle button[data-view="him"].on{color:var(--him)}
+  .summary{
+    background:var(--accent-weak); border:1px solid #cfe3db; border-radius:14px;
+    padding:12px 14px; margin-bottom:14px;
+  }
+  .summary.him{background:var(--amber-weak); border-color:#f1c27d}
+  .summary .big{font-size:26px; font-weight:800; color:var(--accent); line-height:1.1; font-variant-numeric:tabular-nums}
+  .summary.him .big{color:var(--him)}
+  .summary .big small{font-size:12px; font-weight:600; color:#3d6b62; margin-left:4px}
+  .summary.him .big small{color:#8a4b00}
+  .summary .row{display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#3d6b62; padding:3px 0}
+  .summary.him .row{color:#8a4b00}
+  .summary .row b{color:var(--accent); font-variant-numeric:tabular-nums}
+  .summary.him .row b{color:var(--him)}
+  .section-title{font-size:13px; font-weight:750; margin:18px 0 8px; display:flex; align-items:center; gap:8px}
+  .section-title .tag{font-size:10px; font-weight:600; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:1px 7px}
+  .day{
+    border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:8px;
+    background:#fff; cursor:pointer; transition:border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .day:hover{border-color:#b9d4ca; box-shadow:0 4px 14px rgba(16,40,32,.06)}
+  .day.active{border-color:var(--accent); box-shadow:0 0 0 2px rgba(15,92,78,.12)}
+  .day.him{border-left:4px solid var(--him)}
+  .day .top{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .day .d{font-size:11px; font-weight:800; color:#fff; background:var(--accent); border-radius:999px; padding:2px 8px; flex:none}
+  .day.him .d{background:var(--him)}
+  .day .date{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .day .city{margin-left:auto; font-size:12px; font-weight:750; color:var(--ink)}
+  .day .move{font-size:12px; color:#33433d; margin-top:5px}
+  .day .move b{color:var(--accent)}
+  .day .plan{font-size:12px; color:#4a5a54; margin-top:2px}
+  .day .cost{display:flex; gap:10px; flex-wrap:wrap; margin-top:5px; font-size:11px; color:var(--muted)}
+  .day .cost b{color:var(--ink); font-variant-numeric:tabular-nums}
+  .city{
+    border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:8px; background:#fff;
+  }
+  .city .h{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .city .h b{font-size:14px}
+  .city .h span{font-size:11px; color:var(--muted); margin-left:auto}
+  .city .items{display:flex; flex-wrap:wrap; gap:5px; margin-top:7px}
+  .city .item{font-size:11px; color:#3d4d47; background:#f3f7f5; border:1px solid var(--line); border-radius:7px; padding:2px 7px}
+  .city .item b{color:var(--accent); font-variant-numeric:tabular-nums}
+  .city .sum{font-size:11px; color:var(--muted); margin-top:6px}
+  .cost-table{width:100%; border-collapse:collapse; font-size:12px; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  .cost-table td{padding:7px 10px; border-bottom:1px dashed var(--line)}
+  .cost-table tr:last-child td{border-bottom:0; font-weight:800; color:var(--accent); background:var(--accent-weak)}
+  .cost-table.him tr:last-child td{color:var(--him); background:var(--amber-weak)}
+  .cost-table td:last-child{text-align:right; font-variant-numeric:tabular-nums}
+  .notes{font-size:11px; color:var(--muted); line-height:1.65; margin-top:14px; border-top:1px dashed var(--line); padding-top:10px}
+  .notes b{color:var(--ink)}
+  .pin{
+    background:#fff; border:2px solid var(--accent); color:var(--ink);
+    border-radius:10px; padding:3px 8px; font-size:11px; font-weight:750; white-space:nowrap;
+    box-shadow:0 3px 10px rgba(16,40,32,.18); display:flex; flex-direction:column; align-items:center; line-height:1.2;
+  }
+  .pin small{font-size:9px; color:var(--muted); font-weight:600}
+  .pin.me{border-color:var(--me)}
+  .pin.him{border-color:var(--him)}
+  .pin.tianchi{border-color:#2f7d5e; background:#f3fbf7}
+  .leaflet-popup-content{font:12px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; min-width:210px}
+  .pop h3{font-size:14px; margin:0 0 4px}
+  .pop .sub{font-size:11px; color:#63756e; margin-bottom:6px}
+  .pop .line{font-size:11px; color:#33433d; padding:2px 0; border-bottom:1px dashed #e4ece8}
+  .pop .line:last-child{border-bottom:0}
+  .pop .line b{color:#0f5c4e}
+  @media(max-width:900px){
+    .app{flex-direction:column; height:auto; overflow:auto}
+    .map-wrap{flex:none; height:58vh; min-height:380px}
+    .panel{flex:none; max-width:none; min-width:0; border-left:0; border-top:1px solid var(--line); overflow:visible; padding-bottom:40px}
+    .map-top{left:52px; right:10px; top:10px}
+    .legend{display:none}
+    .title h1{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-top">
+      <div class="title">
+        <h1>东北 7+2 日 · 共享环线</h1>
+        <div class="sub">共享 7 天：沈阳 → 长白山 → 延吉 → 长春 → 沈阳；<b>你</b>飞上海，<b>他</b>多留沈阳 2 天飞武汉（哈尔滨已砍）</div>
+      </div>
+      <div class="legend">
+        <span class="lg"><i></i>共享</span>
+        <span class="lg"><i class="me"></i>我的</span>
+        <span class="lg"><i class="him"></i>他的</span>
+        <span class="lg"><i class="flight"></i>虚线=飞机</span>
+      </div>
+    </div>
+    <div class="map-actions">
+      <button class="primary" id="playBtn">按天播放</button>
+      <button id="fitCoreBtn">聚焦环线</button>
+      <button id="fitBtn">显示全图</button>
+      <span class="hint">右侧切换视角</span>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="viewtoggle">
+      <button data-view="me" class="on">我的 7 天</button>
+      <button data-view="him">他的 9 天</button>
+    </div>
+
+    <div id="summary"></div>
+
+    <div class="section-title">时间轴 <span class="tag" id="rangeTag"></span></div>
+    <div id="days"></div>
+
+    <div class="section-title">城市花费 <span class="tag">人均 · 门票 + 吃</span></div>
+    <div id="cities"></div>
+
+    <div class="section-title">总账 <span class="tag" id="costTag"></span></div>
+    <div id="costTable"></div>
+
+    <div class="notes">
+      <b>说明：</b>共享 7 天：沈阳 → 长白山 → 延吉 → 长春 → 沈阳。12/18 到沈阳后你 22:15 飞上海；他如果想用满 9 天，就在沈阳多留 2 天（洗浴/鸡架/早市/慢逛），12/20 19:50 飞武汉。哈尔滨已砍。<br>
+      地图默认高德路网，可切高德卫星 / OpenStreetMap。价格 2026-12-01 携程与公开攻略估算；长白山北坡以官方当天公告为准。<br>
+      住宿按经济型估算：沈阳/延吉/长春约 ¥100/人/晚，二道白河约 ¥150/人/晚；他 12/18–19 两晚单住沈阳约 ¥200/晚。
+    </div>
+  </aside>
+</div>
+
+<script src="leaflet/leaflet.js"></script>
+
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+
+  const P = {
+    shanghai:    {n:"上海",       ll:[31.1443,121.8083], sub:"浦东机场", branch:"me"},
+    wuhan:       {n:"武汉",       ll:[30.7838,114.2081], sub:"天河机场", branch:"him"},
+    shenyang:    {n:"沈阳",       ll:[41.8057,123.4315], sub:"共享 D1–2 / D7；他 +2 天", branch:"shared"},
+    changbaishan:{n:"长白山",     ll:[42.4300,128.1100], sub:"二道白河 D3–5", branch:"shared"},
+    tianchi:     {n:"北坡·天池",  ll:[42.0060,128.0570], sub:"D4", branch:"shared"},
+    yanji:       {n:"延吉",       ll:[42.9040,129.5090], sub:"D5", branch:"shared"},
+    changchun:   {n:"长春",       ll:[43.8170,125.3230], sub:"D6", branch:"shared"}
+  };
+
+  const sharedRoute = [
+    {a:"shenyang", b:"changbaishan", mode:"rail", label:"D3 沈阳→长白山 1h54 ¥206"},
+    {a:"changbaishan", b:"tianchi", mode:"road", label:"北坡景区"},
+    {a:"changbaishan", b:"yanji", mode:"rail", label:"D5 长白山→延吉 1h56 ¥85"},
+    {a:"yanji", b:"changchun", mode:"rail", label:"D6 延吉→长春 2h27 ¥117"},
+    {a:"changchun", b:"shenyang", mode:"rail", label:"D7 长春→沈阳 1h31 ¥128"}
+  ];
+  const meRoute = [
+    {a:"shanghai", b:"shenyang", mode:"flight", label:"D1 上海→沈阳 2h40 ¥240"},
+    {a:"shenyang", b:"shanghai", mode:"flight", label:"D7 沈阳→上海 2h30 ¥240"}
+  ];
+  const himRoute = [
+    {a:"wuhan", b:"shenyang", mode:"flight", label:"D1 武汉→沈阳 3h05 ¥320"},
+    {a:"shenyang", b:"wuhan", mode:"flight", label:"D9 沈阳→武汉 3h10 ¥310"}
+  ];
+
+  const meDays = [
+    {d:1, date:"12/12 周六", city:"沈阳", move:"上海 ✈ 沈阳 9C6759 14:35–17:15", plan:"中街看灯、西塔/鸡架", cost:"机票 ¥240", ll:P.shenyang.ll, z:7},
+    {d:2, date:"12/13 周日", city:"沈阳", move:"沈阳城内，不赶", plan:"早市 → 故宫 → 洗浴 → 鸡架（帅府/北陵可砍）", cost:"门票 ¥218 · 吃 ¥80", ll:P.shenyang.ll, z:8},
+    {d:3, date:"12/14 周一", city:"长白山", move:"G8157 沈阳北 07:41 → 长白山 09:35", plan:"温泉、二道白河铁锅炖", cost:"车 ¥206 · 温泉 ¥210", ll:P.changbaishan.ll, z:8},
+    {d:4, date:"12/15 周二", city:"长白山", move:"北坡全天", plan:"天池 → 瀑布 → 绿渊潭 → 地下森林", cost:"门票+车 ¥295", ll:P.tianchi.ll, z:8},
+    {d:5, date:"12/16 周三", city:"延吉", move:"魔界 06:30；G8139 长白山 11:57 → 延吉 13:53", plan:"冷面、烤串、包饭、水上市场", cost:"车 ¥85 · 吃 ¥120", ll:P.yanji.ll, z:8},
+    {d:6, date:"12/17 周四", city:"长春", move:"G2604 延吉 11:28 → 长春 13:55", plan:"伪满皇宫、锅包肉、烧烤", cost:"车 ¥117 · 门票 ¥60", ll:P.changchun.ll, z:8},
+    {d:7, date:"12/18 周五", city:"沈阳 → 上海", move:"G8020 长春 16:33 → 沈阳 18:04；22:15 9C6760 → 上海", plan:"沈阳告别晚饭；回上海", cost:"车 ¥128 · 机票 ¥240", ll:P.shenyang.ll, z:7}
+  ];
+
+  const himDays = [
+    {d:1, date:"12/12 周六", city:"沈阳", move:"武汉 ✈ 沈阳 EU1858 19:15–22:00", plan:"中街看灯、西塔/鸡架", cost:"机票 ¥320", ll:P.shenyang.ll, z:7, him:true},
+    {d:2, date:"12/13 周日", city:"沈阳", move:"沈阳城内，不赶", plan:"早市 → 故宫 → 洗浴 → 鸡架（帅府/北陵可砍）", cost:"门票 ¥218 · 吃 ¥80", ll:P.shenyang.ll, z:8, him:true},
+    {d:3, date:"12/14 周一", city:"长白山", move:"G8157 沈阳北 07:41 → 长白山 09:35", plan:"温泉、二道白河铁锅炖", cost:"车 ¥206 · 温泉 ¥210", ll:P.changbaishan.ll, z:8, him:true},
+    {d:4, date:"12/15 周二", city:"长白山", move:"北坡全天", plan:"天池 → 瀑布 → 绿渊潭 → 地下森林", cost:"门票+车 ¥295", ll:P.tianchi.ll, z:8, him:true},
+    {d:5, date:"12/16 周三", city:"延吉", move:"魔界 06:30；G8139 长白山 11:57 → 延吉 13:53", plan:"冷面、烤串、包饭、水上市场", cost:"车 ¥85 · 吃 ¥120", ll:P.yanji.ll, z:8, him:true},
+    {d:6, date:"12/17 周四", city:"长春", move:"G2604 延吉 11:28 → 长春 13:55", plan:"伪满皇宫、锅包肉、烧烤", cost:"车 ¥117 · 门票 ¥60", ll:P.changchun.ll, z:8, him:true},
+    {d:7, date:"12/18 周五", city:"沈阳", move:"G8020 长春 16:33 → 沈阳 18:04；你 22:15 飞上海", plan:"一起在沈阳吃晚饭；送机后他住沈阳", cost:"车 ¥128", ll:P.shenyang.ll, z:7, him:true},
+    {d:8, date:"12/19 周六", city:"沈阳", move:"沈阳 chill 一天", plan:"早市 → 洗浴 → 鸡架 → 中街慢逛", cost:"洗浴 ¥150 · 吃 ¥80", ll:P.shenyang.ll, z:8, him:true},
+    {d:9, date:"12/20 周日", city:"武汉", move:"CA8246 沈阳 19:50 → 武汉 23:00", plan:"早市/洗浴后去机场；回家", cost:"机票 ¥310", ll:P.wuhan.ll, z:6, him:true}
+  ];
+
+  const cityData = {
+    "沈阳": {tag:"D1–2 · D7；他 +D8–9", items:[["故宫","¥50"],["帅府","¥48"],["北陵","¥20"],["洗浴","¥150"],["早市/鸡架","¥50"]], sum:"门票+吃约 ¥318"},
+    "长白山": {tag:"D3–5 · 2 晚", items:[["北坡","¥295"],["温泉","¥210"],["魔界","¥68"],["铁锅炖","¥80"]], sum:"门票+吃约 ¥653"},
+    "延吉": {tag:"D5 · 1 晚", items:[["民俗园","¥30"],["冷面/烤串/包饭","¥120"]], sum:"约 ¥150"},
+    "长春": {tag:"D6 · 1 晚", items:[["伪满皇宫","¥60"],["净月潭","¥30"],["锅包肉/烧烤","¥100"]], sum:"约 ¥190"}
+  };
+
+  const VIEWS = {
+    me: {
+      label:"我的 7 天", range:"12/12 — 12/18", total:"¥3,867", cls:"",
+      summary:[["交通","¥1,016"],["住宿（6 晚）","¥700"],["门票 + 吃","¥1,801"]],
+      cost:[["大交通 + 城际","¥1,016"],["住宿（6 晚）","¥700"],["吃饭","¥840"],["市内交通","¥350"],["门票","¥961"],["合计","¥3,867"]],
+      days:meDays, cities:["沈阳","长白山","延吉","长春"],
+      points:["shenyang","changbaishan","tianchi","yanji","changchun","shanghai"]
+    },
+    him: {
+      label:"他的 9 天（沈阳 chill 2 天）", range:"12/12 — 12/20", total:"¥5,007", cls:"him",
+      summary:[["交通","¥1,166"],["住宿（6 晚同住 + 2 晚单住）","¥1,100"],["门票 + 吃","¥2,241"]],
+      cost:[["大交通 + 城际","¥1,166"],["住宿","¥1,100"],["吃饭","¥1,080"],["市内交通","¥500"],["门票","¥1,161"],["合计","¥5,007"]],
+      days:himDays, cities:["沈阳","长白山","延吉","长春"],
+      points:["shenyang","changbaishan","tianchi","yanji","changchun","wuhan"]
+    }
+  };
+
+  // ---- map ----
+  const map = L.map("map", {zoomControl:true, attributionControl:true});
+  const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom:19, subdomains:"abc", attribution:"&copy; OpenStreetMap contributors"
+  });
+  const gaode = L.tileLayer("https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}", {
+    maxZoom:18, subdomains:"1234", attribution:"&copy; 高德地图"
+  });
+  const gaodeSat = L.tileLayer("https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}", {
+    maxZoom:18, subdomains:"1234", attribution:"&copy; 高德地图"
+  });
+  gaode.addTo(map);
+  L.control.layers({"高德路网":gaode, "高德卫星":gaodeSat, "OpenStreetMap":osm}, null, {position:"bottomright"}).addTo(map);
+  L.control.scale({imperial:false, position:"bottomright"}).addTo(map);
+
+  const sharedLayer = L.layerGroup().addTo(map);
+  const meLayer = L.layerGroup().addTo(map);
+  const himLayer = L.layerGroup();
+
+  const markerMap = {};
+  function pin(p){
+    const cls = "pin" + (p.branch==="me" ? " me" : (p.branch==="him" ? " him" : ""));
+    const tian = p.n === "北坡·天池" ? " tianchi" : "";
+    return L.divIcon({className:"", html:`<div class="${cls}${tian}">${p.n}<small>${p.sub||""}</small></div>`, iconSize:null});
+  }
+  function layerFor(branch){
+    return branch==="me" ? meLayer : (branch==="him" ? himLayer : sharedLayer);
+  }
+  Object.entries(P).forEach(([k,p])=>{
+    const m = L.marker(p.ll, {icon:pin(p), riseOnHover:true})
+      .bindPopup(`<div class="pop"><h3>${p.n}</h3><div class="sub">${p.sub||""}</div><div class="line">${cityPopup(k)}</div></div>`);
+    m.addTo(layerFor(p.branch));
+    markerMap[k] = m;
+  });
+
+  function cityPopup(k){
+    if(k==="shenyang") return "共享：故宫 ¥50 · 帅府 ¥48 · 洗浴 ¥150 · 早市/鸡架 ¥50<br>他 D8–9 多留 2 天：洗浴/鸡架/早市/中街";
+    if(k==="changbaishan") return "共享：北坡 ¥295 · 温泉 ¥210 · 魔界 ¥68<br>宿二道白河 2 晚";
+    if(k==="tianchi") return "北坡天池：门票 105 + 环保车 85 + 倒站车 80 = ¥295";
+    if(k==="yanji") return "共享：冷面/烤串/包饭 ¥120 · 民俗园 ¥30<br>宿 1 晚";
+    if(k==="changchun") return "共享 D6：伪满皇宫 ¥60 · 锅包肉/烧烤 ¥100<br>D7 一起回沈阳";
+    if(k==="shanghai") return "你 12/12 14:35 起飞；12/18 22:15 返回";
+    if(k==="wuhan") return "他 12/12 19:15 起飞；12/20 19:50 返回";
+    return "";
+  }
+
+  function drawRoute(route, layer, color, dashed){
+    route.forEach(r=>{
+      L.polyline([P[r.a].ll, P[r.b].ll], {
+        color, weight: r.mode==="flight" ? 3 : 4,
+        opacity: r.mode==="road" ? .55 : .88,
+        dashArray: r.mode==="flight" ? "7 9" : (r.mode==="road" ? "3 6" : (dashed||null))
+      }).bindTooltip(r.label, {sticky:true}).addTo(layer);
+    });
+  }
+  drawRoute(sharedRoute, sharedLayer, "#0f5c4e");
+  drawRoute(meRoute, meLayer, "#2563eb");
+  drawRoute(himRoute, himLayer, "#c2410c");
+
+  let currentView = "me";
+  let playing = false, timer = null, idx = 0;
+
+  function fitView(view){
+    const pts = VIEWS[view].points.map(k=>P[k].ll);
+    map.fitBounds(pts, {paddingTopLeft:[30,90], paddingBottomRight:[30,110]});
+  }
+  function fitCore(){
+    const core = ["shenyang","changbaishan","tianchi","yanji","changchun"];
+    map.fitBounds(core.map(k=>P[k].ll), {paddingTopLeft:[30,100], paddingBottomRight:[30,120]});
+  }
+  fitCore();
+
+  function setView(view){
+    currentView = view;
+    const v = VIEWS[view];
+    document.querySelectorAll(".viewtoggle button").forEach(b=>{
+      b.classList.toggle("on", b.dataset.view===view);
+    });
+    if(view==="me"){
+      meLayer.addTo(map); map.removeLayer(himLayer);
+    }else{
+      himLayer.addTo(map); map.removeLayer(meLayer);
+    }
+    renderSummary(v);
+    renderDays(v);
+    renderCities(v);
+    renderCost(v);
+    stopPlay();
+    fitCore();
+    map.invalidateSize();
+  }
+
+  function renderSummary(v){
+    const el = $("#summary");
+    el.className = "summary " + v.cls;
+    el.innerHTML = `<div class="big">${v.total}<small>${v.label}</small></div>` +
+      v.summary.map(([k,val])=>`<div class="row"><span>${k}</span><b>${val}</b></div>`).join("");
+    $("#rangeTag").textContent = v.range;
+    $("#costTag").textContent = v.label;
+  }
+
+  function renderDays(v){
+    const el = $("#days"); el.innerHTML = "";
+    v.days.forEach(d=>{
+      const card = document.createElement("div");
+      card.className = "day" + (d.him ? " him" : "");
+      card.dataset.day = d.d;
+      card.innerHTML = `
+        <div class="top"><span class="d">D${d.d}</span><span class="date">${d.date}</span><span class="city">${d.city}</span></div>
+        <div class="move">${d.move}</div>
+        <div class="plan">${d.plan}</div>
+        <div class="cost">${d.cost.split("·").map(x=>`<span><b>${x.trim()}</b></span>`).join("")}</div>`;
+      card.addEventListener("click", ()=>focusDay(d, card));
+      el.appendChild(card);
+    });
+  }
+
+  function renderCities(v){
+    const el = $("#cities"); el.innerHTML = "";
+    v.cities.forEach(name=>{
+      const c = cityData[name];
+      const card = document.createElement("div");
+      card.className = "city";
+      card.innerHTML = `<div class="h"><b>${name}</b><span>${c.tag}</span></div>
+        <div class="items">${c.items.map(x=>`<span class="item">${x[0]} <b>${x[1]}</b></span>`).join("")}</div>
+        <div class="sum">${c.sum}</div>`;
+      el.appendChild(card);
+    });
+  }
+
+  function renderCost(v){
+    const el = $("#costTable");
+    el.innerHTML = `<table class="cost-table ${v.cls}">${v.cost.map(([k,val])=>`<tr><td>${k}</td><td>${val}</td></tr>`).join("")}</table>`;
+  }
+
+  function focusDay(d, card){
+    document.querySelectorAll(".day").forEach(x=>x.classList.remove("active"));
+    if(card) card.classList.add("active");
+    map.flyTo(d.ll, d.z || 8, {duration:1.1});
+    const key = Object.keys(P).find(k=>P[k].ll[0]===d.ll[0] && P[k].ll[1]===d.ll[1]);
+    if(key && markerMap[key]) setTimeout(()=>markerMap[key].openPopup(), 900);
+  }
+
+  function stopPlay(){
+    playing = false; clearTimeout(timer);
+    const b = $("#playBtn"); if(b) b.textContent = "按天播放";
+  }
+
+  document.querySelectorAll(".viewtoggle button").forEach(b=>{
+    b.addEventListener("click", ()=>setView(b.dataset.view));
+  });
+
+  $("#playBtn").addEventListener("click", ()=>{
+    if(playing){ stopPlay(); return; }
+    playing = true; idx = 0; $("#playBtn").textContent = "停止";
+    const days = VIEWS[currentView].days;
+    const step = ()=>{
+      if(!playing) return;
+      if(idx >= days.length){ stopPlay(); return; }
+      const d = days[idx];
+      const card = document.querySelector(`.day[data-day="${d.d}"]`);
+      focusDay(d, card);
+      idx++;
+      timer = setTimeout(step, 1900);
+    };
+    step();
+  });
+
+  $("#fitBtn").addEventListener("click", ()=>fitView(currentView));
+  $("#fitCoreBtn").addEventListener("click", ()=>fitCore());
+
+  setView("me");
+})();
+</script>
+</body>
+</html>

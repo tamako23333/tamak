@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>TAMAKO · 有个问题，想听听你的想法</title>
+<style>*{box-sizing:border-box}body{max-width:710px;margin:0 auto;background:#fbfaf6;color:#232151;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;padding:5vh 15px}main,form{padding:clamp(18px,4vw,38px);border-radius:20px}main{background:#ffedac}img{width:146px}h1{font-size:clamp(21px,4vw,30px);line-height:1.4}h2{margin-top:0}p,h1,div{overflow-wrap:anywhere;white-space:pre-wrap}p{margin:12px 0}form{margin-top:16px;background:white;border:1px solid #e5e3d9}input,textarea,select,button{width:100%;padding:11px 15px;border-radius:12px;font:inherit;color:inherit;border:1px solid #e0ded2;margin:4px 0 15px;background:#fff}button{background:#232151;color:white;border:0;font-weight:bold;cursor:pointer}small{display:block;color:#626174}b{display:block}#details{font-weight:600}#after{color:#296b50}</style></head>
+<body><main><img alt="TAMAKO" src="@@logo@@"><p><b>@@person@@ 想听听你的想法</b></p><h1>@@title@@</h1><p>@@intro@@</p><div id="details">@@tips@@</div><p>@@note@@</p></main>
+<form id="form"><h2>我想到了……</h2>
+<label>怎么称呼你？<input id="nickname" required maxlength="24" placeholder="昵称就好"></label>
+<label>想说点什么？<select id="kind"><option value="idea">我想一起试</option><option value="detail">我有类似经历</option><option value="try">我试了一种办法</option><option value="test">我有试用反馈</option></select></label>
+<textarea id="words" rows="5" required maxlength="8000" aria-label="回应" placeholder="可以只是补充一个容易被忽略的细节。"></textarea>
+<button type="submit">保存我的回应文件</button><b id="after"></b><small>这张邀请页不联网。请把下载的 JSON 文件发回邀请你的人，对方可将它带回原讨论。回复只包含你的昵称、这段文字、回应类型和关联编号。</small>
+</form><script>
+document.querySelector('#form').onsubmit=e=>{
+ e.preventDefault()
+ const s=id=>document.getElementById(id).value.trim()
+ if(!s('nickname')||!s('words')){document.querySelector('#after').textContent='请填写称呼和想法。';return}
+ const pack={format:'tamako-reply-1',q:'@@id@@',name:s('nickname'),message:s('words'),type:s('kind')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}))
+ a.download='TAMAKO-我的回应.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ document.querySelector('#after').textContent='请把刚刚下载的文件发回给对方。'
+}
+</script></body></html>

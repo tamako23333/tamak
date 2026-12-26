@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>TAMAKO · 好奇心万事屋</title>
+<link rel="icon" href="::icon::"><style>::css::</style></head>
+<body>
+<header><div class="wrap bar">
+<button class="brand" data-view="discover" aria-label="回到 TAMAKO 首页"><img src="::logo::" alt="TAMAKO"></button>
+<nav><button data-view="discover" class="live">发现</button><button data-view="saved">灵感夹</button><button data-act="rules">社区约定</button></nav>
+<div class="end"><div class="search"><i data-i="search"></i><input id="query" type="search" aria-label="搜索作品、想法或材料" placeholder="搜搜感兴趣的事物"></div>
+<button class="cta" data-act="new"><i data-i="plus"></i>写下想法</button></div>
+</div></header>
+<main class="wrap">
+<section id="hero">
+<div class="hero-pic"></div>
+<div class="copy"><div class="over"><svg viewBox="0 0 28 28" width="21" height="21" aria-hidden="true"><path d="M11 1L14 10L22 13L14 16L11 26L8 16L0 13L8 10Z M22 0L23.5 4.5L28 6L23.5 7.5L22 12L20.5 7.5L16 6L20.5 4.5Z" fill="currentColor"/></svg>灵感特写<span></span>概念设计</div>
+<h1>把故乡的雨，<br>装进一扇小窗。</h1>
+<p>一张老照片、一块旧屏幕。老家下雨时，<br class="short">书桌上也跟着落雨。</p>
+<div class="acts"><button class="cta light" data-id="window">看看这个点子 <i data-i="arrow"></i></button><button class="bookmark" id="heroMark" data-like="window" aria-label="收藏小窗"></button></div>
+</div>
+</section>
+<section id="browse"><div class="line top"><h2 id="title">灵感广场</h2><div id="filters"></div></div>
+<div id="grid"></div><div id="nothing" hidden></div></section>
+</main>
+<footer class="wrap line"><button data-act="rules" class="motto"><img src="::icon::" alt="">想做这件事，就已经是好理由。<i data-i="arrow"></i></button><div class="fine">本地预览 · 收藏与草稿只存在此浏览器 <button data-act="credits">内容说明</button></div></footer>
+<dialog id="sheet"><div id="body"></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+const pics=::pics::;
+const egg="::icon::";
+const infoFile='::prompts::';
+::cases::
+::art::
+::app::
+</script></body></html>

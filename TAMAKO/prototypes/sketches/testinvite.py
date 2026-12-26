@@ -1,0 +1,50 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from zipfile import ZipFile
+w=Path(__file__).resolve().parent
+o=w.parent/'outputs'
+with ZipFile(o/'TAMAKO-studio.zip') as z:assert z.testzip() is None
+with sync_playwright() as p:
+ b=p.chromium.launch(channel='msedge',headless=True)
+ u=(o/'TAMAKO.html').as_uri()
+ t=b.new_page(viewport=dict(width=1360,height=950),device_scale_factor=1.5)
+ errors=[]
+ b.on('disconnected',lambda:print('done'))
+ t.on('pageerror',lambda err:(print(str(err)[:140]),errors.append(err)))
+ t.set_default_timeout(4000)
+ t.goto(u)
+ t.wait_for_selector('.qrow')
+ t.wait_for_timeout(400)
+ t.screenshot(path=str(o/'TAMAKO-home.png'),animations='disabled')
+ t.click('.qrow .question')
+ t.click('#inviteQ')
+ t.fill('#letterWords','请先试试 <这个> ，谢谢！')
+ with t.expect_download() as dl:t.click('#packQ')
+ dl.value.save_as(w/'invite-sample.html')
+ g=b.new_page()
+ g.set_default_timeout(4000)
+ g.on('pageerror',lambda err:(print(str(err)[:140]),errors.append(err)))
+ g.goto((w/'invite-sample.html').as_uri())
+ assert '<这个>' in g.locator('main').inner_text()
+ assert '拉链头' in g.locator('h1').inner_text()
+ g.fill('#nickname','测试好友')
+ g.fill('#words','我家有一截彩色鞋带可以穿过去')
+ with g.expect_download() as d:g.click('#form button')
+ d.value.save_as(w/'received.json')
+ t.click('#loadQ')
+ t.locator('#loadReply').set_input_files(str(w/'received.json'))
+ t.click('#confirmReply')
+ t.wait_for_selector('.moment')
+ t.reload()
+ t.wait_for_selector('.moment')
+ assert '彩色鞋带' in t.locator('.timeline').inner_text()
+ t.click('#imports')
+ t.locator('#loadReply').set_input_files(str(w/'received.json'))
+ t.wait_for_function("document.querySelector('#checkReply').innerText.includes('已经')")
+ t.keyboard.press('Escape')
+ t.click('.moment .by')
+ t.wait_for_selector('.profile')
+ assert '测试好友' in t.locator('.profile').inner_text()
+ assert not errors
+ print('invite, dedup, profile, screenshot, archive passed')
+ b.close()

@@ -1,0 +1,19 @@
+name = "tamak"
+pages_build_output_dir = "website/public"
+compatibility_date = "2026-05-15"
+
+[vars]
+HUGO_VERSION = "0.161.1"
+
+[env.production.vars]
+HUGO_VERSION = "0.161.1"
+
+[[env.production.d1_databases]]
+database_id = "REPLACE_WITH_D1_ID"
+binding = "tamak-coil-eff"
+database_name = "tamak-coil-eff"
+
+[[env.production.d1_databases]]
+binding = "TAMAKO_DB"
+database_name = "tamako-community"
+database_id = "REPLACE_WITH_D1_ID"

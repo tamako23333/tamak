@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-46 0 610 610" role="img" aria-label="TAMAKO">
+<title>TAMAKO</title>
+<g id="egg" fill="#23215B" transform="translate(-16 -64)">
+<path d="M98 562C43 504 42 404 94 316C141 236 231 171 310 181C408 193 468 312 450 431C441 506 403 563 345 598C293 631 222 636 160 605C132 619 92 627 64 631Q84 597 98 562Z" fill="#FFCE32" stroke="#23215B" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(-18 285 370)">
+<ellipse cx="205" cy="372" rx="25" ry="33"/><ellipse cx="365" cy="372" rx="25" ry="33"/>
+<path d="M252 411C265 438 305 439 317 410" fill="none" stroke="#23215B" stroke-width="16" stroke-linecap="round"/>
+</g>
+<path d="M419 164L452 111M469 198L509 154" fill="none" stroke="#23215B" stroke-width="45" stroke-linecap="round"/>
+</g>
+</svg>

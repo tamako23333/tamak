@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" width="960" height="680">
+  <style>
+    .t{font-family:"Microsoft YaHei","SimSun",sans-serif; fill:#11181c}
+    .m{font-family:"Microsoft YaHei","SimSun",sans-serif; fill:#5b6b73}
+    .red{fill:#a12626}
+    .blue{fill:#1f3864}
+    .green{fill:#0f6b3d}
+    .small{font-size:13px}
+    .med{font-size:15px}
+    .big{font-size:20px;font-weight:700}
+  </style>
+  <rect x="0" y="0" width="960" height="680" fill="#ffffff"/>
+  <text x="30" y="36" class="t big">R_AC 测量回路：哪些线敏感，怎么接</text>
+  <text x="30" y="60" class="m small">红色 = 直接串进线圈/电容回路，任何 mΩ 都会加到 R_ac 上；蓝色 = 高阻或 47 kΩ 支路，夹子接触电阻可忽略</text>
+
+  <!-- ===== DG1022Z source ===== -->
+  <rect x="40" y="100" width="190" height="86" rx="10" fill="#eef2f4" stroke="#5b6b73" stroke-width="2"/>
+  <text x="135" y="130" text-anchor="middle" class="t med">DG1022Z CH1</text>
+  <text x="135" y="153" text-anchor="middle" class="m small">500 Hz 方波 · High-Z</text>
+  <circle cx="210" cy="120" r="5" fill="#a12626"/>
+  <circle cx="210" cy="165" r="5" fill="#222"/>
+  <text x="192" y="112" text-anchor="end" class="red small">红</text>
+  <text x="192" y="180" text-anchor="end" class="t small">黑</text>
+
+  <!-- red source path to S and 47k -->
+  <path d="M215 120 L300 120" fill="none" stroke="#a12626" stroke-width="4"/>
+  <text x="250" y="110" class="red small">红夹 → S（可夹）</text>
+
+  <!-- 47k from S to A -->
+  <line x1="300" y1="120" x2="390" y2="300" stroke="#1f3864" stroke-width="4"/>
+  <g transform="translate(345,210) rotate(-58)">
+    <rect x="-46" y="-13" width="92" height="26" rx="10" fill="#d8c9a5" stroke="#8f7a4c" stroke-width="2"/>
+    <g stroke-width="6" stroke-linecap="round">
+      <line x1="-25" y1="-13" x2="-25" y2="13" stroke="#e0b000"/>
+      <line x1="-8" y1="-13" x2="-8" y2="13" stroke="#7a3ea0"/>
+      <line x1="9" y1="-13" x2="9" y2="13" stroke="#d05a00"/>
+    </g>
+  </g>
+  <rect x="245" y="165" width="115" height="24" rx="5" fill="#fff" opacity=".92"/>
+  <text x="302" y="182" text-anchor="middle" class="blue small">47 kΩ（S–A）</text>
+
+  <!-- black source path around bottom to B -->
+  <path d="M215 165 L230 165 L230 470 L760 470 L760 315" fill="none" stroke="#1f3864" stroke-width="3" stroke-dasharray="8 5"/>
+  <text x="238" y="445" class="blue small">黑夹 → B（与探头地同点）</text>
+
+  <!-- ===== tank loop ===== -->
+  <!-- dashed sensitive enclosure -->
+  <rect x="370" y="195" width="410" height="270" rx="18" fill="none" stroke="#a12626" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="575" y="165" text-anchor="middle" class="red med">敏感回路（线圈 ∥ 电容）</text>
+
+  <!-- nodes A B -->
+  <circle cx="390" cy="300" r="10" fill="#c98b2e" stroke="#8a5a1e" stroke-width="2"/>
+  <text x="375" y="292" text-anchor="end" class="t med">A</text>
+  <circle cx="760" cy="300" r="10" fill="#c98b2e" stroke="#8a5a1e" stroke-width="2"/>
+  <text x="775" y="292" class="t med">B</text>
+  <circle cx="300" cy="120" r="8" fill="#c98b2e" stroke="#8a5a1e" stroke-width="2"/>
+  <text x="286" y="112" text-anchor="end" class="t med">S</text>
+
+  <!-- capacitor top branch -->
+  <path d="M390 300 L390 220 L500 220" fill="none" stroke="#a12626" stroke-width="5"/>
+  <line x1="500" y1="195" x2="500" y2="245" stroke="#a12626" stroke-width="6"/>
+  <line x1="525" y1="195" x2="525" y2="245" stroke="#a12626" stroke-width="6"/>
+  <path d="M525 220 L760 220 L760 300" fill="none" stroke="#a12626" stroke-width="5"/>
+  <text x="512" y="185" text-anchor="middle" class="red small">C（聚丙烯薄膜）</text>
+
+  <!-- coil bottom branch -->
+  <path d="M390 300 L390 400 L455 400" fill="none" stroke="#a12626" stroke-width="5"/>
+  <path d="M455 400 q10 -18 20 0 q10 -18 20 0 q10 -18 20 0 q10 -18 20 0 q10 -18 20 0 q10 -18 20 0 q10 -18 20 0 q10 -18 20 0" fill="none" stroke="#a12626" stroke-width="5"/>
+  <path d="M615 400 L760 400 L760 300" fill="none" stroke="#a12626" stroke-width="5"/>
+  <text x="540" y="435" text-anchor="middle" class="red small">TX 线圈（11 匝，14.0 μH）</text>
+  <text x="540" y="455" text-anchor="middle" class="red small">线圈引线 ≤10–15 cm，0.75–1 mm²</text>
+
+  <!-- A/B bus labels -->
+  <text x="575" y="372" text-anchor="middle" class="red small">A–B 铜排：短、粗、焊</text>
+
+  <!-- ===== probe ===== -->
+  <rect x="810" y="100" width="120" height="74" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="2"/>
+  <text x="870" y="128" text-anchor="middle" class="blue med">示波器</text>
+  <text x="870" y="150" text-anchor="middle" class="blue small">CH1 · 10×</text>
+  <path d="M846 174 C820 230 420 230 390 292" fill="none" stroke="#1f6feb" stroke-width="3"/>
+  <text x="790" y="245" text-anchor="end" class="blue small">探头钩 → A（可钩）</text>
+  <path d="M895 174 C930 360 820 360 770 305" fill="none" stroke="#1f6feb" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="900" y="360" text-anchor="end" class="blue small">探头地 → B（越短越好）</text>
+
+  <!-- ===== legend / recommendations ===== -->
+  <rect x="40" y="485" width="420" height="150" rx="10" fill="#fdecec" stroke="#a12626" stroke-width="1.5"/>
+  <text x="58" y="512" class="red med">红色段：必须焊、短、粗</text>
+  <text x="58" y="538" class="t small">• 线圈两端、电容两端、A–B 铜排：全部焊死</text>
+  <text x="58" y="560" class="t small">• 线圈引线每根 ≤10–15 cm，0.75–1 mm²，两根绞合</text>
+  <text x="58" y="582" class="t small">• 电容引脚 ≤5 cm；能直接焊就不要用端子</text>
+  <text x="58" y="604" class="t small">• 不要用面包板；螺丝端子只作换电容的妥协</text>
+
+  <rect x="500" y="485" width="420" height="150" rx="10" fill="#e8f0fe" stroke="#1f3864" stroke-width="1.5"/>
+  <text x="518" y="512" class="blue med">蓝色段：可以夹</text>
+  <text x="518" y="538" class="t small">• DG 红夹 → S；DG 黑夹 → B</text>
+  <text x="518" y="560" class="t small">• 47 kΩ 支路：夹子接触电阻相对 47 kΩ 可忽略</text>
+  <text x="518" y="582" class="t small">• 探头 1 MΩ：钩/夹都可，不取电流</text>
+  <text x="518" y="604" class="t small">• 探头地线只影响波形振铃，优先接地弹簧</text>
+
+  <text x="30" y="665" class="m small">敏感判据：凡是与“线圈 ∥ 电容”串联的电阻，都会直接加到 R_ac；47 kΩ、探头、DG 夹不在这个低阻回路里。</text>
+</svg>

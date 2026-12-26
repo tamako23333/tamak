@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5c4e">
+<title>A/B 端子板制作 · R_AC 接线夹具</title>
+<style>
+  :root{
+    --bg:#f4f6f7; --card:#fff; --ink:#11181c; --muted:#5b6b73;
+    --line:#dfe5e8; --accent:#0f5c4e; --accent-weak:#e6f2ef;
+    --warn:#a45b00; --warn-bg:#fff4e2; --bad:#a12626; --bad-bg:#fdecec;
+    --ok:#0f6b3d; --ok-bg:#e7f6ec; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(160deg,#0f5c4e,#0a3f36); color:#fff; padding:18px 16px 16px}
+  header h1{font-size:19px; margin:0 0 4px; font-weight:650}
+  header p{font-size:13px; margin:0; opacity:.85}
+  header .back{display:inline-block; margin-top:10px; color:#cfe9e3; font-size:13px; text-decoration:none; border-bottom:1px solid rgba(207,233,227,.5)}
+  main{max-width:820px; margin:0 auto; padding:14px 14px 44px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:15px; margin-bottom:12px; box-shadow:0 1px 2px rgba(15,30,40,.04)}
+  .card h2{font-size:16px; margin:0 0 10px; font-weight:650; display:flex; gap:8px; align-items:center}
+  .card h2 .n{flex:none; width:24px; height:24px; border-radius:50%; background:var(--accent-weak); color:var(--accent); font-size:13px; display:grid; place-items:center; font-weight:700}
+  .card h3{font-size:14px; margin:14px 0 6px}
+  p{margin:0 0 9px}
+  ul,ol{margin:0 0 9px; padding-left:22px}
+  li{margin:0 0 5px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .see{background:var(--ok-bg); color:var(--ok); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .warnbox{background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .badbox{background:var(--bad-bg); color:var(--bad); border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0}
+  .note{background:#eef2f4; border-radius:10px; padding:10px 12px; font-size:13.5px; margin:10px 0; color:#33474f}
+  figure{margin:12px 0; background:#fbfcfc; border:1px solid var(--line); border-radius:10px; padding:8px}
+  figure svg{display:block; width:100%; height:auto}
+  figcaption{font-size:12.5px; color:var(--muted); margin-top:6px; text-align:center}
+  table{width:100%; border-collapse:collapse; font-size:13px; margin:8px 0}
+  th,td{border:1px solid var(--line); padding:6px 7px; text-align:left; vertical-align:top}
+  th{background:#f3f6f7; font-weight:600}
+  .step{display:flex; gap:10px; margin:0 0 12px}
+  .step .no{flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; font-size:13px; font-weight:700; display:grid; place-items:center; margin-top:1px}
+  .step .body{flex:1; min-width:0}
+  .step .body .h{font-weight:700; font-size:14.5px; margin-bottom:3px}
+  .step .body .x{font-size:13.5px; color:#33474f}
+  .cta{display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; border-radius:10px; padding:12px; font-weight:700; margin:12px 0 4px}
+  .cta.secondary{background:#fff; color:var(--accent); border:1px solid var(--accent)}
+  .footer{font-size:12px; color:var(--muted); text-align:center; margin-top:12px; line-height:1.7}
+  .tag{display:inline-block; background:var(--accent-weak); color:var(--accent); border-radius:999px; padding:1px 9px; font-size:12px; font-weight:600; margin-left:6px}
+  .mini{font-size:12px; color:var(--muted)}
+  .photos{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:10px 0}
+  .photos figure{margin:0; padding:5px}
+  .photos img{width:100%; height:110px; object-fit:cover; border-radius:6px}
+  .photos figcaption{font-size:11px; margin-top:3px; line-height:1.3}
+  @media(max-width:520px){table{font-size:12.5px} th,td{padding:5px 5px}.photos{grid-template-columns:1fr 1fr}.photos img{height:100px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>A/B 端子板制作 · R<sub>AC</sub> 接线夹具</h1>
+  <p>把线圈、电容、47 kΩ、探头、信号源都接到一块小板上，换电容不再扯细线</p>
+  <a class="back" href="/experiment/rac-guide">← 回到 R<sub>AC</sub> 图文说明书</a>
+</header>
+<main>
+
+<section class="card">
+  <h2><span class="n">0</span>为什么需要这块板</h2>
+  <p>TX 线圈只引出两根细利兹线。如果直接把电容、47 kΩ、探头、信号源都夹在这两根线上：</p>
+  <ul>
+    <li>机械上会把细线扯断；</li>
+    <li>鳄鱼夹接触电阻有 10–20 mΩ，和线圈 80 mΩ 同量级；</li>
+    <li>每次换电容，接线位置都变，读数不可比。</li>
+  </ul>
+  <div class="see"><b>做法：</b>线圈只焊一次到 A/B 两个大焊盘；其他东西都接到端子/焊盘上。换电容只动电容，不动线圈。</div>
+  <div class="photos">
+    <figure><img src="/experiment/img/tx-coil-board.jpg" alt="TX 发射线圈与驱动板" loading="lazy"><figcaption>TX 线圈：两根细利兹线</figcaption></figure>
+    <figure><img src="/experiment/img/scope-tbs1202c.jpg" alt="Tektronix TBS 1202C 示波器" loading="lazy"><figcaption>TBS 1202C：探头与 CH1</figcaption></figure>
+    <figure><img src="/experiment/img/signal-generator-dg1022z.jpg" alt="RIGOL DG1022Z 信号发生器" loading="lazy"><figcaption>DG1022Z：CH1 方波</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="n">1</span>零件清单</h2>
+  <table>
+    <tr><th style="width:36%">零件</th><th>规格</th><th>作用</th></tr>
+    <tr><td>洞洞板</td><td>3×7 cm 或 5×7 cm，单面/双面均可</td><td>固定 A/B/S 三个节点</td></tr>
+    <tr><td>4 mm 香蕉插座</td><td>面板安装，红/黑各 1–2 个；没有就焊铜线环</td><td>A、B、S 接线柱</td></tr>
+    <tr><td>2 位螺丝端子</td><td>5.08 mm 间距，可选</td><td>快速换电容</td></tr>
+    <tr><td>47 kΩ 电阻</td><td>1/4 W 或 1/8 W，碳膜/金属膜均可；没有就用 4×10 kΩ 串联</td><td>隔离/限流</td></tr>
+    <tr><td>谐振电容</td><td>0.68 / 0.33 / 0.22 / 0.10 μF 聚丙烯薄膜</td><td>与 TX 并联</td></tr>
+    <tr><td>铜线</td><td>1 mm²，短、粗</td><td>A/B/S 连线、探头环</td></tr>
+    <tr><td>焊台、焊锡、热熔胶</td><td>—</td><td>焊接与应力释放</td></tr>
+  </table>
+  <div class="note">小元件图为按实物比例绘制的示意；TX、示波器、信号源用你现有的实拍照片。搭好后拍一张成品照，可替换本页示意图。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">2</span>装配俯视图</h2>
+  <figure>
+    <svg viewBox="0 0 720 520" role="img" aria-label="A/B 端子板装配俯视图">
+      <defs>
+        <pattern id="holes" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="11" cy="11" r="2.2" fill="#0d2a1d" opacity=".65"/>
+        </pattern>
+      </defs>
+      <rect x="70" y="55" width="580" height="400" rx="12" fill="#1f6b45" stroke="#123f2b" stroke-width="3"/>
+      <rect x="70" y="55" width="580" height="400" rx="12" fill="url(#holes)"/>
+      <text x="70" y="38" font-size="16" font-weight="700" fill="#111">3×7 cm 洞洞板 · 俯视</text>
+
+      <!-- solder pads -->
+      <circle cx="180" cy="300" r="16" fill="#c98b2e" stroke="#8a5a1e" stroke-width="2"/>
+      <text x="180" y="306" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">A</text>
+      <circle cx="540" cy="300" r="16" fill="#c98b2e" stroke="#8a5a1e" stroke-width="2"/>
+      <text x="540" y="306" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">B</text>
+      <circle cx="360" cy="120" r="16" fill="#c98b2e" stroke="#8a5a1e" stroke-width="2"/>
+      <text x="360" y="126" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">S</text>
+
+      <!-- 47k between A and S -->
+      <line x1="180" y1="300" x2="360" y2="120" stroke="#333" stroke-width="3"/>
+      <g transform="translate(270,210) rotate(-45)">
+        <rect x="-42" y="-13" width="84" height="26" rx="10" fill="#d8c9a5" stroke="#8f7a4c" stroke-width="2"/>
+        <g stroke-width="6" stroke-linecap="round">
+          <line x1="-22" y1="-13" x2="-22" y2="13" stroke="#e0b000"/>
+          <line x1="-6" y1="-13" x2="-6" y2="13" stroke="#7a3ea0"/>
+          <line x1="10" y1="-13" x2="10" y2="13" stroke="#d05a00"/>
+        </g>
+      </g>
+      <rect x="235" y="155" width="96" height="24" rx="5" fill="#fff" opacity=".9"/>
+      <text x="283" y="172" text-anchor="middle" font-size="14" fill="#333">47 kΩ（A–S）</text>
+
+      <!-- capacitor A-B -->
+      <line x1="196" y1="300" x2="330" y2="300" stroke="#333" stroke-width="3"/>
+      <line x1="382" y1="300" x2="524" y2="300" stroke="#333" stroke-width="3"/>
+      <rect x="330" y="282" width="52" height="36" rx="6" fill="#2c6fa8" stroke="#1b4b72" stroke-width="2"/>
+      <text x="356" y="306" text-anchor="middle" font-size="11" fill="#fff">C</text>
+      <rect x="300" y="330" width="120" height="24" rx="5" fill="#fff" opacity=".9"/>
+      <text x="360" y="347" text-anchor="middle" font-size="14" fill="#333">电容（A–B）</text>
+
+      <!-- coil leads -->
+      <path d="M70 150 C110 150 140 230 180 284" fill="none" stroke="#e0b98f" stroke-width="5"/>
+      <path d="M650 150 C610 150 580 230 540 284" fill="none" stroke="#e0b98f" stroke-width="5"/>
+      <text x="82" y="140" font-size="14" font-weight="700" fill="#f5e6d0">TX 线圈 1 → A</text>
+      <text x="638" y="140" text-anchor="end" font-size="14" font-weight="700" fill="#f5e6d0">TX 线圈 2 → B</text>
+
+      <!-- probe loops -->
+      <circle cx="150" cy="300" r="9" fill="none" stroke="#1f6feb" stroke-width="3"/>
+      <line x1="159" y1="300" x2="164" y2="300" stroke="#1f6feb" stroke-width="3"/>
+      <circle cx="570" cy="300" r="9" fill="none" stroke="#1f6feb" stroke-width="3"/>
+      <line x1="556" y1="300" x2="561" y2="300" stroke="#1f6feb" stroke-width="3"/>
+      <rect x="82" y="330" width="112" height="24" rx="5" fill="#fff" opacity=".9"/>
+      <text x="138" y="347" text-anchor="middle" font-size="13" fill="#1f6feb">探头钩 A</text>
+      <rect x="530" y="330" width="112" height="24" rx="5" fill="#fff" opacity=".9"/>
+      <text x="586" y="347" text-anchor="middle" font-size="13" fill="#1f6feb">地弹簧 B</text>
+
+      <text x="360" y="430" text-anchor="middle" font-size="13" fill="#f5e6d0">A/B/S 焊 4 mm 香蕉插座或铜线环；电容可焊，也可用 2 位螺丝端子</text>
+    </svg>
+    <figcaption>图 1　A/B 端子板装配俯视图（按实物比例绘制）</figcaption>
+  </figure>
+  <div class="see"><b>只要记住：</b>线圈只在 A/B 各焊一次；47 kΩ 在 A–S；电容在 A–B；探头钩 A、地弹簧 B；DG 红夹 S、黑夹 B。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>探头钩、地线、鳄鱼夹怎么接</h2>
+  <p>示波器探头不是“夹在焊盘上”，而是<b>钩在 A 点焊的一个小线环上</b>；信号发生器的两个鳄鱼夹分别夹 S 和 B。先把三个“可以夹/钩”的线环做出来，再接线。</p>
+
+  <h3>3.1　先做三个线环</h3>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">A 环：给探头钩</div>
+    <div class="x">用 1 mm² 裸铜线弯一个 U 形，两端焊在 A 焊盘相邻两个孔里，环高出板面约 8–10 mm。探头钩要能穿过这个环。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">B 环：给探头地 + DG 黑夹</div>
+    <div class="x">B 点焊<b>两个</b>同样的 U 形环：一个给探头接地弹簧/鳄鱼夹，一个给 DG 黑夹。两个环都焊在 B 铜排上，互相导通。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">S 环：给 DG 红夹</div>
+    <div class="x">S 点焊一个 U 形环，位置离 A 环至少 2 cm，避免鳄鱼夹碰到 A。</div></div></div>
+
+  <h3>3.2　示波器探头：钩子怎么勾</h3>
+  <figure>
+    <svg viewBox="0 0 700 330" role="img" aria-label="探头钩勾住 A 线环、接地弹簧压 B 线环">
+      <rect x="0" y="0" width="700" height="330" fill="none"/>
+      <!-- board -->
+      <rect x="30" y="210" width="640" height="90" rx="10" fill="#1f6b45" stroke="#123f2b" stroke-width="2"/>
+      <g fill="#0d2a1d" opacity=".65">
+        <circle cx="60" cy="240" r="2"/><circle cx="90" cy="240" r="2"/><circle cx="120" cy="240" r="2"/><circle cx="150" cy="240" r="2"/><circle cx="180" cy="240" r="2"/><circle cx="210" cy="240" r="2"/><circle cx="240" cy="240" r="2"/><circle cx="270" cy="240" r="2"/><circle cx="300" cy="240" r="2"/><circle cx="330" cy="240" r="2"/><circle cx="360" cy="240" r="2"/><circle cx="390" cy="240" r="2"/><circle cx="420" cy="240" r="2"/><circle cx="450" cy="240" r="2"/><circle cx="480" cy="240" r="2"/><circle cx="510" cy="240" r="2"/><circle cx="540" cy="240" r="2"/><circle cx="570" cy="240" r="2"/><circle cx="600" cy="240" r="2"/><circle cx="630" cy="240" r="2"/>
+      </g>
+      <!-- A loop -->
+      <path d="M160 270 L160 180 Q160 165 175 165 Q190 165 190 180 L190 270" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <text x="175" y="145" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">A 环</text>
+      <!-- B loop + second loop -->
+      <path d="M500 270 L500 185 Q500 170 515 170 Q530 170 530 185 L530 270" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <path d="M555 270 L555 185 Q555 170 570 170 Q585 170 585 185 L585 270" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <text x="540" y="145" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">B 环（两个）</text>
+      <!-- probe body -->
+      <rect x="70" y="45" width="150" height="44" rx="10" fill="#e8f0fe" stroke="#1f6feb" stroke-width="3"/>
+      <text x="145" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#1f6feb">10× 探头</text>
+      <path d="M220 67 L260 67 L280 120 L175 165" fill="none" stroke="#1f6feb" stroke-width="4"/>
+      <!-- hook claw -->
+      <path d="M175 165 Q160 165 160 180 Q160 195 175 195 Q190 195 190 180" fill="none" stroke="#1f6feb" stroke-width="4" stroke-linecap="round"/>
+      <text x="300" y="100" font-size="14" fill="#1f6feb" font-weight="700">钩子穿过 A 环后松开</text>
+      <!-- ground spring -->
+      <path d="M420 70 L455 70 L455 150 L500 170" fill="none" stroke="#1f6feb" stroke-width="3"/>
+      <path d="M490 155 l10 8 l-10 8 l10 8 l-10 8" fill="none" stroke="#1f6feb" stroke-width="3"/>
+      <text x="410" y="50" font-size="14" fill="#1f6feb" font-weight="700">接地弹簧压 B 环</text>
+      <!-- labels -->
+      <text x="35" y="35" font-size="13" fill="#5b6b73">探头尖端：不是夹在焊盘上，而是穿过 A 环勾住</text>
+      <text x="35" y="315" font-size="13" fill="#5b6b73">B 点两个环：一个给探头地，一个给 DG 黑夹；两环都焊在 B 铜排上</text>
+    </svg>
+    <figcaption>图 2　探头钩 / 接地弹簧与 A/B 线环的接法</figcaption>
+  </figure>
+
+  <h3>3.3　如果只有鳄鱼夹地线</h3>
+  <p>示波器探头的地线如果只有长鳄鱼夹，没有接地弹簧：</p>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">夹在 B 环上</div><div class="x">不要夹 A，不要夹电容腿；只夹 B 环。夹子金属部分不要碰到 A 或 47 kΩ。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">把地线尽量缩短</div><div class="x">长地线在 100 kHz 会振铃；把多余长度盘起来用胶带固定，不要让它形成大环。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">优先换成接地弹簧</div><div class="x">如果能找到探头自带的短接地弹簧，直接压在 B 环/焊盘上，波形会明显干净。长鳄鱼夹地线是最后选择。</div></div></div>
+
+  <h3>3.4　DG1022Z 的两个鳄鱼夹</h3>
+  <figure>
+    <svg viewBox="0 0 700 260" role="img" aria-label="DG1022Z 红夹接 S 环、黑夹接 B 环">
+      <rect x="0" y="0" width="700" height="260" fill="none"/>
+      <rect x="30" y="170" width="640" height="60" rx="10" fill="#1f6b45" stroke="#123f2b" stroke-width="2"/>
+      <!-- S loop -->
+      <path d="M360 200 L360 115 Q360 100 375 100 Q390 100 390 115 L390 200" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <text x="375" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">S 环</text>
+      <!-- B loop -->
+      <path d="M560 200 L560 115 Q560 100 575 100 Q590 100 590 115 L590 200" fill="none" stroke="#c98b2e" stroke-width="6" stroke-linecap="round"/>
+      <text x="575" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">B 环</text>
+      <!-- red clip -->
+      <rect x="90" y="40" width="150" height="40" rx="8" fill="#fdecec" stroke="#a12626" stroke-width="2"/>
+      <text x="165" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#a12626">DG 红夹（中心）</text>
+      <path d="M240 60 L330 60 L355 95" fill="none" stroke="#a12626" stroke-width="4"/>
+      <path d="M340 80 L370 95 L340 110" fill="none" stroke="#a12626" stroke-width="4"/>
+      <text x="330" y="135" font-size="13" fill="#a12626">夹 S 环</text>
+      <!-- black clip -->
+      <rect x="430" y="40" width="150" height="40" rx="8" fill="#eef2f4" stroke="#222" stroke-width="2"/>
+      <text x="505" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#222">DG 黑夹（地）</text>
+      <path d="M505 80 L505 100 L560 100" fill="none" stroke="#222" stroke-width="4"/>
+      <path d="M545 90 L575 100 L545 110" fill="none" stroke="#222" stroke-width="4"/>
+      <text x="560" y="145" font-size="13" fill="#222">夹 B 环</text>
+      <!-- note -->
+      <text x="35" y="245" font-size="13" fill="#5b6b73">红夹 = BNC 中心导体 → S；黑夹 = BNC 屏蔽/地 → B。不要反接。</text>
+    </svg>
+    <figcaption>图 3　DG1022Z 红/黑鳄鱼夹：红夹 S，黑夹 B</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:30%">线的末端</th><th>板上接点</th><th>固定方式</th><th>注意</th></tr>
+    <tr><td>示波器探头钩</td><td>A 环</td><td>钩子穿过环，松开后勾住</td><td>不要钩焊盘、洞、电容腿</td></tr>
+    <tr><td>探头接地弹簧</td><td>B 环/焊盘</td><td>压住</td><td>越短越好</td></tr>
+    <tr><td>探头地鳄鱼夹</td><td>B 环</td><td>夹住</td><td>长地线会振铃，尽量缩短</td></tr>
+    <tr><td>DG 红夹</td><td>S 环</td><td>夹住</td><td>经 47 kΩ 到 A</td></tr>
+    <tr><td>DG 黑夹</td><td>B 环</td><td>夹住</td><td>与探头地同一点</td></tr>
+  </table>
+
+  <div class="warnbox"><b>不要：</b>探头钩直接钩洞洞板的孔/焊锡；地夹夹 A；红黑夹反接；多个夹子互相碰。探头线和鳄鱼夹线要用胶带/热熔胶做应力释放，不要吊在细环上。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">4</span>焊接顺序</h2>
+  <div class="step"><div class="no">1</div><div class="body"><div class="h">裁板、磨边</div><div class="x">3×7 cm 洞洞板，四角磨圆；用万用表确认相邻孔不短路（单面板通常不短）。</div></div></div>
+  <div class="step"><div class="no">2</div><div class="body"><div class="h">做 A/B 两条铜排</div><div class="x">用 1 mm² 裸铜线沿板子两侧各拉一条，焊在多个孔上；这就是 A、B 两个低阻节点。铜排越短越粗越好。</div></div></div>
+  <div class="step"><div class="no">3</div><div class="body"><div class="h">焊线圈引线</div><div class="x">TX 两根细利兹线整束去漆、搪锡，分别焊到 A、B 铜排；焊点旁用热熔胶/胶带做应力释放。焊完用万用表量线圈两端，应该是通的（约 0.1 Ω，表笔短路归零后看）。</div></div></div>
+  <div class="step"><div class="no">4</div><div class="body"><div class="h">焊 47 kΩ</div><div class="x">一端焊 A 铜排，另一端焊到独立的 S 焊盘；S 焊盘再接一个香蕉插座或铜线环，给 DG 红夹。</div></div></div>
+  <div class="step"><div class="no">5</div><div class="body"><div class="h">装 A/B/S 插座</div><div class="x">A 用红色香蕉插座，B 用黑色，S 用红色/黄色；没有香蕉插座就焊三个铜线环，但换电容时会麻烦一些。</div></div></div>
+  <div class="step"><div class="no">6</div><div class="body"><div class="h">接电容</div><div class="x">精度优先：电容两脚直接焊 A/B；方便优先：A/B 之间装 2 位螺丝端子，电容腿插进去拧紧。</div></div></div>
+  <div class="step"><div class="no">7</div><div class="body"><div class="h">加探头环</div><div class="x">A、B 各焊一个直径约 1 cm 的裸铜线环，专门给探头钩和接地弹簧；不要让探头夹在电容腿上。</div></div></div>
+  <div class="step"><div class="no">8</div><div class="body"><div class="h">检查</div><div class="x">DG 不接、电容先不装：A–S 应约 47 kΩ；A–B 应开路；B–S 应开路。装电容后 A–B 是电容（万用表会先充电）。</div></div></div>
+</section>
+
+<section class="card">
+  <h2><span class="n">5</span>电容怎么换</h2>
+  <table>
+    <tr><th style="width:30%">方案</th><th>优点</th><th>代价</th></tr>
+    <tr><td>直接焊/拆</td><td>接触电阻最低，数据最干净</td><td>每次要焊 2 个点；4 个电容共 8 次</td></tr>
+    <tr><td>2 位螺丝端子</td><td>换电容快，不用焊</td><td>接触电阻几 mΩ；要拧紧、防氧化</td></tr>
+    <tr><td>香蕉插头电容模块</td><td>最快，可做 4 个小模块</td><td>需要额外香蕉插头；接触电阻要测</td></tr>
+  </table>
+  <div class="warnbox"><b>不要用面包板。</b>面包板接触电阻和寄生电容都大，会把 80 mΩ 的线圈电阻测偏。用洞洞板 + 焊接/螺丝端子。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">6</span>上电前检查</h2>
+  <table>
+    <tr><th style="width:34%">检查</th><th>正常</th><th>异常怎么办</th></tr>
+    <tr><td>A–B（不装电容）</td><td>开路</td><td>有阻值→铜排/焊锡短路，清理</td></tr>
+    <tr><td>A–S</td><td>约 47 kΩ（或 4×10 kΩ=40 kΩ）</td><td>0→47 kΩ 短路；无穷→没焊上</td></tr>
+    <tr><td>B–S</td><td>开路</td><td>有阻值→A/B 或 S 短路</td></tr>
+    <tr><td>线圈 A–B</td><td>约 0.1 Ω（表笔归零后）</td><td>无穷→利兹线没焊透/断线</td></tr>
+    <tr><td>探头地</td><td>只接 B，不接大地</td><td>多点接地→地环路，波形振铃</td></tr>
+  </table>
+  <div class="see"><b>装好后：</b>先接 DG、示波器，按 <a href="/experiment/rac-guide" style="color:var(--accent);font-weight:600">R<sub>AC</sub> 图文说明书</a> 的 0.22 μF / 90.7 kHz 步骤跑通，再换其他电容。</div>
+</section>
+
+<section class="card">
+  <h2><span class="n">7</span>成品照片怎么拍</h2>
+  <p>搭好后拍 3 张，方便论文和排查：</p>
+  <ol>
+    <li>俯视全景：能看到 A/B/S 三个插座、47 kΩ、电容、线圈引线；</li>
+    <li>侧面：能看到焊点、热熔胶应力释放、铜排；</li>
+    <li>接上 DG 和探头后的工作照：红夹 S、黑夹 B、探头钩 A、地弹簧 B。</li>
+  </ol>
+  <p class="small muted">把这 3 张发我，我可以把本页的示意图替换成你的实拍，并标上实际线色。</p>
+  <a class="cta" href="/experiment/rac-guide">回到 R<sub>AC</sub> 测量步骤 →</a>
+  <a class="cta secondary" href="/experiment/rac">打开记录表 →</a>
+</section>
+
+<section class="card">
+  <h2><span class="n">8</span>回路敏感段速查</h2>
+  <p>红色 = 直接串进“线圈 ∥ 电容”回路，任何 mΩ 都会加到 \(R_{ac}\)；蓝色 = 47 kΩ / 探头支路，夹子接触电阻可忽略。</p>
+  <figure>
+    <a href="/experiment/img/rac-sensitive-loop.svg" target="_blank" rel="noopener">
+      <img src="/experiment/img/rac-sensitive-loop.svg" alt="R_AC 测量回路敏感段标注：红色为线圈、电容、A-B 铜排和焊点，蓝色为 47k、DG 夹和探头支路" loading="lazy">
+    </a>
+    <figcaption>图 4　敏感段（红）与可夹支路（蓝）；点图看大图</figcaption>
+  </figure>
+  <div class="see"><b>一句话：</b>线圈、电容、A–B 铜排、焊点必须短粗焊死；47 kΩ、DG 红黑夹、探头钩/地可以夹。</div>
+</section>
+
+<div class="footer">
+  A/B 端子板 · R<sub>AC</sub> 接线夹具<br>
+  配套：/experiment/rac-guide · /experiment/rac
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+website/public/
+website/resources/
+website/.hugo_build.lock
+.wrangler/
+wrangler.toml
+.env*
+.dev.vars*
+*.sqlite*
+__pycache__/

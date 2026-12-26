@@ -1,0 +1,7 @@
+name = "tamako-local"
+pages_build_output_dir = "./website/public"
+compatibility_date = "2026-05-15"
+[[d1_databases]]
+binding = "TAMAKO_DB"
+database_name = "tamako-local"
+database_id = "00000000-0000-0000-0000-000000000001"

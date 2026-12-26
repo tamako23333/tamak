@@ -1,0 +1,23 @@
+baseURL = 'https://tamak.xyz/'
+title = 'TAMAKO · 好奇心万事屋'
+defaultContentLanguage = 'zh'
+enableRobotsTXT = true
+disableKinds = ['taxonomy', 'term', 'RSS', 'section']
+[outputs]
+  home = ['HTML']
+[params]
+  description = '用一段视频、一幅画，或一句话，讲讲生活里的小困扰。来 TAMAKO 遇见愿意和你一起试一试的人。'
+
+# Local Hugo preview mirrors the temporary redirects in static/_redirects.
+[[server.redirects]]
+  from = '/{en,zh,album,posts,projects,podcast,categories,tags,notes,shares,social}/**'
+  to = '/'
+  status = 302
+[[server.redirects]]
+  from = '/{en,zh,album,posts,projects,podcast,categories,tags,notes,shares,social}'
+  to = '/'
+  status = 302
+[[server.redirects]]
+  from = '/**'
+  to = '/404.html'
+  status = 404
