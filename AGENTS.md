@@ -4,6 +4,8 @@
 
 ## 先读
 
+接手 TAMAKO 前先读 [产品背景与版本地图](TAMAKO-CONTEXT.md) 和 [商业思考与待验证假设](TAMAKO-BUSINESS.md)。旧博客资料只用于历史追溯。
+
 - `consturct/PROJECT_BRIEF.md` — 网站目标、技术栈、结构
 - `consturct/IMPLEMENTATION_LOG.md` — 关键决策、Cloudflare Pages 部署（§8）、DNS（§9）、踩坑记录
 - `consturct/code/hugo.toml` — `baseURL`、语言、菜单
