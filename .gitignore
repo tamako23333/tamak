@@ -6,12 +6,13 @@ consturct/code/resources/
 # Tools (downloaded binaries)
 tools/
 
-# Independent Capital Nomad repo (has its own .git; never track it here)
-/capital-nomad/
-
 # OS
 .DS_Store
 Thumbs.db
+
+# Local secrets
+.env
+.env.local
 
 # IDE
 .vscode/

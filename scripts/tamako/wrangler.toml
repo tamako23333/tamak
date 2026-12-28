@@ -1,0 +1,19 @@
+name = "tamak"
+pages_build_output_dir = "consturct/code/public"
+compatibility_date = "2026-05-15"
+
+[vars]
+HUGO_VERSION = "0.161.1"
+
+[env.production.vars]
+HUGO_VERSION = "0.161.1"
+
+[[env.production.d1_databases]]
+database_id = "54210356-e55d-43b0-bf87-4c8704f485b1"
+binding = "tamak-coil-eff"
+database_name = "tamak-coil-eff"
+
+[[env.production.d1_databases]]
+binding = "TAMAKO_DB"
+database_name = "tamako-community"
+database_id = "7b23b99e-9384-4b18-871d-b06f540598b1"

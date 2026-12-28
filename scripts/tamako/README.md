@@ -1,0 +1,24 @@
+# TAMAKO 内测维护
+
+线上项目为 Cloudflare Pages 的 tamak，生产分支为 master。社区使用独立的 TAMAKO_DB，库名 tamako-community。原实验站保留 tamak-coil-eff 和云端的 WRITE_KEY，密钥不要写入仓库。高级模式 Worker 在 consturct/code/static/_worker.js，路由只包含 /api/*。
+
+## 发布
+
+从项目根目录执行。先核对 Cloudflare 当前的生产配置，若绑定或环境变量有改动，同步到这里的 wrangler.toml。公开发布前按项目约定确认。只发布构建目录，不要打包工作区、邀请文件和本地数据。
+
+```powershell
+hugo -s consturct/code --minify
+npx wrangler pages deploy consturct/code/public --project-name tamak --branch master
+```
+
+上面的直接上传命令沿用现有绑定。这里的 wrangler.toml 是生产配置模板，路径以项目根目录为基准。如需更新绑定，请核对后把模板放在一个独立发布目录的根部，并将 Hugo 站点构建到该目录下的 consturct/code/public，再在发布目录执行 npx wrangler pages deploy --project-name tamak --branch master。确保目标准确，不上传任何私有资料。
+
+schema.sql 在首次建库或迁移时使用。初始管理员通过高熵一次性邀请码注册，数据库只收摘要。登录后点头像进入内测管理，可以生成和撤销成员邀请，处理举报、停用成员、下架和恢复内容，清理超过一天且没有帖子引用的附件。管理员可更换自己的个人登录密钥。不要把邀请或个人登录密钥存放在网站构建目录。登录会话 30 天有效。
+
+## 数据和容量
+
+- 内测上限为 1 位管理员和 50 位成员，每人至多 40 篇可见发布和 240 条可见回应。当前首页一次加载内容和回应，扩容前要做分页。静态示例不写入 D1。
+- 没有 TAMAKO_MEDIA 时，D1 存压缩图片，每张最多 480000 字节、每人 6 MB、全站 100 MB。视频和录音可保存在本地问题草稿。图片、内容和读取次数都占用 Cloudflare 额度，请在控制台查看用量。没有设置付费升级或账单上限。
+- 可选 R2 需账户所有者在控制台启用，确认费用后再建私有桶并在生产配置中添加 TAMAKO_MEDIA。Worker 会自动识别绑定。此前的 D1 图片仍可读取。R2 应用内限制为每人 150 MB 和全站 7 GB，不包含请求次数。客户端限制上传短片在 60 秒内，服务端限制 30 MB。
+- 数据可携带功能在 assets/js/portable.js。本人主页可下载 ZIP，site 是可独立托管的静态网页和已发布版本的媒体，private 是含原始结构化内容、协作出处、公开讨论、个人收藏、关注和授权名片的私有记录。只发布 site。草稿、撤回和下架的记录不包含在个人导出中。撤回是取消公开展示，非立即清除数据库。没有自动迁移订阅、接管外部数据库或自动分账。
+- 新版本发布后检查生产域名首页、/api/community/state、/api/records 未认证返回 401、/trip/、/experiment/rac.html 和旧博客链接跳转。回退可通过 Pages 的历史生产部署，回退前先保护 D1 数据，旧站不会使用社区数据库。

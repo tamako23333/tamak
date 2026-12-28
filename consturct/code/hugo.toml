@@ -1,135 +1,23 @@
 baseURL = 'https://tamak.xyz/'
+title = 'TAMAKO · 好奇心万事屋'
 defaultContentLanguage = 'zh'
-defaultContentLanguageInSubdir = false
 enableRobotsTXT = true
-enableGitInfo = false
+disableKinds = ['taxonomy', 'term', 'RSS', 'section']
+[outputs]
+  home = ['HTML']
+[params]
+  description = '用一段视频、一幅画，或一句话，讲讲生活里的小困扰。来 TAMAKO 遇见愿意和你一起试一试的人。'
 
-[build]
-  writeStats = true
-
-[markup.goldmark]
-  [markup.goldmark.renderer]
-    unsafe = true
-
-[markup.highlight]
-  noClasses = false
-
-# ── 多语言 ──────────────────────────────────────
-
-[languages.zh]
-  locale = 'zh-CN'
-  label = '中文'
-  title = 'Tamak'
-  weight = 1
-
-  [languages.zh.params]
-    description = '思考、记录与分享'
-
-  [[languages.zh.menus.main]]
-    name = '首页'
-    pageRef = '/'
-    weight = 1
-  [[languages.zh.menus.main]]
-    name = '文章'
-    pageRef = '/posts'
-    weight = 2
-  [[languages.zh.menus.main]]
-    name = '项目'
-    pageRef = '/projects'
-    weight = 3
-  [[languages.zh.menus.main]]
-    name = 'Podcast'
-    pageRef = '/podcast'
-    weight = 4
-  [[languages.zh.menus.main]]
-    name = 'Album'
-    pageRef = '/album'
-    weight = 5
-  [[languages.zh.menus.main]]
-    name = '零碎想法'
-    pageRef = '/notes'
-    weight = 6
-  [[languages.zh.menus.main]]
-    name = '好物分享'
-    pageRef = '/shares'
-    weight = 7
-  [[languages.zh.menus.main]]
-    name = '外链'
-    pageRef = '/social'
-    weight = 8
-
-[languages.en]
-  locale = 'en-US'
-  label = 'English'
-  title = 'Tamak'
-  weight = 2
-
-  [languages.en.params]
-    description = 'Think, record, and share'
-
-  [[languages.en.menus.main]]
-    name = 'Home'
-    pageRef = '/'
-    weight = 1
-  [[languages.en.menus.main]]
-    name = 'Posts'
-    pageRef = '/posts'
-    weight = 2
-  [[languages.en.menus.main]]
-    name = 'Projects'
-    pageRef = '/projects'
-    weight = 3
-  [[languages.en.menus.main]]
-    name = 'Podcast'
-    pageRef = '/podcast'
-    weight = 4
-  [[languages.en.menus.main]]
-    name = 'Album'
-    pageRef = '/album'
-    weight = 5
-  [[languages.en.menus.main]]
-    name = 'Notes'
-    pageRef = '/notes'
-    weight = 6
-  [[languages.en.menus.main]]
-    name = 'Shares'
-    pageRef = '/shares'
-    weight = 7
-  [[languages.en.menus.main]]
-    name = 'Links'
-    pageRef = '/social'
-    weight = 8
-
-# ── 评论系统 ────────────────────────────────────
-
-[params.giscus]
-  data_repo = ''
-  data_repo_id = ''
-  data_category = ''
-  data_category_id = ''
-  data_mapping = 'pathname'
-  data_strict = '0'
-  data_lang_zh = 'zh-CN'
-  data_lang_en = 'en'
-
-# ── 模块 ────────────────────────────────────────
-
-[module]
-  [[module.mounts]]
-    source = 'assets'
-    target = 'assets'
-  [[module.mounts]]
-    source = 'content'
-    target = 'content'
-  [[module.mounts]]
-    source = 'data'
-    target = 'data'
-  [[module.mounts]]
-    source = 'i18n'
-    target = 'i18n'
-  [[module.mounts]]
-    source = 'layouts'
-    target = 'layouts'
-  [[module.mounts]]
-    source = 'static'
-    target = 'static'
+# Local Hugo preview mirrors the temporary redirects in static/_redirects.
+[[server.redirects]]
+  from = '/{en,zh,album,posts,projects,podcast,categories,tags,notes,shares,social}/**'
+  to = '/'
+  status = 302
+[[server.redirects]]
+  from = '/{en,zh,album,posts,projects,podcast,categories,tags,notes,shares,social}'
+  to = '/'
+  status = 302
+[[server.redirects]]
+  from = '/**'
+  to = '/404.html'
+  status = 404
