@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>本机存档 · TAMAKO · 展厅 / 街区 / 想法之海</title>
+<meta name="description" content="{{ site.Params.description }}">
+<link rel="icon" href="/tamako/tamako-icon.svg">
+{{ range $id, $path := dict "seaCSS" "hall" "boardCSS" "board" "sharedCSS" "shared" }}
+{{ $style := resources.Get (printf "town/%s.css" $path) | fingerprint }}
+<link rel="stylesheet" id="{{ $id }}" href="{{ $style.RelPermalink }}">
+{{ end }}
+</head><body><main></main><dialog></dialog>
+<noscript>展厅需要启用 JavaScript。<a href="/community">云端社区</a></noscript>
+{{ $app := resources.Get "town/local.js" | fingerprint }}
+<script defer src="{{ $app.RelPermalink }}"></script>
+</body></html>

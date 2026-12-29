@@ -10,6 +10,6 @@
 {{ end }}
 </head><body><main></main><dialog></dialog>
 <noscript>展厅需要启用 JavaScript。<a href="/community">云端社区</a></noscript>
-{{ $app := resources.Get "town/app.js" | fingerprint }}
+{{ $app := slice (resources.Get "town/network.js") (resources.Get "town/app.js") | resources.Concat "town/online.js" | fingerprint }}
 <script defer src="{{ $app.RelPermalink }}"></script>
 </body></html>

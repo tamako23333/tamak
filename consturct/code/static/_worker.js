@@ -177,19 +177,26 @@ async function session(req,db){
   const m=await one(db,'SELECT m.id,m.role FROM sessions s JOIN members m ON m.id=s.member WHERE s.digest=? AND s.expiry>? AND m.banned=0',key,Date.now())
   return m?{...m,key}:null
 }
-async function authenticate(req,db,b,register){
+async function authenticate(req,db,b,register,open=false){
   const ip=await digest(req.headers.get('CF-Connecting-IP')||'local')
   await limit(db,'auth:'+ip,30,600000)
   const now=Date.now()
-  const credential=clean(b.code,64,true)
+  const credential=open?keyGen():clean(b.code,64,true)
   check(/^[0-9a-f]{48}$/.test(credential),'请检查邀请码或登录密钥。')
   const hash=await digest(credential)
   let member,login
   if(register){
     const name=clean(b.name,24,true)
-    check(!['访客','管理员','我的万事屋','阿沅的放映室','林间电波','桃子汽水','南风慢一拍','七点三分'].includes(name),'这个称呼已保留。')
+    check(!['我','大米','访客','管理员','我的万事屋','阿沅的放映室','林间电波','桃子汽水','南风慢一拍','七点三分'].includes(name),'这个称呼已保留。')
     member=uid();login=keyGen()
-    const insert=await run(db,'INSERT OR IGNORE INTO members(id,nickname,ticket,login,role,joined) SELECT ?,?,digest,?,role,? FROM tickets WHERE digest=? AND expiry>? AND revoked=0 AND (role=? OR (SELECT COUNT(*) FROM members)<51)',member,name,await digest(login),now,hash,now,'admin')
+    if(open){
+      await limit(db,'signup:'+ip,5,3600000)
+      const created=await run(db,`INSERT INTO tickets(digest,role,created,expiry,revoked)
+        SELECT ?,'member',?,?,0 WHERE NOT EXISTS(SELECT 1 FROM members WHERE nickname=?)
+        AND (SELECT COUNT(*) FROM members WHERE role='member')<50`,hash,now,now+60000,name)
+      check(created.meta.changes,'昵称被占用或内测名额已满。',409)
+    }
+    const insert=await run(db,'INSERT OR IGNORE INTO members(id,nickname,ticket,login,role,joined) SELECT ?,?,digest,?,role,? FROM tickets WHERE digest=? AND expiry>? AND revoked=0 AND (role=? OR (SELECT COUNT(*) FROM members WHERE role=\'member\')<50)',member,name,await digest(login),now,hash,now,'admin')
     check(insert.meta.changes===1,'邀请码无效、已使用、名额已满或昵称已被占用。',409)
   }else{
     const m=await one(db,'SELECT id FROM members WHERE login=? AND banned=0',hash)
@@ -203,19 +210,27 @@ async function authenticate(req,db,b,register){
   ])
   return answer({id:member,login},200,cookie(req,token))
 }
-async function state(db,user,r2){
+async function state(db,user,r2,town=false){
   const me=user?.id||''
   const [people,posts,replies,reactions,totals]=await db.batch([
     stmt(db,'SELECT id,nickname AS name,bio,COALESCE(s.homepage,\'\') AS homepage,COALESCE(s.feed,\'\') AS feed FROM members LEFT JOIN sites s ON s.member=id WHERE banned=0 ORDER BY joined'),
     stmt(db,'SELECT p.id,p.kind,p.author,p.doc,p.created,p.updated FROM posts p JOIN members m ON p.author=m.id WHERE p.hidden=0 AND m.banned=0 ORDER BY p.created DESC'),
-    stmt(db,'SELECT r.id,r.q,r.author,r.type,r.message,r.target,r.mediaKey,r.stamp FROM replies r JOIN members m ON r.author=m.id LEFT JOIN posts p ON p.id=r.q WHERE r.hidden=0 AND m.banned=0 AND (p.id IS NULL OR p.hidden=0) ORDER BY r.stamp'),
+    stmt(db,'SELECT r.id,r.q,r.author,r.type,r.message,r.target,r.mediaKey,r.stamp FROM replies r JOIN members m ON r.author=m.id LEFT JOIN posts p ON p.id=r.q WHERE r.hidden=0 AND m.banned=0 AND (p.id IS NULL OR (p.hidden=0 AND EXISTS(SELECT 1 FROM members owner WHERE owner.id=p.author AND owner.banned=0))) ORDER BY r.stamp,r.rowid'),
     stmt(db,'SELECT kind,target FROM reactions WHERE member=?',me),
     stmt(db,"SELECT target,COUNT(*) AS total FROM reactions JOIN members ON members.id=reactions.member WHERE kind='also' AND banned=0 GROUP BY target")
   ])
-  return answer({version:1,me,admin:user?.role==='admin',r2,people:people.results,posts:posts.results,replies:replies.results,reactions:reactions.results,totals:totals.results})
+  let stats=[],pins=[]
+  if(town){
+    const [a,b]=await db.batch([
+      stmt(db,`SELECT target,kind,COUNT(*) AS n FROM reactions r JOIN members m ON m.id=r.member WHERE kind BETWEEN 'face0' AND 'face5' AND m.banned=0 GROUP BY target,kind`),
+      stmt(db,`SELECT r.target FROM reactions r JOIN replies c ON c.id=r.target JOIN posts p ON p.id=c.q WHERE r.kind='pin' AND r.member=p.author AND c.hidden=0 AND p.hidden=0`)
+    ])
+    stats=a.results;pins=b.results.map(r=>r.target)
+  }
+  return answer({version:1,stats,pins,me,admin:user?.role==='admin',r2,people:people.results,posts:posts.results,replies:replies.results,reactions:reactions.results,totals:totals.results})
 }
 async function lookup(db,id,kind){
-  if(kind==='question'&&seedQuestions.has(id)||kind==='work'&&seedWorks.has(id)||kind==='member'&&seedPeople.has(id))return {author:'sample'}
+  if(kind==='question'&&typeof id==='string'&&(seedQuestions.has(id)||/^town(?:[0-9]|10)$/.test(id))||kind==='work'&&seedWorks.has(id)||kind==='member'&&seedPeople.has(id))return {author:'sample'}
   check(isId(id))
   const row=kind==='member'?await one(db,'SELECT id AS author FROM members WHERE id=? AND banned=0',id):await one(db,'SELECT p.author FROM posts p JOIN members m ON p.author=m.id WHERE p.id=? AND p.kind=? AND p.hidden=0 AND m.banned=0',id,kind)
   check(row,'这条内容已不可用。',404)
@@ -263,7 +278,7 @@ function parsePost(kind,b){
       if(Number.isFinite(m.at)&&m.at>=0&&m.at<86400){record.at=m.at;record.note=clean(m.note,150)}
       return record
     })
-    doc={title:clean(b.title,150,true),intro:clean(b.intro,6000),topic:clean(b.topic,40)||'日常观察',tips:items(b.tips,6).map(s=>clean(s,400)),media,
+    doc={board:[0,1,2,3].includes(b.board)?b.board:1,prize:clean(b.prize,35),title:clean(b.title,150,true),intro:clean(b.intro,6000),topic:clean(b.topic,40)||'日常观察',tips:items(b.tips,6).map(s=>clean(s,400)),media,
       lead:Number.isInteger(b.lead)&&media[b.lead]?b.lead:0,tone:[0,1,2,3,4].includes(b.tone)?b.tone:0}
   }else{
     const blocks=items(b.blocks,120).map(x=>{
@@ -429,22 +444,63 @@ async function management(db,b,me,bucket){
   }else check(false)
   return answer({ok:true})
 }
+
+// Stable IDs, never visual floor numbers, are used for parent links and reactions.
+async function townAction(db,me,b){
+  const post=await lookup(db,b.q,'question')
+  const mine=post.author===me
+  const target=clean(b.target,48)
+  if(target){
+    const sample=target.match(/^town(\d+)-(\d+)$/)
+    if(sample){
+      const sizes=[6,4,4,2,3,2,2,2,2,2,0]
+      check('town'+sample[1]===b.q && +sample[2]>0 && +sample[2]<=sizes[+sample[1]])
+    }else{
+      check(isId(target)&&await one(db,'SELECT r.id FROM replies r JOIN members m ON m.id=r.author WHERE r.q=? AND r.id=? AND r.hidden=0 AND m.banned=0',b.q,target),'该回复已不可用。',404)
+    }
+  }
+  if(b.action==='reply'){
+    const tag=clean(b.tag,12,true)
+    check(['闲聊','我也遇到过','线索','猜想','试过了','待确认','现成办法','结案'].includes(tag))
+    if(tag==='结案')check(mine,'只有楼主可以结案。',403)
+    const id=uid(),type=tag==='结案'?'helped':'detail'
+    const r=await run(db,`INSERT INTO replies(id,q,author,type,message,target,stamp)
+      SELECT ?,?,?,?,?,?,? WHERE (SELECT count(*) FROM replies WHERE author=? AND hidden=0)<240`,
+      id,b.q,me,type,clean(b.message,1500,true),'town:'+tag+':'+target,Date.now(),me)
+    check(r.meta.changes,'已达到回应上限。',409)
+    return answer({id})
+  }
+  if(b.action==='emoji'){
+    check(target&&Number.isInteger(b.index)&&b.index>=-1&&b.index<=5)
+    const batch=[stmt(db,"DELETE FROM reactions WHERE member=? AND kind BETWEEN 'face0' AND 'face5' AND target=?",me,target)]
+    if(b.index>=0)batch.push(stmt(db,'INSERT INTO reactions(member,kind,target) VALUES(?,?,?)',me,'face'+b.index,target))
+    await db.batch(batch)
+    return answer({ok:true})
+  }
+  check(['pin','watch'].includes(b.action)&&typeof b.enabled==='boolean')
+  if(b.action==='pin')check(mine&&target,'只有楼主可以收录线索。',403)
+  await run(db,b.enabled?'INSERT OR IGNORE INTO reactions(member,kind,target) VALUES(?,?,?)':'DELETE FROM reactions WHERE member=? AND kind=? AND target=?',me,b.action,b.action==='pin'?target:b.q)
+  return answer({ok:true})
+}
 async function community(req,env){
   const path=new URL(req.url).pathname.slice(API.length)
   const db=env.TAMAKO_DB,bucket=env.TAMAKO_MEDIA
   check(db,'社区数据库尚未连接。',503)
   if(['GET','HEAD'].includes(req.method)&&path.startsWith('media/'))return fileResponse(req,db,bucket,path.slice(6))
+  if(req.method==='GET'&&path==='town')return state(db,await session(req,db),!!bucket,true)
   if(req.method==='GET'&&path==='state')return state(db,await session(req,db),!!bucket)
   if(req.method==='GET'&&path.startsWith('rss/'))return publicFeed(req,db,path.slice(4))
   check(req.method==='POST','请求方式不支持。',405)
   check(req.headers.get('Origin')===new URL(req.url).origin&&req.headers.get('X-Tamako')==='1','请从本站页面提交。',403)
+  if(path==='register')return authenticate(req,db,await input(req),true,true)
   if(path==='join'||path==='login')return authenticate(req,db,await input(req),path==='join')
   const who=await session(req,db)
   if(path==='logout'){
     if(who)await run(db,'DELETE FROM sessions WHERE digest=?',who.key)
     return answer({ok:true},200,cookie(req,''))
   }
-  check(who,'请先登录，或用邀请码加入。',401)
+  check(who,'请先注册或登录。',401)
+  if(req.headers.has('X-Town-Member'))check(req.headers.get('X-Town-Member')===who.id,'账号已切换，请刷新页面。',409)
   const me=who.id
   if(path==='transfer'){
     await limit(db,'transfer:'+me,10,600000)
@@ -465,12 +521,13 @@ async function community(req,env){
   if(path==='profile'){
     const home=website(b.homepage),feed=website(b.feed)
     const name=clean(b.name,24,true)
-    check(!['访客','管理员','我的万事屋','阿沅的放映室','林间电波','桃子汽水','南风慢一拍','七点三分'].includes(name),'这个称呼已保留。')
+    check(!['我','大米','访客','管理员','我的万事屋','阿沅的放映室','林间电波','桃子汽水','南风慢一拍','七点三分'].includes(name),'这个称呼已保留。')
     const ok=await run(db,'UPDATE OR IGNORE members SET nickname=?,bio=? WHERE id=?',name,clean(b.bio,360),me)
     check(ok.meta.changes===1,'昵称已被占用。',409)
     await run(db,'INSERT INTO sites(member,homepage,feed) VALUES(?,?,?) ON CONFLICT(member) DO UPDATE SET homepage=excluded.homepage,feed=excluded.feed',me,home,feed)
     return answer({ok:true})
   }
+  if(path==='town-action')return townAction(db,me,b)
   if(path==='save')return savePost(db,me,b)
   if(path==='reply')return reply(db,me,b)
   if(path==='remove'){

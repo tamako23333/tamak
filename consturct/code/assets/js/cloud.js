@@ -55,7 +55,7 @@ async function cloudRead(init=false){
    self.textContent='登录'
    self.onclick=()=>account()
  }
- $('#connectionLabel').textContent=x.down?'网络异常 · 刷新重试':'邀请内测'
+ $('#connectionLabel').textContent=x.down?'网络异常 · 刷新重试':'社区内测'
 }
 async function action(btn,fn){
  if(btn.disabled)return
@@ -73,7 +73,7 @@ function account(register=false){
    $('#renewKey').onclick=e=>{if(confirm('旧密钥将立即失效，其他设备会退出。确定更换？'))action(e.currentTarget,async()=>showKey((await api('renew',{})).login))}
    return
  }
- pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　邀请内测</div><h2 id="dTitle">'+(register?'带着好奇心，加入吧。':'欢迎回来。')+'</h2><p>'+(register?'邀请码只使用一次。加入后会生成你的个人登录密钥。':'第一次来？可以先随便逛逛。想提问、回应或收藏时，用邀请码加入。')+'</p><form id="auth">'+
+ pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　社区内测</div><h2 id="dTitle">'+(register?'带着好奇心，加入吧。':'欢迎回来。')+'</h2><p>'+(register?'邀请码只使用一次。加入后会生成你的个人登录密钥。':'第一次来？<a href="/#register">点这里免费注册</a>。已有邀请码也可以在下方加入。')+'</p><form id="auth">'+
  (register?'<label>给自己取个昵称<input id="newNick" required maxlength="24" autocomplete="nickname" placeholder="在这里怎么称呼你？"></label>':'')+
  '<label>'+(register?'一次性邀请码':'个人登录密钥')+'<input id="loginKey" required type="password" spellcheck="false" autocomplete="'+(register?'off':'current-password')+'" placeholder="'+(register?'粘贴朋友给你的邀请码':'粘贴加入时保存的密钥')+'"></label><div class="buttons"><button type="submit" class="cta">'+(register?'加入 TAMAKO':'登录')+'</button><button type="button" class="under" id="changeAuth">'+(register?'已有登录密钥':'凭邀请加入')+'</button></div></form><small>发布的内容会公开。未发布的草稿保存在当前浏览器。</small></div>')
  $('#changeAuth').onclick=()=>account(!register)
