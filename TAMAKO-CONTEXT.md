@@ -1,3 +1,7 @@
+## 新版入口与发布边界
+
+首页为展厅、街区情报板、想法之海和旅人行囊。源文件在 consturct/code/assets/town，Hugo 同时生成 index.html 和 community.html。新版数据仅在当前浏览器内，原云端账号、发布与管理仍在 /community，旧帖链接自动转过去。不要把本机体验误当作跨设备同步。继续阅读 [个人站与分发授权](TAMAKO-publishing.md) 和 [迁移设计](TAMAKO-portability.md)。下文为此前版本记录。
+
 # TAMAKO 给下一位 Agent 的项目背景
 
 整理于 2026-12-28，来自发起人的产品讨论和两条 Git 分支的源码核对。后续用户指令优先。这里的商业设想供评估，不能直接当成收费、分账或发布授权。

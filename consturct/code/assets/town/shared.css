@@ -1,0 +1,16 @@
+.suitcase .packTabs{display:flex;gap:5px;background:#eef4f2;padding:4px;border-radius:11px;margin:0 0 6px}
+.suitcase .packTabs button{padding:8px;text-align:center;border-radius:8px;color:#56736e;font-size:14px;font-weight:600;flex:1}
+.packTabs button.selected{background:white;color:#075d53;box-shadow:0 2px 5px #203f3420}
+dialog.suitcase.builder{width:min(1120px,96vw);max-height:94dvh}
+.builder .builderHead{padding:16px 23px;display:flex;align-items:center;gap:13px;border-bottom:1px solid #e2ebe7}
+.builderHead svg{width:33px}.builderHead .packTabs{margin:0;width:260px}.builderHead .cross{position:static;margin-left:auto}
+.studio{display:grid;grid-template-columns:365px 1fr;height:min(745px,81dvh)}
+.studio .controls{padding:21px;overflow:auto}.studio .preview{padding:15px 20px 20px;background:#e8efed;display:flex;flex-direction:column;min-height:0}
+.preview iframe{background:#faf9f6;border:none;box-shadow:0 2px 14px #173c301a;border-radius:10px;flex:1;width:100%}
+.previewLine{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#41665c;margin-bottom:12px}
+.studio h3{font-size:16px;margin:0 0 7px}.studio h3:not(:first-child){margin-top:18px}.studio input:not([type=checkbox]),.studio textarea,.studio select{display:block;width:100%;border:1px solid #ccdad6;border-radius:8px;font-size:14px;background:white;padding:8px;margin:6px 0;color:#173738}.studio textarea{min-height:63px;resize:vertical}
+.studio .emptyhint{background:#f5f7f7;padding:9px;border-radius:7px}.studio label{padding:8px 0}.studio label span{min-width:0;overflow-wrap:anywhere}.studio .service{border:1px solid #cadbd6;border-radius:10px;padding:11px}.studio .service button{font-size:14px;font-weight:bold;margin-top:10px;text-decoration:underline}.studio .service p{font-size:13px}.studio .publishInfo{padding:10px;border-radius:8px;background:#ebf7f3}.studio .jumpPreview{display:none}.studio .take{margin-top:10px}
+@media(max-width:800px){.studio{display:block;overflow:auto}.studio .controls{padding:15px;overflow:visible}.studio .preview{height:75dvh;padding:12px}.builder .builderHead{padding:9px 12px;gap:7px}.builderHead .packTabs{width:auto;flex:1}.builderHead .packTabs button{font-size:13px}.studio .jumpPreview{display:block;float:right;color:#096d60;font-weight:bold;font-size:13px}}
+.studio select[hidden]{display:none}.studio .originRow select{font-size:13px;color:#236956;background:#f1f8f4}
+
+.localNotice{background:#e3f4ed;color:#365a50;font:13px/1.6 system-ui;text-align:center;padding:6px 10px}.localNotice a{font-weight:bold;color:#086455;display:inline-block;margin-left:9px;text-decoration:underline}

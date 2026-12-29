@@ -1,41 +1,15 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light"><title>{{ .Title }}</title>
-<link rel="icon" href="tamako/tamako-icon.svg">
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAMAKO · 展厅 / 街区 / 想法之海</title>
 <meta name="description" content="{{ site.Params.description }}">
-<meta name="theme-color" content="#fbfaf6">
-<link rel="canonical" href="{{ .Permalink }}">
-<meta property="og:title" content="{{ .Title }}">
-<meta property="og:description" content="{{ site.Params.description }}">
-<meta property="og:image" content="{{ "tamako/midnight.webp" | absURL }}">
-<meta property="og:url" content="{{ .Permalink }}">
-<link rel="preload" as="image" href="tamako/midnight.webp">
-{{- $styles := slice (resources.Get "styles/discover.css") (resources.Get "styles/more.css") (resources.Get "styles/v4.css") | resources.Concat "tamako/site.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ strings.TrimPrefix "/" $styles.RelPermalink }}">
-</head>
-<body>
-<header><div class="wrap bar">
-<button class="brand" data-view="discover" aria-label="回到 TAMAKO 首页"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ3MCAxMzIgMTg5MSA0OTQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVEFNQUtPIj48dGl0bGU+VEFNQUtPPC90aXRsZT4NCjxnIGlkPSJuYW1lIiBmaWxsPSIjMjMyMTVCIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPg0KPHBhdGggZD0iTTU2MyAzOTlMNTM1IDQwM0M0OTggNDA4IDQ4MSAzOTMgNDgxIDM1OEM0ODEgMzA3IDQ5NCAyOTEgNTM0IDI4M0w2ODcgMjYxQzczNSAyNTUgNzUzIDI2OCA3NTQgMzExQzc1NSAzNTUgNzM5IDM3NSA3MDQgMzc5TDY3NSAzODRMNjcxIDUzNUM2NzAgNTc5IDY1MSA1OTUgNjAyIDYwM0M1NTIgNjExIDUzMSA1OTEgNTM0IDU0NVE1MzggNDk0IDU2MyAzOTlaIi8+DQo8cGF0aCBpZD0iYSIgZD0iTTcxMCA1NDBRNzQxIDQzNiA3OTggMzI2QzgxOCAyODcgODQxIDI3NyA4ODIgMjc3QzkzMiAyNzcgOTQ3IDI5MiA5NjEgMzM1UTk4NiA0MTAgMTAwNyA1MzNDMTAxNSA1NzkgOTgwIDU5OCA5MzQgNjAxQzkwMyA2MDMgODk4IDU4NiA4OTMgNTUyUTg5MiA1NDUgODgzIDU0Nkw4NDEgNTUxUTgzMyA1NTIgODMxIDU2MkM4MjIgNTkzIDgxMiA2MDQgNzgxIDYwM0M3MzcgNjAyIDY5OCA1ODUgNzEwIDU0MFpNODQ0IDQ1OVE4NDIgNDY5IDg1MSA0NjlMODc5IDQ2NlE4ODcgNDY1IDg4NiA0NTRMODc3IDQwOFE4NzQgMzk0IDg2NyA0MDdRODUxIDQzOCA4NDQgNDU5WiIvPg0KPHBhdGggZD0iTTEwMjggNTM5UTEwMzQgNDMxIDEwNTUgMzM0QzEwNjEgMzA1IDEwODQgMjg3IDExMjcgMjg3QzExNjkgMjg3IDExNzYgMzA0IDExOTEgMzM4TDEyMTQgMzg4UTEyNDcgMzIxIDEyNjAgMzA1QzEyNzQgMjg1IDEyOTkgMjc3IDEzMzUgMjgzUTEzNzQgMjkwIDEzODAgMzM1UTE0MDEgNDQyIDE0MDQgNTMzQzE0MDUgNTcwIDEzODYgNTg5IDEzNDUgNTk5QzEzMDkgNjA3IDEyOTQgNTk2IDEyODggNTYyTDEyNzYgNDk2TDEyNTcgNTI3QzEyMzUgNTY0IDExOTUgNTYxIDExNzQgNTI4TDExNTQgNDk4TDExNDcgNTU1QzExNDMgNTk1IDExMTkgNjA5IDEwNzYgNjAxQzEwMzcgNTk0IDEwMjYgNTgwIDEwMjggNTM5WiIvPg0KPHBhdGggZD0iTTE0MjUgNTQwUTE0NTAgNDIxIDE0ODggMzI2QzE1MDMgMjg4IDE1MzAgMjc2IDE1NzAgMjc2QzE2MTggMjc2IDE2MzcgMjg5IDE2NTEgMzMyUTE2ODAgNDI0IDE3MTcgNTM2QzE3MzEgNTc4IDE2OTggNTk4IDE2NDggNjAyUTE2MTIgNjA1IDE2MDEgNTU1UTE1OTkgNTQ2IDE1ODkgNTQ3TDE1NDQgNTUxUTE1MzYgNTUyIDE1MzQgNTYzQzE1MjcgNTkyIDE1MTcgNjA1IDE0ODMgNjAzQzE0NDAgNjAwIDE0MTcgNTg2IDE0MjUgNTQwWk0xNTQyIDQ2MFExNTQxIDQ3MCAxNTUwIDQ2OUwxNTc5IDQ2NlExNTg2IDQ2NSAxNTg0IDQ1NEwxNTcwIDQwN1ExNTY2IDM5NSAxNTYxIDQwN1oiLz4NCjxwYXRoIGQ9Ik0xNzQ1IDU1MEwxNzM4IDM0OUMxNzM3IDMwNSAxNzUwIDI4NyAxODA2IDI4MkMxODQ1IDI3OSAxODYyIDI5MCAxODU5IDMzNUwxODU1IDM4MVExODk2IDMwOCAxOTE5IDI4NkMxOTM1IDI3MSAxOTY3IDI3NiAxOTk0IDI5M0MyMDIzIDMxMiAyMDIyIDMzMyAxOTk5IDM2MkwxOTI0IDQ1MEwxOTg2IDQ5OUMyMDE0IDUyMyAyMDA5IDU0NSAxOTgyIDU3M0MxOTUxIDYwOCAxOTIyIDYxMCAxODk4IDU3OUwxODU3IDUyNUwxODU2IDU1OEMxODU1IDU5NyAxODM2IDYwOCAxNzkzIDYwNUMxNzU3IDYwMyAxNzQ2IDU5MSAxNzQ1IDU1MFoiLz4NCjwvZz48ZyBpZD0iZWdnLW8iIGZpbGw9IiMyMzIxNUIiPg0KPGNpcmNsZSBjeD0iMjE1MiIgY3k9IjE3OSIgcj0iMzIiLz48Y2lyY2xlIGN4PSIyMjcxIiBjeT0iMTc5IiByPSIzMiIvPg0KPHBhdGggZD0iTTIxOTkgMjYzQzIyNzAgMjU4IDIzMzggMzY1IDIzMzEgNDY1QzIzMjYgNTUzIDIyNjIgNTk0IDIxODQgNTk0QzIxMDUgNTk0IDIwNDAgNTQ1IDIwNDkgNDU2QzIwNTggMzcxIDIxMjcgMjY5IDIxOTkgMjYzWiIgZmlsbD0iI0ZGQ0UzMiIgc3Ryb2tlPSIjMjMyMTVCIiBzdHJva2Utd2lkdGg9IjM0Ii8+DQo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtNyAyMTkwIDQ0MikiPg0KPGVsbGlwc2UgY3g9IjIxMzEiIGN5PSI0MzEiIHJ4PSIxNyIgcnk9IjIzIi8+PGVsbGlwc2UgY3g9IjIyNDkiIGN5PSI0MzEiIHJ4PSIxNyIgcnk9IjIzIi8+DQo8cGF0aCBkPSJNMjE2NiA0NjJDMjE3NSA0ODUgMjIwNCA0ODYgMjIxNSA0NjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIzMjE1QiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQo8L2c+PC9nPg0KPC9zdmc+DQo=" alt="TAMAKO"></button>
-<nav><button data-view="discover" class="live">发现</button><button data-view="explore">兴趣漫游</button><button data-view="saved">灵感夹</button></nav>
-<div class="end"><div class="search"><i data-i="search"></i><input id="query" type="search" aria-label="搜索作品、想法或材料" placeholder="搜索问题、作者和兴趣"></div>
-<button class="deskLink" data-go="studio"><i data-i="pen"></i>创作</button><button class="cta" data-go="ask"><i data-i="plus"></i>提个问题</button><button id="self" aria-label="我的主页"></button></div>
-</div></header>
-<main class="wrap">
-<noscript><h1>好奇心万事屋</h1><p>{{ site.Params.description }} 请启用 JavaScript 查看问题和参与讨论。</p></noscript>
-<div id="home"><div id="front"><section id="spot"></section><section id="questions"></section><div id="connections"></div></div>
-<section id="browse"><div class="line top"><h2 id="title">灵感广场</h2><div id="filters"></div></div>
-<div id="grid"></div><div id="nothing" hidden></div></section>
-</div><div id="inner" hidden></div></main>
-<footer class="wrap line"><button data-act="rules" class="motto"><img src="tamako/tamako-icon.svg" alt="">想做这件事，就已经是好理由。<i data-i="arrow"></i></button><div class="fine"><span id="connectionLabel">本机预览</span> · <button data-act="rules">社区约定</button> <button data-act="credits">内容说明</button></div></footer>
-<dialog id="sheet"><div id="body"></div></dialog>
-<div id="toast" role="status"></div>
-
-<script type="application/json" id="agent-posts">[]</script>
-{{- $runtime := resources.Get "runtime.js" | resources.ExecuteAsTemplate "tamako/runtime.js" . -}}
-{{- $sources := slice $runtime -}}
-{{- range slice "cases" "covers" "common" "stories" "questions" "network" "studio" "invite" "fieldart" "show" "pencil" "ask" "cloud" "portable" "router" -}}
-  {{- $sources = $sources | append (resources.Get (printf "js/%s.js" .)) -}}
-{{- end -}}
-{{- $script := $sources | resources.Concat "tamako/community.js" | fingerprint -}}
-<script defer src="{{ strings.TrimPrefix "/" $script.RelPermalink }}"></script>
+<link rel="icon" href="/tamako/tamako-icon.svg">
+{{ range $id, $path := dict "seaCSS" "hall" "boardCSS" "board" "sharedCSS" "shared" }}
+{{ $style := resources.Get (printf "town/%s.css" $path) | fingerprint }}
+<link rel="stylesheet" id="{{ $id }}" href="{{ $style.RelPermalink }}">
+{{ end }}
+</head><body><main></main><dialog></dialog>
+<noscript>展厅需要启用 JavaScript。<a href="/community">云端社区</a></noscript>
+{{ $app := resources.Get "town/app.js" | fingerprint }}
+<script defer src="{{ $app.RelPermalink }}"></script>
 </body></html>
