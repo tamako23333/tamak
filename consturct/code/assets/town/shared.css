@@ -21,3 +21,18 @@ dialog .flex{display:flex;align-items:center}dialog .flex .grow{flex:1}dialog hr
 dialog .btn{padding:10px 15px;background:#076f61;color:#fff;text-align:center;border-radius:8px;margin:8px 0}
 #identify{display:grid;gap:9px}#identify input,#personalKey{display:block;width:100%;background:#f3f7f7;padding:11px;margin-top:8px;border-radius:7px}
 .thread .cover{max-width:100%;max-height:440px}
+.reviewBox{line-height:1.7;font-size:15px;overflow-wrap:anywhere}
+.reviewBox section{padding:12px 0;border-bottom:1px solid #dae4e5}
+.reviewBox button.link{font-size:14px;font-weight:650;color:#09675f;margin:9px 14px 2px 0}
+.reviewBox summary{cursor:pointer;font-weight:650;padding:10px 0}
+.reviewBox small{color:#596f78}
+.reviewBox p{white-space:pre-wrap;margin:6px 0}
+dialog .mailForm,dialog .mailSettings{display:grid;gap:14px;width:min(360px,72vw);overflow-wrap:anywhere}
+dialog .mailForm label{display:grid;gap:5px}
+dialog .mailForm input{width:100%;min-width:0;border:1px solid #d3e1e2;border-radius:10px;padding:10px;font-size:16px;background:white;color:#203c43}
+.mailRow{display:flex;gap:8px}
+.mailRow button{flex:none;color:#00695f;background:#e9f6f1;border-radius:10px;padding:6px 10px}
+.mailForm small:empty{display:none}
+dialog .mailSettings label{display:flex;align-items:center;gap:10px;cursor:pointer}
+dialog .mailSettings input{width:18px;height:18px;accent-color:#008473}
+.mailSettings p{margin:0}

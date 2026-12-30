@@ -1,4 +1,4 @@
-const missing=()=>'<div class="tour"><h1>这里的内容已经搬走了</h1><button class="cta" data-view="discover">回到发现</button></div>'
+const missing=()=>'<div class="tour"><h1>这里的内容已经搬走了</h1><button class="cta" data-view="discover">回到创作台</button></div>'
 let curr='',positions={}
 const route=()=>location.hash.slice(1)||'discover'
 function go(s){
@@ -15,15 +15,25 @@ function navigate(check=true){
  if(check&&dirty&&!confirm('还有没存下来的改动。确定离开创作室？')){history.replaceState({},'','#'+curr);return}
  if(curr)positions[curr]=window.scrollY
  const [a,b,c]=next.split('/')
+ for(const link of document.querySelectorAll('header nav a')){
+  if(link.hash===({ask:'#board0',work:'#hall',studio:'#hall'})[a])link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+ if(['discover','explore','topic','saved'].includes(a)){
+  location.replace(a==='saved'?'/#notes':a==='topic'?'/#clubs':'/#board0');return
+ }
  if(online.on&&!signed()&&['studio','ask','saved'].includes(a)){
-   history.replaceState({},'','#discover');curr='';navigate(false);account();return
+   home.hidden=true;sectionPage.hidden=false;sectionPage.innerHTML='<a href="/#board0">← 返回创作台</a>';account();return
  }
  clearTimeout(saveTick);editing=null
  if(a!=='studio'){book=null;dirty=false;previewing=false}
  curr=next;view=a;filter=-1;query.value='';sectionPage.innerHTML=''
  home.hidden=!(a==='discover'||a==='saved')
  sectionPage.hidden=!home.hidden
- $$('nav [data-view]').forEach(btn=>btn.classList.toggle('live',btn.dataset.view===a||(['person','topic'].includes(a)&&btn.dataset.view==='explore')))
+ $$('nav [data-view]').forEach(btn=>btn.classList.toggle('live',btn.dataset.view===(a==='topic'?'explore':a)))
+ const avatar=$('#self')
+ if(a==='person'&&avatar.dataset.go==='person/'+b)avatar.setAttribute('aria-current','page')
+ else avatar.removeAttribute('aria-current')
  document.title='TAMAKO · 好奇心万事屋'
  if(!home.hidden){filter=a==='discover'?null:-1;render()}
  else if(a==='q')questionPage(getQ(b))
@@ -32,6 +42,10 @@ function navigate(check=true){
  else if(a==='explore')sectionPage.innerHTML=explore()
  else if(a==='topic'){try{sectionPage.innerHTML=subjectPage(decodeURIComponent(b))}catch{sectionPage.innerHTML=missing()}}
  else if(a==='person')sectionPage.innerHTML=profile(b)
+ else if(a==='studio'&&b==='drafts'){
+  const list=data.notes.filter(w=>w.user&&w.type===3&&w.author===joinUser())
+  sectionPage.innerHTML='<div class="editPage"><h1>作品草稿</h1><p>仅保存在这台设备上。</p>'+list.map(w=>'<p><button class="secondary" data-edit="'+w.id+'">'+esc(w.name)+' ↗</button></p>').join('')+'<button class="cta" data-go="studio">＋ 新作品</button></div>'
+ }
  else if(a==='studio'){startBook(b,c);drawStudio()}
  else sectionPage.innerHTML=missing()
  if(!sectionPage.hidden&&!sectionPage.querySelector('.tour'))decorateCommunity()
@@ -50,7 +64,7 @@ function toggle(id,applied=false){
  notify(!isSecure?'当前浏览器只能临时保存':old?'已取消收藏':'已收藏到灵感夹')
 }
 function credits(){
- pop('<div class="plain"><h2 id="dTitle">关于这些作品</h2><p>桃子汽水、林间电波、南风慢一拍、七点三分、阿沅的放映室是为演示社区关系设计的虚构发布者。四篇外部作品分享保留了原作署名与链接，配文和引申灵感来自本地编辑。概念图不代表已制作实物。</p><p class="quote">'+(online.on?'内测期间，所有人都可以浏览。凭邀请登录后可以提问、参与讨论、发布作品。公开内容和账号信息保存在社区，草稿只保留在当前浏览器。':'本地预览只在当前浏览器记录内容。')+'</p><p>猫、老照片等六幅摄影风格配图由 ImageGen 生成。猫咪小片是原创情景动画。其余插图、动画与演示短片通过代码绘制。<a download="配图说明.txt" href="'+infoFile+'">配图提示词</a></p><div class="buttons"><button class="secondary" data-act="rules">社区约定</button></div></div>')
+ pop('<div class="plain"><h2 id="dTitle">关于这些作品</h2><p>社区内容由成员发布，引用和转载前请征得原作者同意。</p></div>')
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return

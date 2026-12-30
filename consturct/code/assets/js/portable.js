@@ -61,12 +61,12 @@ function followChoice(id){
     follow(id,true)
  },card)
  if(!yes||!members[id]?.community)return perform()
- pop('<div class="plain cloudBox"><h2 id="dTitle">关注 '+esc(members[id].name)+'</h2><p>私下关注，只有你知道。也可以给对方留一张名片，方便以后在别处重逢。</p><p>名片包含昵称、公开主页和订阅地址。对方可以下载保存。取消关注会停止后续分享，已经下载的副本无法收回。</p><div class="buttons"><button class="cta" id="quiet">私下关注</button><button class="secondary" id="leaveCard">关注并留名片</button></div></div>')
+ pop('<div class="plain cloudBox"><h2 id="dTitle">关注 '+esc(members[id].name)+'</h2><p>私下关注，只有你知道。也可以给对方留一张名片，方便以后在别处重逢。</p><p>名片包含昵称、公开主页和订阅地址。邮箱需在「账号设置 → 邮箱与分享」中单独授权。对方可以下载保存。取消关注会停止后续分享，已经下载的副本无法收回。</p><div class="buttons"><button class="cta" id="quiet">私下关注</button><button class="secondary" id="leaveCard">关注并留名片</button></div></div>')
  $('#quiet').onclick=()=>perform()
  $('#leaveCard').onclick=()=>perform(true)
 }
 function transferPage(){
- pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　我的行李</div><h2 id="dTitle">以后在哪儿写，都由你决定。</h2><p>下载一份 ZIP，解压后打开 site 里的 index.html，就能离线看自己的提问和作品。只上传 site 文件夹，就可以放到自己的域名。</p><h3>给自己的存档</h3><p>private 里有公开内容的原始数据、自己写的回应、问题下的公开讨论和协作出处、关注与收藏、粉丝人数和主动留给你的名片。有合作提议被回应或作品关联的问题，还会附上共创记录和收益讨论提纲。OPML 文件可导入阅读器继续订阅。</p><p>只带走已发布的媒体版本。草稿、已撤回或下架的内容、登录密钥不在包内。别人的评论和名片只供自己留存。下载不会删除账号。</p><div class="buttons"><button id="goZip" class="cta">下载我的行李</button><button class="under" data-act="close">再逛一会</button></div><div id="packStatus" role="status"></div></div>')
+ pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　我的行李</div><h2 id="dTitle">以后在哪儿写，都由你决定。</h2><p>下载一份 ZIP，解压后打开 site 里的 index.html，就能离线看自己的提问和作品。只上传 site 文件夹，就可以放到自己的域名。</p><h3>给自己的存档</h3><p>private 里有公开内容的原始数据、自己写的回应、问题下的公开讨论和协作出处、关注与收藏、粉丝人数和主动留给你的名片。有合作提议被回应或作品关联的问题，还会附上共创记录和收益讨论提纲。OPML 文件可导入阅读器继续订阅。</p><p>只带走已发布的媒体版本。草稿、已撤回或下架的内容、登录密钥不在包内。别人的评论和名片只供自己留存。下载不会删除账号。</p><label><input type="checkbox" id="exportEmail"> 包含关注者授权的邮箱（仅存入 private）</label><div class="buttons"><button id="goZip"  class="cta">下载我的行李</button><button class="under" data-act="close">再逛一会</button></div><div id="packStatus" role="status"></div></div>')
  const line=$('#packStatus')
  $('#goZip').onclick=e=>action(e.currentTarget,async()=>{
    try{await exportArchive(s=>line.textContent=s)}
@@ -147,6 +147,11 @@ async function exportArchive(status){
     zip.add(path,new Uint8Array(await result.arrayBuffer()))
  }
  const obj={format:'tamako-1',time:new Date().toISOString(),source:location.origin,profile,posts:own,files:paths,comments:f.comments,received:originals,threads,bookmarks,also:rel('also'),following,followers:{count:f.count,cards:f.cards.map(v=>personCard(v.id))}}
+ if($('#exportEmail')?.checked){
+   const addresses=await api('mail-contacts',{})
+   if(addresses.me!==me)throw Error('请重新登录。')
+   obj.followers.contacts=addresses.contacts
+ }
  zip.add('private/archive.json',JSON.stringify(obj,null,2))
  for(const thread of threads){
    if(!thread.linked.length&&!thread.attempts.length)continue

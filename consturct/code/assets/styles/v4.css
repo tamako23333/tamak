@@ -72,7 +72,7 @@
 #questionForm #qt{font-weight:700;font-size:20px;margin:0}
 #questionForm #picker .chooseAsset{font-weight:600;font-size:14px;white-space:nowrap}
 #questionForm .piece .order [data-raw="draw"]{width:auto;border-radius:18px;padding:6px 10px;font-size:13px}
-#demoClip{margin-top:16px;font-size:13px;color:#59472c}
+
 .sketch{padding:32px}.brush{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0}
 .brush button[data-color]{height:25px;width:25px;border-radius:50%;border:1px solid #0002}
 .brush button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
@@ -87,8 +87,8 @@
  .headline h1{font-size:26px}.headline p{max-width:100%}
  .headline{width:100%}.spotActs{margin-top:11px}
  .sketch{padding:24px 14px}.brush{gap:9px}.brush button[data-color]{height:22px;width:22px}.brush button:not([data-color]){font-size:12px;margin-left:2px}
- #questionForm #picker .pickLines{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 auto;width:min(95%,300px)}
- #questionForm #picker .chooseAsset{justify-content:center;font-size:13px;padding:10px 6px}
+ #questionForm #picker .pickLines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 auto;width:min(100%,360px)}
+ #questionForm #picker .chooseAsset{justify-content:center;flex-direction:column;font-size:12px;padding:10px 2px}
  #questionForm .piece .order{gap:3px}#questionForm .piece .line{flex-wrap:wrap;gap:6px}.piece{padding:10px}
  #questionForm #qt{font-size:17px}.sketch small{max-width:58%}.sketch .cta{font-size:13px;padding:9px 13px}
 }
@@ -110,3 +110,12 @@
 .takeMe{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;margin:12px 0;font-size:13px}
 .takeMe a{color:inherit}.takeMe button{font-size:inherit}#packStatus{font-size:14px;line-height:1.6}
 #applyProfile{margin-top:14px;display:block}.profile .profileAct{max-width:290px}
+#questionForm .intentChoice{display:flex;gap:16px;margin-bottom:16px}
+#questionForm .intentChoice label,#questionForm .giftChoice{display:flex;gap:7px;align-items:center;margin:0;cursor:pointer}
+#questionForm input[type=radio],#questionForm input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#0a7665}
+#questionForm #prize[hidden]{display:none}
+.bar nav a{color:inherit;font-weight:bold;white-space:nowrap;text-decoration:none}
+header .bar nav{display:grid;grid-template-columns:repeat(3,1fr);width:clamp(290px,32vw,385px);gap:4px;padding:4px;background:#edf2f4;border-radius:14px}
+header .bar nav a{display:block;text-align:center;border-radius:11px;padding:7px 0;color:#516375;font-size:15px;text-decoration:none}
+header .bar nav a[aria-current]{background:white;color:#09675e;box-shadow:0 1px 5px #193c4c20}
+@media(max-width:860px){header .bar{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:8px}header .bar nav{order:5;width:100%}header .bar nav a{font-size:14px;padding:5px 0}}

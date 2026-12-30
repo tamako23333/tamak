@@ -27,10 +27,13 @@ async function cloudRead(init=false){
    x={people:[],posts:[],replies:[],reactions:[],totals:[],me:'',admin:false,r2:false,down:true}
  }
  if(!init&&online.me!==x.me){location.reload();throw Error('登录状态已变化，请重新打开页面。')}
- for(const id of online.ids)delete members[id]
+ // Only public accounts and actual posts belong in the connected studio.
+ seeded.clear();samples.length=0
+ for(const id of Object.keys(members))delete members[id]
+ for(const k of Object.keys(groups))delete groups[k]
  for(const name of Object.keys(data))delete data[name]
- Object.assign(data,{identity:x.me||'me',nick:'访客',events:x.replies.map(r=>({...r,when:r.stamp})),notes:[],picks:[],also:[],following:[]})
- Object.assign(online,{on:true,me:x.me,admin:x.admin,r2:x.r2,ids:x.people.map(m=>m.id),questions:[],works:[],totals:Object.fromEntries(x.totals.map(r=>[r.target,r.total])),seen:Date.now()})
+ Object.assign(data,{identity:x.me||'me',nick:'访客',events:x.replies.filter(r=>!r.target?.startsWith('contribution:')).map(r=>({...r,when:r.stamp})),notes:[],picks:[],also:[],following:[]})
+ Object.assign(online,{on:true,mailEnabled:x.mailEnabled,me:x.me,admin:x.admin,r2:x.r2,ids:x.people.map(m=>m.id),participated:x.replies.filter(r=>r.author===x.me).map(r=>r.q),questions:[],works:[],totals:Object.fromEntries(x.totals.map(r=>[r.target,r.total])),seen:Date.now()})
  for(const rel of x.reactions){
    if(rel.kind==='also')data.also.push(x.me+':'+rel.target)
    if(rel.kind==='follow')data.following.push(rel.target)
@@ -67,13 +70,13 @@ async function copyValue(s){
 }
 function account(register=false){
  if(signed()){
-   pop('<div class="plain cloudBox"><h2 id="dTitle">我的账号</h2><p>已登录为 '+esc(person(online.me).name)+'。个人登录密钥可以用来换设备登录，请妥善保存。</p><div class="buttons">'+(online.admin?'<button class="cta" id="manage">内测管理</button>':'')+'<button class="secondary" id="renewKey">更换登录密钥</button><button class="under" id="logout">退出登录</button></div></div>')
+   pop('<div class="plain cloudBox"><h2 id="dTitle">我的账号</h2><p>已登录为 '+esc(person(online.me).name)+'。个人登录密钥可以用来换设备登录，请妥善保存。</p><div class="buttons">'+(online.admin?'<button class="cta" id="manage">内测管理</button>':'')+'<a href="/#email">邮箱与分享</a><button class="secondary" id="renewKey">更换登录密钥</button><button class="under" id="logout">退出登录</button></div></div>')
    if(online.admin)$('#manage').onclick=e=>action(e.currentTarget,adminPanel)
    $('#logout').onclick=e=>action(e.currentTarget,async()=>{await api('logout',{});location.replace('/');location.reload()})
    $('#renewKey').onclick=e=>{if(confirm('旧密钥将立即失效，其他设备会退出。确定更换？'))action(e.currentTarget,async()=>showKey((await api('renew',{})).login))}
    return
  }
- pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　社区内测</div><h2 id="dTitle">'+(register?'带着好奇心，加入吧。':'欢迎回来。')+'</h2><p>'+(register?'邀请码只使用一次。加入后会生成你的个人登录密钥。':'第一次来？<a href="/#register">点这里免费注册</a>。已有邀请码也可以在下方加入。')+'</p><form id="auth">'+
+ pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　社区内测</div><h2 id="dTitle">'+(register?'带着好奇心，加入吧。':'欢迎回来。')+'</h2><p>'+(register?'邀请码只使用一次。加入后会生成你的个人登录密钥。':'<a href="/#register">注册账号</a>。已有邀请码也可以在下方加入。')+'</p><form id="auth">'+
  (register?'<label>给自己取个昵称<input id="newNick" required maxlength="24" autocomplete="nickname" placeholder="在这里怎么称呼你？"></label>':'')+
  '<label>'+(register?'一次性邀请码':'个人登录密钥')+'<input id="loginKey" required type="password" spellcheck="false" autocomplete="'+(register?'off':'current-password')+'" placeholder="'+(register?'粘贴朋友给你的邀请码':'粘贴加入时保存的密钥')+'"></label><div class="buttons"><button type="submit" class="cta">'+(register?'加入 TAMAKO':'登录')+'</button><button type="button" class="under" id="changeAuth">'+(register?'已有登录密钥':'凭邀请加入')+'</button></div></form><small>发布的内容会公开。未发布的草稿保存在当前浏览器。</small></div>')
  $('#changeAuth').onclick=()=>account(!register)
@@ -219,7 +222,7 @@ async function saveOnlineField(q){
  if(fieldDB)fieldDB.transaction('fields','readwrite').objectStore('fields').delete(key)
 }
 async function saveOnlineWork(w){
- await publishDoc('work',w)
+ await publishDoc('work',{...w,showcase:true})
  library=library.filter(v=>v.id!==w.id)
  if(db)db.transaction('posts','readwrite').objectStore('posts').delete(w.id)
  refreshWorks()

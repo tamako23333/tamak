@@ -97,7 +97,8 @@ function startBook(action,id){
  else {
   const ref=action==='branch'&&w
   book={id:newId(),name:'',intro:'',topics:ref?[...w.topics]:[],theme:'cream',kind:ref?'idea':'work',blocks:[para('')],parent:ref?w.id:''}
-  if(action==='question'&&getQ(id))Object.assign(book,{request:id,topics:[getQ(id).topic],kind:'concept'});if(ref&&fromQ(w))book.request=fromQ(w).id; if(w?.id==='rain'&&ref)book.blocks=[{...w.blocks[0]},para('')]
+  if(action==='question'&&id==='town17')book.request=id
+  if(action==='question'&&getQ(id))Object.assign(book,{request:id,topics:[getQ(id).topic],kind:'work'});if(ref&&fromQ(w))book.request=fromQ(w).id; if(w?.id==='rain'&&ref)book.blocks=[{...w.blocks[0]},para('')]
  }
  dirty=false;previewing=false
 }
@@ -117,7 +118,9 @@ function boxEditor(b,i){
 }
 function drawStudio(){
  const w=book,p=findWork(w.parent)
- sectionPage.innerHTML='<div class="editPage"><div class="edithead"><h2>创作室</h2><div class="buttons"><button class="secondary" data-action="import">AI 投稿</button><button id="draftbtn" data-action="draft">存草稿</button><button class="secondary" data-action="preview">预览</button><button class="cta" data-action="publish">'+(w.user&&w.type!==3?'更新作品':online.on?'公开发布':'发布到本机')+'</button></div></div><div class="workdesk"><div class="writeCol"><div class="qset"><label>这次尝试和哪个问题有关？<select data-head="request"><option value="">独立创作 · 只进个人作品栏</option>'+opts(allQ().map(q=>[q.id,esc(q.title)]),w.request)+'</select></label><label>别人怎么试用、复现或给你反馈？<textarea rows="2" data-head="reuse" placeholder="用哪些手边的材料？最希望提问者验证什么？">'+esc(w.reuse||'')+'</textarea></label><small>关联问题并写清试用方法，作品才会进入讨论和首页。</small></div>'+(p?'<p class="hint">灵感来自「'+esc(p.name)+'」</p>':'')+
+ const available=allQ().filter(q=>q.club==null&&q.board!==3&&(q.by===joinUser()||q.id===w.request||online.participated?.includes(q.id)))
+ if(online.participated?.includes('town17')||w.request==='town17')available.push({id:'town17',title:'每天早上都点那几样，为什么还要从头选一遍？'})
+ sectionPage.innerHTML='<div class="editPage"><div class="edithead"><h2>发布作品</h2><a href="#studio/drafts">草稿箱</a><div class="buttons"><button class="secondary" data-action="import">AI 投稿</button><button id="draftbtn" data-action="draft">存草稿</button><button class="secondary" data-action="preview">预览</button><button class="cta" data-action="publish">'+(w.user&&w.type!==3?'更新作品':online.on?'公开发布':'发布到本机')+'</button></div></div><div class="workdesk"><div class="writeCol"><div class="qset"><label>作品来源<select data-head="request"><option value="">独立创作</option>'+opts(available.map(q=>[q.id,esc(q.title)]),w.request)+'</select></label><label>试用或反馈方式（共创必填）<textarea rows="2" data-head="reuse" placeholder="试用地址、使用方法，或你想听到的反馈">'+esc(w.reuse||'')+'</textarea></label><small>关联创作帖后，作品会同时出现在原帖下方。</small></div>'+(p?'<p class="hint">灵感来自「'+esc(p.name)+'」</p>':'')+
  '<input class="bigtitle" aria-label="作品标题" data-head="name" placeholder="给作品取个名字" value="'+esc(w.name)+'"><textarea class="introbox" rows="2" aria-label="简介" data-head="intro" placeholder="用一两句话，给路过的人一个停下来的理由。">'+esc(w.intro)+'</textarea><div id="pieces">'+w.blocks.map(boxEditor).join('')+'</div><div class="addstrip">'+Object.entries(labels).map(([id,t])=>'<button data-add="'+id+'">＋ '+t+'</button>').join('')+'</div></div>'+
  '<aside class="toolPanel"><h3>作品设置</h3><p class="hint">以「'+esc(person(joinUser()).name)+'」的身份发布'+(online.on?'。草稿仅存本机。'+(online.r2?'短片限 60 秒、30 MB。':'当前支持上传图片，视频可留在草稿。'):'')+'</p>'+
  '<label>分类<select data-head="kind">'+opts([['work','已有作品'],['concept','概念设计'],['idea','开放想法']],w.kind)+'</select></label><label>阅读风格<select data-head="theme">'+opts([['cream','暖白纸页'],['pine','松绿笔记'],['midnight','夜间放映']],w.theme)+'</select></label>'+
@@ -178,12 +181,14 @@ async function studioDo(a){
  }
  if(a==='export'){offerDownload(JSON.stringify(asJson(book),null,2),'TAMAKO-'+(book.name||'草稿').slice(0,40)+'.json','application/json');return}
  const posting=checked(asJson(book),book.id,a==='draft')
+ if(a==='publish'&&posting.request&&!posting.reuse)throw Error('请填写试用或反馈方式。')
+ if(a==='publish'&&book.user&&book.type!==3&&!book.showcase&&!book.request&&!confirm('更新后，这件作品会出现在公共作品板。继续吗？'))return
  if(a==='preview'){previewing=true;mountArticle(posting,true);window.scrollTo(0,0);return}
  if(a==='publish'||a==='draft'){
   if(a==='draft'&&book.user&&book.type!==3)posting.id=newId()
   if(online.on&&a==='publish'){posting.revision=book.revision;await saveOnlineWork(posting)}else await putRecord(posting)
   if(book.legacy){data.notes=data.notes.filter(x=>x.id!==book.legacy);persist()}
-  dirty=false;go(a==='publish'?'work/'+posting.id:'saved');notify(a==='publish'?(online.on?'已发布到社区':'已发布到本机，未向外发送'):'已保存到灵感夹')
+  dirty=false;go(a==='publish'?'work/'+posting.id:'studio/drafts');notify(a==='publish'?(online.on?'已发布到社区':'已发布到本机，未向外发送'):'已存入草稿箱')
  }
  }catch(e){notify(e.message)}
 }

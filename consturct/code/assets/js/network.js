@@ -1,7 +1,7 @@
 const sectionPage=$('#inner'),home=$('#home')
 const find=id=>works.find(w=>w.id===id)||data.notes.find(d=>d.id===id)
 const findWork=id=>works.find(w=>w.id===id)
-const publicWork=w=>!w.user||!!(w.reuse&&getQ(w.request))
+const publicWork=w=>!w.user||w.showcase||!!(w.reuse&&getQ(w.request))
 let expanded=false
 function by(id,full=false){
  const p=person(id)
@@ -31,7 +31,7 @@ function render(){
  $('#grid').innerHTML=ids.map(profileCard).join('');matches=ids
  }else $('#grid').innerHTML=matches.map(card).join('')
  $('#nothing').hidden=!!matches.length
- if(!matches.length)$('#nothing').innerHTML='<img width="66" src="'+egg+'" alt=""><h3>'+(z?'没有找到相关内容':filter===5?'还没有关注作者':filter===3?'还没有写下想法':'灵感夹里还空着')+'</h3><button class="cta" '+(filter===3?'data-go="studio">写下想法':'data-view="explore">去兴趣漫游')+'</button>'
+ if(!matches.length)$('#nothing').innerHTML='<img width="66" src="'+egg+'" alt=""><h3>'+(z?'没有找到相关内容':filter===5?'还没有关注作者':filter===3?'还没有写下想法':'灵感夹里还空着')+'</h3><button class="cta" '+(filter===3?'data-go="studio">写下想法':'data-view="explore">去创作台')+'</button>'
 }
 function profileCard(id){
  let p=person(id)
@@ -42,7 +42,7 @@ function trails(ts){
  return '<button class="trail" data-go="topic/'+encodeURIComponent(k)+'"><img alt="" src="'+esc(p)+'"><b>'+esc(k)+'</b><span>'+allQ().filter(q=>q.topic===k).length+' 问 · '+xs.length+' 篇 '+ic('arrow',17)+'</span></button>'}).join('')+'</div>'
 }
 const sub=t=>'<h2 class="sub">'+t+'</h2>'
-const trailHead=(label,v='discover')=>'<div class="crumb"><button data-view="'+v+'">'+(v==='explore'?'兴趣漫游':'发现')+'</button> / <span>'+esc(label)+'</span></div>'
+const trailHead=label=>'<div class="crumb"><a href="/#board0">创作台</a> / <span>'+esc(label)+'</span></div>'
 function explore(){
  let ids=Object.keys(members)
  return '<section class="tour"><h1>顺着喜欢的事，一直逛下去。</h1><p>从一个兴趣找到一群人，再从他们的收藏里遇见新东西。</p></section>'+
@@ -113,17 +113,17 @@ function exhibit(w,preview=false){
  const extra=kin.filter(x=>x.author!==w.author)
  const links=[...new Set([...extra,...kin,...works.filter(x=>publicWork(x)&&x.author===w.author&&x.id!==w.id&&x.id!==w.parent)])].slice(0,3)
  const headings=w.blocks.map((b,i)=>b.type==='heading'?'<button data-jump="ch'+i+'">'+esc(b.text)+'</button>':'').join('')
- const label=w.type===0&&w.links?'作品分享':types[w.type]
+ const label=w.request?'社区共创':'独立创作'
  const origin=w.type===0&&w.links?'<span class="source">原作 · '+esc(w.tags.split(' · ').pop())+'</span>':''
  const tools=preview?'<button class="secondary" data-action="resume">返回编辑</button>':mark(w)+(w.user&&w.author===joinUser()?'<button class="secondary" data-edit="'+w.id+'">编辑作品</button>':'')
  const qu=fromQ(w)
- const backlink=qu?'<button class="sourceQ" data-go="q/'+qu.id+'"><span><small>回到最初的问题 · '+esc(person(qu.by).name)+' 提出</small><b>'+esc(qu.title)+'</b></span>'+ic('arrow')+'</button>':''
+ const backlink=w.request==='town17'?'<a class="sourceQ" href="#p17">回到最初的问题 · 早餐自取 ↗</a>':qu?'<button class="sourceQ" data-go="q/'+qu.id+'"><span><small>回到最初的问题 · '+esc(person(qu.by).name)+' 提出</small><b>'+esc(qu.title)+'</b></span>'+ic('arrow')+'</button>':''
  const grab=w.id==='rain'?'<a class="outside" download="一页雨.html" href="data:text/html;charset=utf-8,'+encodeURIComponent(rainHtml)+'">下载动画源文件 '+ic('download')+'</a>':w.id==='paper'?'<a class="outside" download="山脊纸样.svg" href="'+pics.paper+'">下载可打印的 SVG 纸样 '+ic('download')+'</a>':''
- const html='<div class="articleWrap '+w.theme+'">'+(preview?'<div class="previewTop"><b>正在预览</b>'+tools+'</div>':trailHead(label))+
+ const html='<div class="articleWrap '+w.theme+'">'+(preview?'<div class="previewTop"><b>正在预览</b>'+tools+'</div>':'<div class="crumb"><a href="#hall">作品板</a> / '+esc(label)+'</div>')+
  '<div class="articleTop"><div class="pName">'+topicsHTML(w.topics)+(preview?'':'<div class="authors">'+tools+'</div>')+'</div><h1>'+esc(w.name)+'</h1><p>'+esc(w.intro)+'</p><div class="signature">'+by(w.author,true)+'<span>发布</span>'+origin+'</div>'+backlink+'</div>'+
  '<div class="storyGrid"><div class="toc">'+(headings?'<strong>本页目录</strong>'+headings:'')+(parent?'<strong>灵感来自</strong><button data-id="'+parent.id+'">'+esc(parent.name)+'</button>':'')+'<button data-jump="after" class="down">接着逛 ↓</button></div>'+
  '<div class="story">'+w.blocks.map(block).join('')+grab+(w.reuse?'<h2>怎样试用或复现</h2>'+md(w.reuse):'')+'<div id="after"></div>'+
- (!preview?'<div class="branch">'+backlink+'<div class="line">'+by(w.author,true)+'<button class="cta" data-go="studio/branch/'+w.id+'">'+ic('pen',17)+' 从这里开始创作</button></div><p class="hint">'+(w.user?'打开自己的作品可以继续编辑。':w.author==='me'?'可以和提问的人继续交流。':'把你的想法接在这件作品下面，原来的作品会留在这里。')+'</p></div>':'')+
+ (!preview?'<div class="branch"><div class="line">'+by(w.author,true)+'<button class="cta" data-go="studio/branch/'+w.id+'">'+ic('pen',17)+' 从这里开始创作</button></div><p class="hint">'+(w.user?'打开自己的作品可以继续编辑。':w.author==='me'?'可以和提问的人继续交流。':'把你的想法接在这件作品下面，原来的作品会留在这里。')+'</p></div>':'')+
  '</div></div></div>'
  return html+(preview?'':(parent?'<div class="from">'+sub('这个想法从哪来')+'<button class="origin" data-id="'+parent.id+'"><img alt="" src="'+esc(cover(parent)||egg)+'"><span><b>'+esc(parent.name)+'</b><br>'+esc(person(parent.author).name)+'</span>'+ic('arrow')+'</button></div>':'')+(kids.length?sub('从这里长出的作品')+grid(kids,'series'):'')+(links.length?sub('沿着兴趣接着逛')+grid(links,'series'):''))
 }

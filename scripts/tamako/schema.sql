@@ -59,3 +59,11 @@ CREATE TABLE IF NOT EXISTS sites (
   homepage TEXT NOT NULL DEFAULT '',
   feed TEXT NOT NULL DEFAULT ''
 );
+
+-- Private account information. Never join this into public profiles.
+CREATE TABLE IF NOT EXISTS member_emails (
+ member TEXT PRIMARY KEY REFERENCES members(id), address TEXT UNIQUE NOT NULL, verified INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mail_codes (
+ scope TEXT PRIMARY KEY, proof TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL
+);

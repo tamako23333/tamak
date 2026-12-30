@@ -17,16 +17,23 @@ const data=[
 users.push('我');bios.push('本机体验账号');groups.push('其他奇想')
 
 const $=s=>document.querySelector(s),main=$('main'),d=$('dialog'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-let state={works:[],ideas:[],comments:{},joined:[],stars:[]},galleryDB,all=[],section=0,sea=false,dx=0,dy=0
+let state={works:[],ideas:[],comments:{},joined:[],stars:[]},galleryDB,all=[],section=0
 const req=indexedDB.open('tamako-town-gallery',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('local')
 req.onsuccess=()=>{galleryDB=req.result;let r=galleryDB.transaction('local').objectStore('local').get(1);r.onsuccess=()=>{state=r.result||state;start()}}
 req.onerror=()=>{alert('当前环境无法保存，刷新后修改会丢失');start()}
 function gallerySave(){if(galleryDB){let t=galleryDB.transaction('local','readwrite');t.onabort=()=>alert('本地保存失败，请检查浏览器存储空间');t.objectStore('local').put(state,1)}}
-function start(){route()}
+function start(){
+ if(!localStorage.getItem('tamako-town-board-v1')&&!state.works.length&&!state.ideas.length&&!state.comments.length&&!state.stars.length&&!state.joined.length&&!Object.keys(localStorage).some(k=>k.startsWith('townDraft-'))){
+  main.innerHTML='<section class="empty"><h2>这台设备没有旧版存档</h2><a href="/">返回 TAMAKO</a></section>'
+  window.onhashchange=null
+  return
+ }
+ route()
+}
 function pop(title,html){d.innerHTML='<div class="flex"><h3 class="grow">'+title+'</h3><button aria-label="关闭" onclick="d.close()" style="font-size:22px">×</button></div><hr>'+html;d.showModal();d.scrollTop=0}
 d.onclick=e=>{if(e.target===d&& (e.clientX<d.getBoundingClientRect().left||e.clientX>d.getBoundingClientRect().right))d.close()}
-function home(n=0){sea=false;section=n;let labels=['全部作品','我的收藏','我的作品'],list=state.works.map((w,i)=>n===1&&!state.stars.includes(i)?'':'<button class="work" onclick="work('+i+')"><img src="'+w.pic+'"><strong>'+esc(w.title)+'</strong>'+esc(w.desc)+'</button>').reverse().join('')
+function home(n=0){section=n;let labels=['全部作品','我的收藏','我的作品'],list=state.works.map((w,i)=>n===1&&!state.stars.includes(i)?'':'<button class="work" onclick="work('+i+')"><img src="'+w.pic+'"><strong>'+esc(w.title)+'</strong>'+esc(w.desc)+'</button>').reverse().join('')
 main.innerHTML=`<header><img src="${photos[10]}"><b class="grow">作品展厅</b><button class="mobile" onclick="home(section===1?0:1)">${n===1?'全部':'收藏'}</button><button onclick="enter()">街区情报板 ↗</button><button class="btn wide" onclick="upload()">＋ 上传作品</button></header>
 <div class="localNotice">本机存档 · 上传和互动仅保存在当前浏览器 <a href="/">回到新版社区 ↗</a></div><div class="layout"><div class="side"><small>展厅</small>${labels.map((s,i)=>'<button class="'+(i===n?'active':'')+'" onclick="home('+i+')"><i>'+['▦','☆','◎'][i]+'</i>'+s+'</button>').join('')}<hr><small>探索</small><button onclick="enter()"><i>≋</i>街区情报板</button></div>
 <section class="box"><div class="flex"><b class="grow">${labels[n]}</b><small>${n===1?state.stars.length:state.works.length} 件作品</small><button class="mobile name" onclick="upload()">＋ 上传</button></div><hr>${list||`<div class="empty"><svg viewBox="0 0 180 115" fill="none" stroke="#33504d" stroke-width="2"><ellipse cx="90" cy="102" rx="70" ry="5" fill="#eef3ef" stroke="none"/><path d="M46 87L38 21 119 12 128 83Z" fill="#c5dfd4"/><rect x="55" y="28" width="86" height="66" rx="4" fill="white"/><path d="M55 81L80 55 99 74 110 62 141 86"/><circle cx="115" cy="45" r="8" fill="#ffd242"/><path d="M21 44H35M28 37V51M145 15H159M152 8V22"/></svg><h3>${n===1?'还没有收藏':'展厅还空着'}</h3><p class="muted">${n===1?'喜欢的作品可以留在这里。':'第一件作品，会从哪个想法里长出来？'}</p><button class="name" onclick="${n===1?'home()':'upload()'}">${n===1?'回到全部作品':'上传第一件作品'} →</button></div>`}</section>
@@ -45,20 +52,17 @@ let x=gate&&w>h?w*.79:w*.5,y=gate?(w>h?h*.5:h*.39):h*.5,R=Math.min(w,h)*(gate?.3
 function glow(a,b,size,color){let g=ctx.createRadialGradient(a,b,0,a,b,size);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(a-size,b-size,size*2,size*2)}
 ctx.globalCompositeOperation='source-over';ctx.fillStyle='#020e21';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='lighter'
 glow(x,y,R*2.4,'#084166')
-if(gate||warp){
+{
 let radius=R*(warp?.29+3*k**4:1)
 glow(x,y,radius*1.38,'#2660aa')
 for(let j=0;j<48;j++){ctx.beginPath();for(let m=0;m<=120;m++){let a=m*Math.PI/60,l=radius*(.84+j*.006+.098*Math.sin(3*a+t+j*.069)+.055*Math.cos(5*a-t*.6+j*.12));ctx.lineTo(x+l*Math.cos(a),y+l*Math.sin(a))}ctx.strokeStyle=j%3?'#41edff28':'#a78aff44';ctx.stroke()}
 ctx.globalCompositeOperation='source-over';glow(x,y,radius*.98,'#010417');ctx.globalCompositeOperation='lighter'
-}else{
-glow(w*.12,h*.3,h*.62,'#044045');glow(w*.89,h*.83,h*.68,'#26195a')
-for(let j=0;j<54;j++){ctx.beginPath();for(let m=-2;m<=w+6;m+=6){let u=m/w;ctx.lineTo(m,h*(.56+.003*j+.14*Math.sin(5*u+.025*j+t*.25)+.072*Math.cos(9*u-.034*j+t*.19)))}ctx.strokeStyle=j%4?'#50b8ed13':'#87fce526';ctx.stroke()}
 }
 for(let [a,b,f,g] of dots){
 let px,py
-if(gate||warp){let angle=a*6.28+t*.18+b*1.6,rr=warp?R*.039/Math.max(.012,(b+1-k*k*.93)%1):R*(.67+1.78*b*b);px=x+Math.cos(angle)*rr;py=y+Math.sin(angle)*rr
+{let angle=a*6.28+t*.18+b*1.6,rr=warp?R*.039/Math.max(.012,(b+1-k*k*.93)%1):R*(.67+1.78*b*b);px=x+Math.cos(angle)*rr;py=y+Math.sin(angle)*rr
 if(warp){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+(px-x)*k*.72,py+(py-y)*k*.72);ctx.strokeStyle=f>.5?'#81ffffaa':'#a9caff99';ctx.stroke();continue}
-}else{px=a*w+Math.sin(t*.3+f*9)*5;py=(b*h-t*3*f+h)%h}
+}
 ctx.fillStyle=f>.92?'#befff8cc':'#7ac9f574';ctx.fillRect(px,py,g*1.8,g*1.8)
 }
 if(warp){ctx.fillStyle='rgba(184,247,255,'+Math.max(0,(k-.78)*4.6)+')';ctx.fillRect(0,0,w,h);if(k>=1)return finish()}
@@ -66,82 +70,69 @@ if(!reduced)requestAnimationFrame(draw)}
 requestAnimationFrame(draw)}
 function enter(i){d.close();let c=document.createElement('canvas'),done=false;function go(){if(done)return;done=true;c.remove();location.hash=i==null?'board0':'p'+all[i][4]}
 if(reduced)return go();c.className='warp';c.onclick=go;document.body.append(c);paint(c,'warp',go)}
-const colors=['#8ce8e0','#ffcf96','#a4dbff','#d1bcff','#ffc1d6']
-function ocean(i){sea=true;main.innerHTML=`<section class="sea"><canvas></canvas><div class="world"></div><nav><button class="glass" onclick="location.hash='board'+mode">‹ 情报板</button><strong>想法之海</strong><small class="wide">拖动画面探索 · 含示例讨论</small><div class="grow"></div><button class="glass" onclick="directory()">☷ 找想法</button><button class="glass" onclick="directory(true)">我的</button></nav><footer><button class="glass" onclick="positionAll(1)">◎ 回中心</button><small class="wide">点开一个想法，和提出它的人聊聊</small><div class="grow"></div><button class="btn" onclick="createIdea()">＋ 放一个想法</button></footer></section>`
-paint($('canvas'),'ocean');let world=$('.world')
-world.innerHTML=all.map((a,j)=>`<button class="node" onclick="readSea(${j})" style="--c:${colors[a[1]]};animation-delay:-${j*.84}s">${j<10?'<img src="'+photos[j]+'">':'<span class="orb"></span>'}<span><small>${esc(users[a[0]])}<em>${j<10?'示例':'我的想法'}</em></small><strong>${esc(a[2].slice(0,34))}${a[2].length>34?"…":""}</strong></span></button>`).join('')
-let drag,moved=false
-world.onpointerdown=e=>{drag=[e.clientX-dx,e.clientY-dy];moved=false}
-world.onpointermove=e=>{if(!drag)return;let x=e.clientX-drag[0],y=e.clientY-drag[1];if(!moved&&Math.hypot(x-dx,y-dy)<6)return;moved=true;world.setPointerCapture(e.pointerId);dx=x;dy=y;place()}
-world.onpointerup=world.onpointercancel=()=>drag=null
-world.addEventListener('click',e=>{if(moved&&e.detail)e.stopPropagation()},true)
-world.onwheel=e=>{dy-=e.deltaY;dx-=e.deltaX;place()}
-positionAll(i??1)}
-let coords=[]
-function positionAll(i){let mobile=innerWidth<851,sx=mobile?290:Math.max(310,Math.min(383,innerWidth*.28)),sy=Math.max(160,Math.min(210,innerHeight*.235))
-coords=all.map((_,j)=>{let [a,b]=[[0,-1],[0,0],[0,1],[-1,0],[1,0],[1,-1],[-1,1],[-1,-1],[1,1],[0,2]][j]||[(j-10)%3-1,3+Math.floor((j-10)/3)];return [a*sx+(b%2)*.13*sx,b*sy+Math.sin(a*2+b)*sy*.19]})
-document.querySelectorAll('.node').forEach((el,j)=>{el.style.left=innerWidth/2+coords[j][0]-el.offsetWidth/2+'px';el.style.top=innerHeight/2+coords[j][1]-el.offsetHeight/2+'px'})
-dx=-coords[i][0];dy=-coords[i][1];place()}
-function place(){let lim=(v,k)=>Math.min(-Math.min(...coords.map(a=>a[k])),Math.max(-Math.max(...coords.map(a=>a[k])),v));dx=lim(dx,0);dy=lim(dy,1);$('.world').style.transform='translate('+dx+'px,'+dy+'px)'}
-const resizeSea=()=>{if(sea&&!d.open)positionAll(seaFocus)}
-function entries(f){return all.map((a,i)=>f(a,i)?`<button class="entry" onclick="positionAll(${i});readSea(${i})">${esc(a[2])}<small>${users[a[0]]} · ${groups[a[1]]} · ${i<10?'示例':'本地'} ${db.save.includes(a[4])?' · 已关注':''}</small></button>`:'').reverse().join('')||'<p>这里还没有想法。</p>'}
-function directory(mine=false){pop(mine?'我提出或参与的想法':'找想法','<input placeholder="搜索想法、兴趣或昵称…"><div id="list"></div>');let el=$('dialog input');el.oninput=()=>$('#list').innerHTML=entries((a,i)=>(!mine||i>=10||db.save.includes(a[4])||db.talk[a[4]]?.length)&&[users[a[0]],groups[a[1]],a[2],a[3]].join(' ').includes(el.value.trim()));el.oninput()}
-function createIdea(){pop('放一个想法',`<form><input required maxlength="34" placeholder="最近有什么小事让你觉得不方便？"><textarea maxlength="1600" placeholder="发生在哪里？你都试过什么？"></textarea><select>${groups.map(g=>'<option>'+g+'</option>').join('')}</select><small>这个想法会浮到眼前。仅保存在当前浏览器。</small><button class="btn">放进街区情报板</button></form>`);$('form').onsubmit=e=>{e.preventDefault();let s=$('form input').value.trim();if(!s)return;let a=[6,$('select').selectedIndex,s,$('textarea').value];
-let p={u:6,title:s,body:a[3]||s,type:1,group:a[1],lines:[]};db.own.push(p);posts.push(p);db.time[posts.length-1]=Date.now();save();syncSea();d.close();seaFocus=all.length-1;ocean(seaFocus)}}
-let seaFocus=1
-function syncSea(){all=posts.map((p,i)=>[p.u,p.group??data[i]?.[1]??5,p.title,p.body,i]).filter(a=>posts[a[4]].type!==3)}
-function readSea(i){seaFocus=i;location.hash='wave'+all[i][4]}
-
-const labels=['★ 悬赏','✦ 探案','闲聊','广告','已结案'],tabs=['情报板','悬赏','讨论聊天','小广告','我的'],sorts=['街区推荐','最新回复','待解之谜','已结案']
+function indexOrigins(){all=posts.map((p,i)=>[p.u,p.group??data[i]?.[1]??5,p.title,p.body,i]).filter(a=>posts[a[4]].type!==3)}
+const labels=['★ 悬赏','✦ 想法','闲聊',null,'已解决'],tabs=['情报板','悬赏','想法讨论',null,'我的'],sorts=['街区推荐','最新回复','未解决','已解决']
 const key='tamako-town-board-v1',db=JSON.parse(localStorage.getItem(key)||'{"own":[],"talk":{},"save":[],"closed":{},"time":{},"pins":{}}'),save=()=>localStorage.setItem(key,JSON.stringify(db))
 const titles=['陪爸走海边，哪儿有带靠背的长椅？','翻拍了 327 张老照片，背面的字全乱了','凌晨三点这一声「咚」，到底是从哪儿来的？','下午四点，湖边哪一侧还有树荫？','有人愿意和我交换一分钟的黄昏吗？','我爸听不见高频鸟鸣了，能画给他看吗？','奶奶想再看一场老屋窗外的雨','有没有办法把爬过的山折成一张纸？','周三卖豆腐的阿姨找到了！','轮椅能一路推到水边吗？']
-const kinds=[0,1,0,1,2,1,2,2,4,0],prizes=['请喝一杯冰美式','','一张主子亲爪签名照','','','','','','','手绘一张旅行明信片']
+const kinds=[0,1,0,1,1,1,1,1,4,0],prizes=['请喝一杯冰美式','','一张主子亲爪签名照','','','','','','','手绘一张旅行明信片']
 const posts=data.map((a,i)=>({title:titles[i],body:a[3],u:a[0],type:kinds[i],prize:prizes[i],pic:i,lines:[[a[7],a[4],'猜想'],[a[0],a[5],'补充']]}))
 posts[2].lines=[[4,'先别急着铺隔音垫。第 3 秒从沙发跳下来的时候，听起来和走廊里的声音不一样。','线索'],[3,'昨晚挪过去了，第一声小了。跑过走廊还是听得见。','试过了'],[5,'能不能把手机放在走廊录一次？想确认是脚步声，还是门碰到墙。','待确认']]
 posts[2].lines.push([0,'我投走廊一票。沙发只是起点，走廊才是百米决赛。','闲聊']);posts[4].lines.push([0,'我这边的夕阳被晾衣杆截住了，算不算限定版？','闲聊']);posts[1].lines.unshift([0,'为什么不按正反面的顺序，拍两张算一组？','猜想'],[1,'拍到一半接了个电话，回来忘了上次拍的是哪一面。','线索'])
 posts[4].body='我和姐姐在不同的城市，想把同一分钟的天空拼在一起。今天 18:30，你那边是什么颜色？'
 posts[8].lines=[[2,'往路口西边走，修鞋摊旁边有块蓝布。','线索'],[1,'找到了！周三她把摊子挪到树荫底下了。','结案']]
-posts.push({title:'让旧耳机再响一次！',body:'周六下午的街角维修摊，带上你那副只响一边的耳机，来一起找找断线的地方。工具和零件都备好了。\n\n这是展示广告位的虚构样例，没有实际活动。',u:5,type:3,lines:[]},...db.own)
-const mascot=`<svg viewBox="0 0 260 144" fill="none" stroke="#202445" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-10 130 80)"><path d="M76 69Q73 7 130 8Q189 9 185 75" stroke-width="12"/><path d="M82 84C82 50 105 16 130 16S179 52 179 84 155 128 130 128 82 116 82 84Z" fill="#fffef3"/><rect x="66" y="58" width="23" height="43" rx="10" fill="#a699fc"/><rect x="171" y="58" width="23" height="43" rx="10" fill="#a699fc"/><circle cx="131" cy="82" r="31" fill="#ffb326"/><path d="M119 79v5m22-5v5m-17 9q6 6 12 0"/><path d="M183 102q0 34 31 24t31 8M99 122l-10 12H75m76-10 10 12h13"/></g><path d="M32 35v28m-14-14h28m168 31 15-14m-10 31h17M47 96l-16 17" stroke-width="7"/><path fill="#6af2cf" d="m218 6 4 14 15 6-15 5-4 15-6-15-13-5 13-6Z"/></svg>`
+// Keep town10 reserved so existing thread and reaction IDs stay stable.
+posts.push({title:'已下架',body:'',u:5,type:3,lines:[]},...db.own)
 let mode=0,sort=0,search='',lastY=0,columns=0
 const comments=i=>[...posts[i].lines,...(db.talk[i]||[])],closed=i=>posts[i].type===4||db.closed[i],name=u=>'<span class="face" style="background:'+['#a9d7ff','#ffcd9f','#bdedbb','#ffe046','#d5bdff','#ffb3d7','#75f4d3'][u]+'">'+users[u][0]+'</span>'+users[u]
-function header(){ $('header').innerHTML=`<div class="wrap"><a href="#hall" title="返回作品展厅"><img src="${photos[10]}" alt="TAMAKO"></a><nav>${tabs.map((s,i)=>'<a href="#board'+i+'" class="'+(i===mode?'on':'')+'">'+s+'</a>').join('')}</nav><div class="grow"></div><a class="halllink" href="#hall">‹ 展厅</a><input aria-label="搜索帖子" placeholder="搜帖、线索…" value="${esc(search)}"><a class="primary" href="#new">＋ 发帖</a></div>`;$('header input').oninput=e=>{search=e.target.value;if(!location.hash.startsWith('#board'))history.replaceState({},'','#board'+mode);board()}}
+function header(){ $('header').innerHTML=`<div class="wrap"><a href="#hall" title="返回作品展厅"><img src="${photos[10]}" alt="TAMAKO"></a><nav>${tabs.map((s,i)=>!s?'':'<a href="#board'+i+'" class="'+(i===mode?'on':'')+'">'+s+'</a>').join('')}</nav><div class="grow"></div><a class="halllink" href="#hall">‹ 展厅</a><input aria-label="搜索帖子" placeholder="搜帖、线索…" value="${esc(search)}"><a class="primary" href="#new">＋ 发帖</a></div>`;$('header input').oninput=e=>{search=e.target.value;if(!location.hash.startsWith('#board'))history.replaceState({},'','#board'+mode);board()}}
 function card(i){let p=posts[i],c=comments(i),t=closed(i)?4:p.type,label='<span class="label t'+t+'">'+labels[t]+'</span>',pic=p.pic!=null&&![5,7].includes(i),last=c.at(-1)
-if(i===10)return '<a href="#p10" class="card ad"><div class="row">'+label+'<b class="grow"></b><b>周六维修社 ↗</b></div>'+mascot+'<h2>'+p.title+'</h2><span class="slogan">街角修理摊　/　自带坏耳机 ↗</span></a>'
 return `<a href="#p${i}" class="card ${pic?'':'poster '+(i===5?'alt':'')}">${pic?'<div class="cover"><img alt="" style="object-position:'+(i===2?'75%':i===0?'70%':'50%')+' center;height:'+([1,4,6].includes(i)?163:204)+'px" src="'+photos[i]+'">'+label+([2,4].includes(i)?'<span class="play">▶ 视频</span>':'')+'</div>':''}<div class="copy">${pic?'':label}<h2>${esc(p.title)}</h2><p>${esc(p.body.slice(0,60))}${p.body.length>60?'…':''}</p>${p.prize?'<div class="reward"><b>谢礼</b>'+esc(p.prize)+'</div>':last?'<div class="quote">'+users[last[0]]+'：'+esc(last[1].slice(0,42))+'</div>':''}<div class="by row">${name(p.u)}<span class="grow"></span>${c.length} 条回复 ↗</div></div></a>`}
 function cols(){return innerWidth>1120?4:innerWidth>850?3:innerWidth>560?2:1}
-function board(){columns=cols();let ids=[2,5,10,1,0,7,4,8,3,6,9];for(let i=11;i<posts.length;i++)ids.unshift(i)
-ids=ids.filter(i=>{let p=posts[i];return [true,p.type===0,[1,2].includes(p.type),p.type===3,p.u===6||db.save.includes(i)||db.talk[i]?.length][mode]&&(!search||[p.title,p.body,p.prize,users[p.u],...comments(i).map(a=>a[1])].join(' ').toLowerCase().includes(search.trim().toLowerCase()))&&(sort<2|| (sort===2?!closed(i)&&[0,1].includes(p.type):closed(i)))})
+function board(){columns=cols();let ids=[2,5,1,0,7,4,8,3,6,9];for(let i=11;i<posts.length;i++)ids.unshift(i)
+ids=ids.filter(i=>{let p=posts[i];return p.type!==3&&[true,p.type===0,p.type===1,false,p.u===6||db.save.includes(i)||db.talk[i]?.length][mode]&&(!search||[p.title,p.body,p.prize,users[p.u],...comments(i).map(a=>a[1])].join(' ').toLowerCase().includes(search.trim().toLowerCase()))&&(sort<2|| (sort===2?!closed(i)&&[0,1].includes(p.type):closed(i)))})
 if(sort===1)ids.sort((a,b)=>(db.time[b]||0)-(db.time[a]||0))
-$('main').innerHTML=`<div class="tool row"><h1>${mode===0?'街区情报板':tabs[mode]}</h1><a class="explore" href="#sea"><i></i>自由探索 <span>↗</span></a><div class="grow"></div>${sorts.map((s,i)=>'<button class="chip '+(sort===i?'on':'')+'" onclick="sort='+i+';board()">'+s+'</button>').join('')}</div>`+(ids.length?'<div class="board" style="--n:'+columns+'">'+'<div class="col"></div>'.repeat(columns)+'</div>':'<div class="paper">这里暂时没有帖子。<a href="#new" class="link">去发第一帖 ↗</a></div>')
-if(mode===4)$('main').insertAdjacentHTML('afterbegin','<div class="assetRow"><div class="grow"><strong>你的创作，随时带走。</strong><p>打包一份自己的作品和互动记录。</p></div>'+travelButton()+'</div>')
+$('main').innerHTML=`<div class="tool row"><h1>${mode===0?'街区情报板':tabs[mode]}</h1><div class="grow"></div>${sorts.map((s,i)=>'<button class="chip '+(sort===i?'on':'')+'" onclick="sort='+i+';board()">'+s+'</button>').join('')}</div>`+(ids.length?'<div class="board" style="--n:'+columns+'">'+'<div class="col"></div>'.repeat(columns)+'</div>':'<div class="paper">这里暂时没有帖子。<a href="#new" class="link">去发第一帖 ↗</a></div>')
 let buckets=Array.from({length:columns},()=>[]);ids.forEach((i,j)=>buckets[j%columns].push(card(i)));document.querySelectorAll('.col').forEach((el,j)=>el.innerHTML=buckets[j].join(''))}
 
-const back=()=>'<div class="tool row"><a class="chip" href="'+(location.hash.startsWith('#wave')?'#sea':'#board'+mode)+'">← 返回'+(location.hash.startsWith('#wave')?'想法之海':tabs[mode])+'</a><div class="grow"></div><a class="explore" href="#sea"><i></i>自由探索 ↗</a></div>'
+const back=()=>'<div class="tool row"><a class="chip" href="#board'+mode+'">← 返回'+tabs[mode]+'</a></div>'
 function toggle(i){db.save=db.save.includes(i)?db.save.filter(j=>j!==i):[...db.save,i];save();$('#follow').textContent=db.save.includes(i)?'★ 已关注':'☆ 关注'}
 function pin(i,j){let l=db.pins[i]??=[];if(l.includes(j))l.splice(l.indexOf(j),1);else l.push(j);save();detail(i);jump(j)}
 function finish(i){let s=prompt('后来怎么样了？已有办法、误会一场、做出新东西，都可以。');if(!s?.trim())return;db.closed[i]=s;(db.talk[i]??=[]).push([6,s,'结案']);db.time[i]=Date.now();save();detail(i);scrollTo(0,0)}
-function compose(){$('main').innerHTML=back()+`<form class="paper postform"><h2>在街区发一帖</h2><label>发到哪里<select id="kind"><option>悬赏</option><option>探案讨论</option><option>闲聊</option><option>小广告</option></select></label><label>标题<input id="title" maxlength="65" placeholder="最近遇到了什么事？" required></label><textarea maxlength="2500" placeholder="可以先讲一小段，之后再回来盖楼。"></textarea><label id="gift">谢礼（选填）<input id="prize" maxlength="35" placeholder="一张手绘地图，或者请喝一杯咖啡"></label><small>仅保存在当前浏览器。悬赏为文字约定，不收付款。</small><button class="primary">贴到本机情报板 ↗</button></form>`
-let k=$('#kind');k.onchange=()=>$('#gift').hidden=k.selectedIndex!==0;k.selectedIndex=[0,0,1,3,0][mode];k.onchange()
+function compose(){$('main').innerHTML=back()+`<form class="paper postform"><h2>在街区发一帖</h2><label>帖子类型<select id="kind"><option>悬赏</option><option>想法讨论</option></select></label><label>标题<input id="title" maxlength="65" placeholder="最近遇到了什么事？" required></label><textarea maxlength="2500" placeholder="可以先讲一小段，之后再回来盖楼。"></textarea><label id="gift">谢礼（选填）<input id="prize" maxlength="35" placeholder="一张手绘地图，或者请喝一杯咖啡"></label><small>仅保存在当前浏览器。悬赏为文字约定，不收付款。</small><button class="primary">贴到本机情报板 ↗</button></form>`
+let k=$('#kind');k.onchange=()=>{
+ const idea=k.selectedIndex===1
+ $('#gift').hidden=idea
+ $('#title').placeholder=idea?'你有什么想和大家一起琢磨的点子？':'最近遇到了什么事？'
+ $('.postform textarea').placeholder=idea?'灵感从哪里来？还有哪里没想通？':'说说发生了什么，你希望得到什么帮助？'
+ };k.selectedIndex=mode===2?1:0;k.onchange()
 $('form').onsubmit=e=>{e.preventDefault();let title=$('#title').value.trim();if(!title)return;let item={u:6,created:Date.now(),title,body:$('textarea').value.trim()||title,lines:[],type:k.selectedIndex,prize:k.selectedIndex?'':$('#prize').value.trim()};db.own.push(item);posts.push(item);db.time[posts.length-1]=Date.now();save();mode=0;sort=0;search='';lastY=0;location.hash='p'+(posts.length-1)}}
 
 function route(){
  if(/^#(?:discover|explore|saved|ask|studio|person|topic|work|q|invite)(?:\/|$)/.test(location.hash)){location.replace('/community'+location.search+location.hash);return}
 
- d.close();sea=false;syncSea()
- let h=location.hash.slice(1),town=/^(board[0-4]|new|(?:wave|p)\d+)$/.test(h)
- $('#boardCSS').disabled=!town;$('#seaCSS').disabled=town
+ d.close();indexOrigins()
+ let h=location.hash.slice(1)
+ if(h==='sea'||h.startsWith('wave')){
+  h=h==='sea'?'board0':h.replace(/^wave/,'p')
+  history.replaceState({},'',location.hash.replace(/^#(sea|wave)/,m=>m==='#sea'?'#board0':'#p'))
+ }
+ const oldThread=h.match(/^(?:wave|p)(\d+)$/)
+ if(h==='board3'||(oldThread&&posts[+oldThread[1]]?.type===3)){
+  h='board0';history.replaceState({},'','#board0')
+ }
+ let town=/^(board[0124]|new|(?:wave|p)\d+)$/.test(h)
+ $('#boardCSS').disabled=!town;$('#hallCSS').disabled=town
  document.querySelectorAll('body>header,body>footer').forEach(el=>el.remove())
  main.className=town?'wrap':'';document.querySelector('.townStatus')?.remove()
- if(!town){scrollTo(0,0);if(h==='sea')ocean(seaFocus);else {home(section);if(/^work\d+$/.test(h)&&state.works[+h.slice(4)])work(+h.slice(4))};return}
- main.insertAdjacentHTML('beforebegin','<header></header>');main.insertAdjacentHTML('afterend','<footer>本地体验版 · 示例社区及广告 · 无真实交易</footer>')
- if(/^board[0-4]$/.test(h)){let next=+h.slice(-1);if(mode!==next){search='';sort=0;lastY=0}mode=next}
+ if(!town){scrollTo(0,0);home(section);if(/^work\d+$/.test(h)&&state.works[+h.slice(4)])work(+h.slice(4));return}
+ main.insertAdjacentHTML('beforebegin','<header></header>');main.insertAdjacentHTML('afterend','<footer>本地体验版 · 示例社区 · 无真实交易</footer>')
+ if(/^board[0124]$/.test(h)){let next=+h.slice(-1);if(mode!==next){search='';sort=0;lastY=0}mode=next}
  header();$('body>header').insertAdjacentHTML('afterend','<div class="localNotice townStatus">本机体验 · 内容不会同步到账号 <a href="/">云端社区 ↗</a></div>');let match=h.match(/^(?:p|wave)(\d+)$/)
- if(h==='new')compose();else if(match&&posts[+match[1]]){let i=+match[1];seaFocus=Math.max(0,all.findIndex(a=>a[4]===i));detail(i)}
+ if(h==='new')compose();else if(match&&posts[+match[1]]){let i=+match[1];detail(i)}
  else{board();scrollTo(0,lastY);return}scrollTo(0,0)
 }
-document.addEventListener('click',e=>{if(e.target.closest('.card,.explore')&&$('.board'))lastY=scrollY;if(e.target.closest('nav a')){lastY=0;search='';sort=0;if(e.target.closest('a').hash===location.hash)route()}})
-window.onhashchange=route;window.onresize=()=>{if(sea)resizeSea();if($('.board')&&cols()!==columns)board()};history.scrollRestoration='manual';
+document.addEventListener('click',e=>{if(e.target.closest('.card')&&$('.board'))lastY=scrollY;if(e.target.closest('nav a')){lastY=0;search='';sort=0;if(e.target.closest('a').hash===location.hash)route()}})
+window.onhashchange=route;window.onresize=()=>{if($('.board')&&cols()!==columns)board()};history.scrollRestoration='manual';
 
 
 function related(i){return state.works.map((w,n)=>w.origin!==''&&all[w.origin]?.[4]===i?'<p><a class="chip" href="#work'+n+'">展厅作品 · '+esc(w.title)+' ↗</a></p>':'').join('')}
@@ -151,18 +142,17 @@ const digest={
  0:['爸爸走 20 分钟就要坐下，地图上找不到长椅。','周日实地拍下沿路能坐的台阶。','带靠背的椅子和石阶需要分开标记。']
 }
 function intel(i,c){
- let p=posts[i],done=closed(i),ad=p.type===3
+ let p=posts[i],done=closed(i)
  let entries=[[p.u,p.body,'楼主描述'],...c].map(([u,s,k],j)=>{
  let score=scores(i,j,k);if(!score.tag&&(j>p.lines.length||k==='闲聊')&&!db.pins[i]?.includes(j)&&k!=='结案')return ''
- let cat=({楼主描述:'起因',线索:'现场线索',猜想:'有人提议',补充:'楼主补充',试过了:'试过了',待确认:'还没弄清',结案:'结案记录'})[k]||k
+ let cat=({楼主描述:'起因',线索:'现场线索',猜想:'有人提议',补充:'楼主补充',试过了:'试过了',待确认:'还没弄清',结案:'解决记录'})[k]||k
  let tint=k==='待确认'?'purple':k==='猜想'?'blue':k==='试过了'||k==='结案'?'green':'ink'
  let txt=digest[i]?.[j]||s
  return `<button class="note ${tint}" data-floor="${j}" onclick="jump(${j})"><b>${cat}<span>#${j+1} ↙</span></b><div>${esc(txt.slice(0,86))}${txt.length>86?'…':''}</div>${score.tag?'<span class="tally"><em class="flag '+(k==='闲聊'?'pink':'')+'">'+score.tag+'</em>'+score.summary+'</span>':''}</button>`
  }).join('')
- return `<aside class="paper"><div class="row"><h2 class="grow">${ad?'广告信息':'目前可公开的情报'}</h2><button class="only chip" onclick="this.closest('aside').classList.toggle('open')">情报</button></div><div class="clues"><div class="guide">${ad?'广告主发布':done?'已结案':'调查中'} · 点楼层号查看原话</div>${entries}</div></aside>`
+ return `<aside class="paper"><div class="row"><h2 class="grow">目前可公开的情报</h2><button class="only chip" onclick="this.closest('aside').classList.toggle('open')">情报</button></div><div class="clues"><div class="guide">${done?'已解决':'讨论中'} · 点楼层号查看原话</div>${entries}</div></aside>`
 }
 
-const emoji=['👍','❤️','😂','💡','👀','🤔'],names=['赞同','喜欢','好笑','有启发','关注','存疑']
 const seeds={'2:1':[7,0,0,3],'2:2':[3,1],'2:3':[0,0,0,2,1],'2:4':[0,4],'4:3':[0,7,3],'1:2':[4,0,0,2],'0:1':[3,0,0,1]}
 db.reactions??={}
 function scores(i,j,k){
@@ -173,11 +163,8 @@ function scores(i,j,k){
 }
 function reactions(i,j,k){
  let {nums,me,tag}=scores(i,j,k)
- function pill(n,menu=false){return `<button type="button" aria-label="${names[n]}" title="${names[n]} · 再点一次取消" aria-pressed="${me===n}" onclick="reactTo(${i},${j},${n})">${emoji[n]}${menu?'':' '+nums[n]}</button>`}
- return `<div class="reacts" id="rx${j}">${nums.map((v,n)=>v?pill(n):'').join('')}<button class="more" aria-label="添加表情" title="添加表情" aria-expanded="false" onclick="picker(this)">☺＋</button>${tag?'<span class="flag '+(k==='闲聊'?'pink':'')+'">✦ '+tag+'</span>':''}<div class="picker" hidden>${emoji.map((_,n)=>pill(n,true)).join('')}</div></div>`
+ return `<div class="reacts" id="rx${j}">${nums.map((v,n)=>v?faceButton(i,j,n,me,v):'').join('')}<button class="more" aria-label="添加表情" title="添加表情" aria-expanded="false" onclick="picker(this,${i},${j})">☺＋</button>${tag?'<span class="flag '+(k==='闲聊'?'pink':'')+'">✦ '+tag+'</span>':''}<div class="picker" role="group" aria-label="选择表情" hidden></div></div>`
 }
-function closePicks(){document.querySelectorAll('.picker:not([hidden])').forEach(p=>{p.hidden=true;p.parentElement.querySelector('.more').setAttribute('aria-expanded','false')})}
-function picker(btn){let p=btn.parentElement.querySelector('.picker'),show=p.hidden;closePicks();p.hidden=!show;btn.setAttribute('aria-expanded',String(show))}
 document.addEventListener('click',e=>{if(!e.target.closest('.more'))closePicks()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePicks()})
 function reactTo(i,j,n){
@@ -253,8 +240,8 @@ function detail(i){
  <article class="subject" id="f0">
  <div class="topicline"><strong>${labels[t].replace(/[★✦] /,'')}</strong><span>${i<10?groups[data[i][1]]:'街区情报板'}</span><span>·　${count} 人参与</span><button id="follow" class="star" onclick="toggle(${i})">${db.save.includes(i)?'★ 已关注':'☆ 关注'}</button></div>
  <h1>${esc(p.title)}</h1><div class="identity">${speaker(p.u)}<b>${users[p.u]}</b><em>楼主</em><small>${p.created?dateAt(p.created):'示例帖'}</small><span class="num">1 楼</span></div>
- <p>${esc(p.body)}</p>${[2,4].includes(i)?'<video controls playsinline poster="'+photos[i]+'" src="'+photos[i===2?11:12]+'"></video>':i===10?mascot:p.pic!=null?'<button class="media" onclick="enlarge('+i+')" aria-label="查看大图"><img alt="楼主配图" src="'+photos[i]+'"><span>↗</span></button>':''}
- <div class="endpost">${p.prize?'<span>谢礼 · '+esc(p.prize)+'</span>':''}${owner&&!closed(i)&&p.type!==3?'<button class="link" onclick="finish('+i+')">写下结果并结案</button>':''}<button class="reply" onclick="writeTo(0)">↩ 回复楼主</button></div>${related(i)}
+ <p>${esc(p.body)}</p>${[2,4].includes(i)?'<video controls playsinline poster="'+photos[i]+'" src="'+photos[i===2?11:12]+'"></video>':p.pic!=null?'<button class="media" onclick="enlarge('+i+')" aria-label="查看大图"><img alt="楼主配图" src="'+photos[i]+'"><span>↗</span></button>':''}
+ <div class="endpost">${p.prize?'<span>谢礼 · '+esc(p.prize)+'</span>':''}${owner&&!closed(i)&&p.type!==3?'<button class="link" onclick="finish('+i+')">记录解决办法</button>':''}<button class="reply" onclick="writeTo(0)">↩ 回复楼主</button></div>${related(i)}
  </article>
  <div class="discussion"><div id="filter"><b id="count"></b><button id="op" onclick="onlyOP=!onlyOP;floors()">只看楼主</button><button id="order" onclick="reverse=!reverse;floors()"></button><select id="goto" aria-label="跳楼" onchange="jump(+this.value);this.value=''"><option value="">跳楼</option>${Array.from({length:c.length+1},(_,j)=>'<option value="'+j+'">'+(j+1)+' 楼</option>').join('')}</select></div><div id="floors"></div></div>
  <form class="composer"><div id="to"></div><div class="composeLine"><textarea id="words" required maxlength="1600" rows="1" onfocus="this.closest('form').classList.add('active')"></textarea><select aria-label="回复类型">${['闲聊','我也遇到过','线索','猜想','试过了','待确认','现成办法'].map(x=>'<option>'+x+'</option>').join('')}</select><button class="send">发布</button></div><div class="hint">Ctrl + Enter 发送　·　草稿保存在本机<button type="button" onclick="this.closest('form').classList.remove('active')">收起</button></div></form></section>${intel(i,c)}</div>`
@@ -342,7 +329,7 @@ function packData(){
 }
 function packOpen(){
  let x=packData(),rows=[
- ['creation','我的创作','发帖、结案记录、作品和保存的封面',x.creation.posts.length+x.creation.works.length],
+ ['creation','我的创作','发帖、解决记录、作品和保存的封面',x.creation.posts.length+x.creation.works.length],
  ['activity','我的互动','我的回复、引用楼号、表情、关注与收藏',Object.values(x.activity).reduce((a,l)=>a+l.length,0)],
  ['followers','关注我的人','可迁移的公开身份及关注关系',x.followers.length],
  ['drafts','未发布的草稿','仅包含本机保存的回复草稿',x.drafts.length],
@@ -350,7 +337,7 @@ function packOpen(){
  d.className='suitcase';d.onclose=()=>{d.className='';d.innerHTML='';d.onclose=null}
  d.innerHTML=`<div class="intro">${traveler}<div><span class="kicker">TAMAKO　/　旅人</span><h2>你的创作，随时带走。</h2><p>你创作的内容属于你。TAMAKO 帮你保存、展示，也让你自由迁往下一站。打包不会删除这里的内容。</p></div><button class="cross" aria-label="关闭" onclick="d.close()">×</button></div>
  <div class="inside">${packTabs(false)}${rows.map(([key,label,desc,count],i)=>`<label><input type="checkbox" value="${key}" ${i<3?'checked':''} ${!count&&i>2?'disabled':''}><span><b>${label}</b><small>${desc}</small></span><em>${count}</em></label>`).join('')}
- <details><summary>为什么有些关注者的邮箱不能带走？</summary><p>关注你，只代表想看你的动态。愿意在你搬家后继续联系的人，可以另行授权你带走邮箱。登录邮箱不会自动分享。撤回授权后，后续导出将排除该地址，已下载的副本无法远程收回。</p></details>
+ <details><summary>为什么有些关注者的邮箱不能带走？</summary><p>只有关注者愿意把邮箱分享给你，你才能带走。</p></details>
  <small class="privacy">本机原型还未接入粉丝系统。归档含本机资料，排除他人原文和账号凭据。ZIP 未加密，请妥善保管。</small>
  <button class="take" onclick="takeHome()">下载我的行囊　↓ ZIP</button><small id="packStatus" role="status">解压后打开 index.html 即可离线阅读，另附 JSON 迁移文件。</small></div>`
  d.querySelectorAll('input').forEach(el=>el.onchange=()=>d.querySelector('.take').disabled=!d.querySelector('input:checked'))
@@ -395,7 +382,7 @@ function syndication(){
  return items.length?{format:'tamako.display-intent.v1',audience:'https://tamak.xyz/',generatedAt:new Date().toISOString(),items}:null
 }
 function siteOpen(){
- syncSea()
+ indexOrigins()
  d.className='suitcase builder'
  const items=state.works.map((w,i)=>[i,w]),saved=state.stars.map(i=>[i,state.works[i]]).filter(r=>r[1])
  const options=(type,arr)=>arr.map(([i,w])=>type==='work'?`<div class="originRow"><label><input type="checkbox" data-choose="work" value="${i}" onchange="selectOrigin(this)"><span>${esc(w.title)}</span></label><select hidden aria-label="TAMAKO 展示范围"><option value="off">仅在个人站展示</option><option value="link">允许 TAMAKO 展示标题与原址</option><option value="preview">允许 TAMAKO 展示标题、摘要与原址</option></select></div>`:`<label><input type="checkbox" data-choose="${type}" value="${i}"><span>${esc(w.title)}</span></label>`).join('')||'<small class="emptyhint">'+(type==='work'?'展厅里还没有作品。先上传，也可以只发一篇随笔。':type==='star'?'在作品详情中点 ☆ 收藏后，可以逐件公开。':'暂无自己发布的帖子。')+'</small>'

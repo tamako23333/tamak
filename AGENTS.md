@@ -1,3 +1,7 @@
+# TAMAKO 开发入口
+
+新对话先读 [交接说明](START-HERE.md)。这份文件记录当前产品决定和验证状态。以下旧站说明中的页面、账号和部署记录可能落后。日常修改在此仓库完成，历史设计资料不参与构建。不要批量读取 design-history、.local、.wrangler 或 public。
+
 # AGENTS.md — my_website
 
 个人网站 `tamak.xyz` 的入口。Hugo 源码在 `consturct/code/`，发布到 Cloudflare Pages 项目 `tamak`。

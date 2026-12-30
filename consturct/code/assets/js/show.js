@@ -28,7 +28,7 @@ function snippets(q){
  let title=m.type==='video'||m.type==='audio'?(m.duration?durationLabel(Math.round(m.duration)):m.type==='video'?'视频':'声音'):list.length>1?list.length+' 段':''
  const tag=(title||m.at!=null)?'<span class="length '+ico+'">'+ic(ico,14)+title+'</span>':''
  let k=paint[q.tone??(q.id.charCodeAt(q.id.length-1)%paint.length)]||paint[0]
- let code=m.type==='audio'?'<span class="waves">'+Array.from({length:44},(_,i)=>'<i style="height:'+Math.round(4+Math.abs(Math.cos(i*i)*Math.sin(i*.21))*84)+'%"></i>').join('')+'</span>':'<span class="paperWords">'+esc((q.intro||(q.title?'「 '+q.title+' 」':'喜欢的一瞬间，也可以是个好问题。')).slice(0,35))+'</span>'
+ let code=m.type==='audio'?'<span class="waves">'+Array.from({length:44},(_,i)=>'<i style="height:'+Math.round(4+Math.abs(Math.cos(i*i)*Math.sin(i*.21))*84)+'%"></i>').join('')+'</span>':'<span class="paperWords">'+esc((q.intro||(q.title?'「 '+q.title+' 」':'')).slice(0,35))+'</span>'
  return (src?'<img class="shot" src="'+esc(src)+'" alt="'+esc(m.caption||'')+'" loading="lazy">':('<span class="typeCover" style="background:'+k[0]+';color:'+k[1]+'">'+code+star+'</span>'))+tag
 }
 const empath=q=>'<button data-also="'+q.id+'" aria-label="我也有这困扰" title="我也有这困扰" aria-pressed="'+activeQ(q)+'" class="echo '+(activeQ(q)?'yes':'')+'">'+ic('same',18)+'</button>'
@@ -47,12 +47,12 @@ function front(){
  const list=[...items].sort((a,b)=>rank(a)-rank(b)).filter(q=>(!base||q.id!=='cat')&&(!filter||filter==='全部'||stage(q)===filter||filter==='我也遇到'&&activeQ(q)||filter==='影像'&&mediaOf(q).some(m=>m.type!=='image'))&&matches([q.title,q.intro,q.topic,person(q.by).name,...logs(q).flat(),...mediaOf(q).map(m=>m.caption)]))
  const selected=items.filter(q=>linked(q).length&&logs(q).some(r=>r[0]!==q.by&&['idea','try','connect'].includes(r[1]))).sort((a,b)=>Number(!!linked(b)[0]?.user)-Number(!!linked(a)[0]?.user))
  const others=z?works.filter(w=>publicWork(w)&&matches([w.name,w.topics,w.intro,person(w.author).name])):[]
- $('#spot').hidden=!base;if(base)showSpot()
+ $('#spot').hidden=true
  $('#questions').innerHTML='<div class="fieldTitle"><h2>'+(z?'搜到的问题':'大家在好奇什么？')+'<svg viewBox="0 0 36 31" width="31" height="27" stroke="#eda60b" stroke-width="4" fill="none" stroke-linecap="round"><path d="M4 18L8 3M12 21L26 8M18 28L32 26"/></svg></h2>'+
  '<div class="qfilters">'+['全部','等待回应','一起在试','已有尝试','帮上忙了','我也遇到'].map(tag=>'<button data-queue="'+tag+'" class="'+((filter||'全部')===tag?'active':'')+'">'+tag+'</button>').join('')+'</div></div>'+
  (list.length?'<div class="curios">'+list.map(qCard).join('')+ (base?'<button class="askTile" data-go="ask"><img src="'+egg+'" alt=""><b>你呢，最近在琢磨什么？</b><span>发个问题 '+ic('arrow',18)+'</span></button>':'')+'</div>':'<div class="emptybox"><p>这里还没有对应的提问。</p><button class="secondary" data-go="ask">把你的经历写下来</button></div>')+
  (others.length?sub('相关作品')+grid(others,'series'):'')
- $('#connections').innerHTML=(base?'<div class="line"><h2>后来，他们一起做了什么？</h2><button class="more" data-view="explore">去漫游 '+ic('arrow',16)+'</button></div><div class="together">'+selected.slice(0,4).map(q=>resultRow(q,linked(q).at(-1))).join('')+'</div>':'')+'<button class="guides" data-act="rules">这里欢迎哪些问题？ '+ic('arrow',16)+'</button>'
+ $('#connections').innerHTML=(base&&selected.length?'<div class="line"><h2>后来，他们一起做了什么？</h2><button class="more" data-view="explore">去漫游 '+ic('arrow',16)+'</button></div><div class="together">'+selected.slice(0,4).map(q=>resultRow(q,linked(q).at(-1))).join('')+'</div>':'')+'<button class="guides" data-act="rules">这里欢迎哪些问题？ '+ic('arrow',16)+'</button>'
 }
 function reel(q){
  return mediaOf(q).map((m,i)=>{

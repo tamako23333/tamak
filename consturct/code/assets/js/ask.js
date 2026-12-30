@@ -54,7 +54,7 @@ async function makeTake(f){
 function setFieldCard(){
  if(!editing||!$('#postcard'))return
  const a=editing
- $('#postcard').innerHTML='<div class="poster">'+snippets(a)+'</div><h3>'+esc(a.title||'最近，什么小事难住了你？')+'</h3>'+by(a.by)+'<span class="fieldTag"># '+esc(a.topic||'日常观察')+'</span>'
+ $('#postcard').innerHTML='<div class="poster">'+snippets(a)+'</div><h3>'+esc(a.title||'')+'</h3>'+by(a.by)+'<span class="fieldTag"># '+esc(a.topic||'日常观察')+'</span>'
  $('#colors').hidden=!!leadOf(a).poster||leadOf(a).type==='image'
 }
 function storeSoon(){
@@ -71,10 +71,9 @@ function taken(){
  if(!a)return
  $('#strip').innerHTML=a.media.map((m,i)=>{
   let visual=m.type==='image'?'<img src="'+m.src+'" alt="上传的照片">':'<'+m.type+' controls playsinline preload="metadata" id="raw'+i+'" src="'+m.src+'" '+(m.poster?'poster="'+m.poster+'"':'')+'></'+m.type+'>'
-  let slider=m.type==='image'?'':'<div class="cueBtns">'+(m.type==='video'?'<button type="button" data-raw="frame">截这一帧做封面</button>':'')+'<button type="button" data-raw="moment">'+ic('clock',15)+(m.at!=null?'重新标记 '+durationLabel(m.at):'标出这一秒')+'</button>'+(m.at!=null?'<button type="button" data-raw="clear">取消标记</button>':'')+'</div>'+(m.at!=null?'<input aria-label="这一秒发生了什么" data-line="note" placeholder="这一秒发生了什么？" value="'+esc(m.note||'')+'">':'')
-  return '<div class="piece" data-num="'+i+'"><div class="line"><button type="button" class="asCover '+(i===a.lead?'chosen':'')+'" data-raw="lead">'+(i===a.lead?'✓ 当前封面':'设为封面')+'</button><div class="order">'+(m.type==='audio'?'':'<button type="button" data-raw="draw">'+ic('pen',14)+'圈重点</button>')+'<button type="button" aria-label="前移" data-raw="up" '+(i?'':'disabled')+'>↑</button><button type="button" aria-label="后移" data-raw="down" '+(i===a.media.length-1?'disabled':'')+'>↓</button><button type="button" aria-label="删除" data-raw="delete">×</button></div></div>'+visual+slider+'<textarea rows="2" aria-label="这一段的旁白" data-line="caption" placeholder="为这段画面写一句旁白……">'+esc(m.caption)+'</textarea></div>'
+  let slider=m.type==='image'?'':'<div class="cueBtns">'+(m.type==='video'?'<button type="button" data-raw="frame">截这一帧做封面</button>':'')+'<button type="button" data-raw="moment">'+ic('clock',15)+(m.at!=null?'重新标记 '+durationLabel(m.at):'标出这一秒')+'</button>'+(m.at!=null?'<button type="button" data-raw="clear">取消标记</button>':'')+'</div>'+(m.at!=null?'<input aria-label="这一秒发生了什么" data-line="note" placeholder="时间点备注（选填）" value="'+esc(m.note||'')+'">':'')
+  return '<div class="piece" data-num="'+i+'"><div class="line"><button type="button" class="asCover '+(i===a.lead?'chosen':'')+'" data-raw="lead">'+(i===a.lead?'✓ 当前封面':'设为封面')+'</button><div class="order">'+(m.type==='audio'?'':'<button type="button" data-raw="draw">'+ic('pen',14)+'圈重点</button>')+'<button type="button" aria-label="前移" data-raw="up" '+(i?'':'disabled')+'>↑</button><button type="button" aria-label="后移" data-raw="down" '+(i===a.media.length-1?'disabled':'')+'>↓</button><button type="button" aria-label="删除" data-raw="delete">×</button></div></div>'+visual+slider+'<textarea rows="2" aria-label="这一段的旁白" data-line="caption" placeholder="旁白（选填）">'+esc(m.caption)+'</textarea></div>'
  }).join('')
- $('#demoClip').hidden=a.media.length>0
  $('#picker .dropTitle').textContent=a.media.length?'再加一段':'把现场带过来'
  setFieldCard()
 }
@@ -82,22 +81,31 @@ function askPage(editId){
  const by=joinUser(),prev=getQ(editId)
  if(editId&&(!prev||prev.by!==by)){sectionPage.innerHTML=missing();return}
  const hold=fields.find(q=>q.id==='pending-'+by+'-'+(editId||'new')),old=data['pending'+by]||{}
- editing={by,title:old.qt||'',intro:old.qd||'',topic:old.qtag||'',tips:old.ql?[old.ql]:[],items:[],outputs:[],media:[],lead:0,tone:0,...structuredClone(hold||prev||{}),id:editId||newId(),editOf:editId||''}
+ editing={by,intent:new URLSearchParams(location.search).get('intent')==='fun'?'fun':'solve',title:old.qt||'',intro:old.qd||'',topic:old.qtag||'',tips:old.ql?[old.ql]:[],items:[],outputs:[],media:[],lead:0,tone:0,...structuredClone(hold||prev||{}),id:editId||newId(),editOf:editId||''}
  const a=editing
- sectionPage.innerHTML=trailHead('提个问题')+'<div class="makeField"><div><div class="fieldHeader"><h1>'+(editId?'接着讲你的故事':'怎么讲，听你的。')+'</h1><button class="under" data-go="studio">我想发作品 '+ic('link',15)+'</button></div>'+
- '<form id="questionForm"><textarea id="qt" rows="2" required aria-label="问题标题" placeholder="你想请大家一起琢磨什么？"></textarea>'+
- '<div id="strip"></div><div id="picker"><h3 class="dropTitle">把现场带过来</h3><p>把文件拖到这里，或从设备上选择。可以混排，也可以只写一句。</p><div class="pickLines"><button type="button" id="sketchQ" class="chooseAsset">'+ic('pen',18)+'画一画</button>'+
+ sectionPage.innerHTML=trailHead('发起创作')+'<div class="makeField"><div><div class="fieldHeader"><h1>'+(editId?'编辑创作':'发起创作')+'</h1><button class="under" data-go="studio">我想发作品 '+ic('link',15)+'</button></div>'+
+ '<form id="questionForm"><div class="intentChoice"><label><input name="intent" type="radio" value="solve"> 解决困扰</label><label><input name="intent" type="radio" value="fun"> 整活</label></div><textarea id="qt" rows="2" required aria-label="标题" placeholder="标题"></textarea>'+
+ '<div id="strip"></div><div id="picker"><h3 class="dropTitle">把现场带过来</h3><p>可拖入文件</p><div class="pickLines">'+
  [['localClip','camera','拍 / 选视频','video/mp4,video/webm,video/ogg'],['localPic','picture','照片 / GIF','image/jpeg,image/png,image/gif,image/webp,image/avif'],['localSound','mic','录音文件','audio/*']].map(([id,icon,name,formats])=>'<label class="chooseAsset">'+ic(icon,19)+name+'<input type="file" id="'+id+'" accept="'+formats+'" multiple></label>').join('')+
- '</div><button class="under" id="demoClip" type="button">先拿猫咪短片试一试</button><small id="waiting"></small></div>'+
- '<label>再讲一点（可选）<textarea id="qd" rows="4" placeholder="事情是怎么发生的？有哪一步最让你头疼？"></textarea></label><label>有什么限制？（可选）<input id="ql" placeholder="比如，家里只有一块隔音垫"></label><label>和什么兴趣有关？（可选）<input id="qtag" list="suggest" placeholder="日常观察"><datalist id="suggest">'+Object.keys(groups).map(t=>'<option>'+t+'</option>').join('')+'</datalist></label>'+
- '<div class="buttons"><button class="cta" type="submit">'+(online.on?(editId?'更新公开问题':'公开提问'):(editId?'更新本机问题':'发布到本机首页'))+'</button><button id="peekField" class="secondary" type="button">预览问题</button><button class="under" type="button" data-act="rules">社区约定</button></div></form></div>'+
- '<aside><div class="sample"><h3>在首页会长这样</h3><div id="postcard"></div>'+
- '<div id="colors"><p>换张底色</p><div>'+paint.map(([col],i)=>'<button aria-label="封面颜色 '+(i+1)+'" data-tone="'+i+'" style="background:'+col+'"></button>').join('')+'</div></div></div><p class="hint" id="savedField" role="status">'+(hold?'已恢复本机草稿':(online.on?'发布前，草稿只存在这台设备上。':'内容仅保存在当前浏览器'))+'</p><p class="hint">'+(online.on?(online.r2?'短片限 60 秒、30 MB，图片会自动压缩。':'内测暂时只支持公开图片和内置短片。自带的视频和录音可以先存入本机草稿。'):'短片可以暂停选封面，标出最想让大家看的一秒。')+'照片和视频里记得避开门牌、车牌等私人信息。</p></aside></div>'
+ '</div><small id="waiting"></small></div>'+
+ '<label>正文（选填）<textarea id="qd" rows="4"></textarea></label><label>补充说明（选填）<input id="ql"></label><label>兴趣标签（选填）<input id="qtag" list="suggest" placeholder="日常观察"><datalist id="suggest">'+Object.keys(groups).map(t=>'<option>'+t+'</option>').join('')+'</datalist></label>'+
+ '<label class="giftChoice"><input type="checkbox" id="reward"> 我愿意提供悬赏</label><input id="prize" maxlength="35" placeholder="写下谢礼，由双方约定，社区不代收款"><div class="buttons"><button class="cta" type="submit">'+(online.on?(editId?'更新公开问题':'发布到创作台'):(editId?'更新本机问题':'发布到本机首页'))+'</button><button id="peekField" class="secondary" type="button">预览问题</button><button class="under" type="button" data-act="rules">社区约定</button></div></form></div>'+
+ '<aside><div class="sample"><h3>素材预览</h3><div id="postcard"></div>'+
+ '<div id="colors"><p>换张底色</p><div>'+paint.map(([col],i)=>'<button aria-label="封面颜色 '+(i+1)+'" data-tone="'+i+'" style="background:'+col+'"></button>').join('')+'</div></div></div><p class="hint" id="savedField" role="status">'+(hold?'已恢复本机草稿':(online.on?'发布前，草稿只存在这台设备上。':'内容仅保存在当前浏览器'))+'</p><p class="hint">'+(online.on?(online.r2?'短片限 60 秒、30 MB，图片会自动压缩。':'内测暂时只支持公开图片。自带的视频和录音可以先存入本机草稿。'):'短片可以暂停选封面，标出最想让大家看的一秒。')+'照片和视频里记得避开门牌、车牌等私人信息。</p></aside></div>'
  for(const [key,v] of Object.entries({qt:a.title,qd:a.intro,ql:a.tips.join(' '),qtag:a.topic}))$('#'+key).value=v
+ const reward=$('#reward'),prize=$('#prize')
+ $('#questionForm').elements.intent.value=a.intent==='fun'?'fun':'solve'
+ reward.checked=a.board===0
+ prize.value=a.prize||''
+ const sync=()=>{
+   prize.style.display=reward.checked?'':'none';prize.hidden=prize.disabled=!reward.checked;prize.required=reward.checked
+   prize.setCustomValidity(reward.checked&&!prize.value.trim()?'请填写悬赏内容':'')
+   a.intent=$('#questionForm').elements.intent.value
+   a.board=reward.checked?0:1;a.prize=reward.checked?prize.value.trim():''
+ }
+ sync()
  taken()
  const form=$('#questionForm'),pick=$('#picker'),status=$('#waiting'),submitter=form.querySelector('[type=submit]')
- $('#sketchQ').onclick=()=>drawNote()
- $('#demoClip').onclick=()=>{a.media=[{...demoMedia.cat[0],at:null,note:'',caption:'试试拖动进度条，找到它从沙发跳下来的那一刻。'}];taken();storeSoon();$('#raw0').scrollIntoView({block:'center'})}
  function lock(value){submitter.disabled=$('#peekField').disabled=value;pick.querySelectorAll('input').forEach(el=>el.disabled=value)}
  async function add(files){
   if(!files.length||submitter.disabled)return
@@ -118,6 +126,7 @@ function askPage(editId){
  pick.ondrop=e=>{e.preventDefault();pick.classList.remove('drag');add([...e.dataTransfer.files])}
  pick.onchange=e=>{add([...e.target.files]);e.target.value=''}
  form.oninput=e=>{
+  sync()
   const d=e.target.dataset
   if(d.line)a.media[+e.target.closest('.piece').dataset.num][d.line]=e.target.value
   else if(e.target.type==='file')return
@@ -145,18 +154,18 @@ function askPage(editId){
   if(k==='moment')$('.piece[data-num="'+i+'"] [data-line=note]').focus()
  }
  $('#peekField').onclick=()=>{
-  if(!a.title){notify('先写一句你的问题吧。');return $('#qt').focus()}
+  if(!a.title){notify('请填写标题。');return $('#qt').focus()}
   pop('<div class="qhero proof"><div id="dTitle">问题预览</div>'+qTop(a,false)+a.tips.map(s=>'<div class="must">'+esc(s)+'</div>').join('')+'<button class="secondary" data-act="close">接着编辑</button></div>')
  }
  form.onsubmit=async e=>{
    e.preventDefault();if(submitter.disabled)return
-   if(!a.title)return notify('请先写一句你的问题。')
+   if(!a.title)return notify('请填写标题。')
    lock(true);clearTimeout(saveTick)
    try{
      a.topic=a.topic||'日常观察'
      await putField(a,false)
      if(!editId){delete data['pending'+by];persist()}
-     if(a===editing){dirty=false;go('q/'+a.id);notify(online.on?'已公开提问，复制链接就能请朋友一起想。':'已保存到本机，可以请朋友一起想了。')}
+     if(a===editing){dirty=false;if(online.on){location.replace('/#p'+a.id);return}go('q/'+a.id);notify(online.on?'已发布到创作台，复制链接就能请朋友一起想。':'已保存到本机，可以请朋友一起想了。')}
    }catch(err){notify(err.message)}finally{lock(false)}
  }
 }
