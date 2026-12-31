@@ -32,9 +32,10 @@
 | 三板导航、作品列表、楼层、情报、行囊 | consturct/code/assets/town/app.js、board.css |
 | 频道、轻发帖、表情 | assets/town/clubs.js、emoji.js |
 | 创作台、我的、灵感夹、早餐原帖 | assets/town/desk.js、field-notes.js |
+| 发起创作（在社区包内，沿用三板页头与样式） | assets/town/ask.js |
 | 读取云端、账号与授权 | assets/town/network.js、shared.css |
 | 项目 ZIP 与私人观点整理 | assets/town/intel-export.js、reflection.js |
-| 长篇编辑、作品展示、公开主页、提问 | assets/js/studio.js、network.js、ask.js、router.js、cloud.js、portable.js 与 assets/styles |
+| 长篇编辑、作品展示、公开主页 | assets/js/studio.js、network.js、router.js、cloud.js、portable.js 与 assets/styles（town-theme.css 统一到三板配色） |
 | API 和数据库 | consturct/code/static/_worker.js、scripts/tamako/schema.sql |
 
 表中 assets 相对 consturct/code。目录名 consturct 是历史拼写。两个前端脚本包共享 Worker 和登录态，跨包会重新载入文档。编辑器继续使用旧 IndexedDB，所以用户草稿不需要转换。聊天板临时草稿仅存在内存，刷新或离开到跨包页面会清空。

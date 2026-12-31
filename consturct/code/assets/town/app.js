@@ -77,8 +77,9 @@ const posts=fieldNotes()
 let mode=0,sort=0,search='',lastY=0
 const comments=i=>[...posts[i].lines,...(db.talk[i]||[])],closed=i=>posts[i].type===4||db.closed[i],name=u=>'<span class="face" style="background:'+['#a9d7ff','#ffcd9f','#bdedbb','#ffe046','#d5bdff','#ffb3d7','#75f4d3' ][u%7]+'">'+users[u][0]+'</span>'+users[u]
 function header(room,hall=false){
- const inClub=room!=null,personal=!hall&&!inClub&&mode===4&&!location.hash.startsWith('#new')
- const desk=!hall&&!inClub&&!personal&&mode!==3
+ const asking=location.hash==='#ask'||location.hash.startsWith('#ask/')
+ const inClub=room!=null,personal=!hall&&!inClub&&!asking&&mode===4&&!location.hash.startsWith('#new')
+ const desk=asking||(!hall&&!inClub&&!personal&&mode!==3)
  $('header').innerHTML=`<div class="wrap townNav">
  <a href="#hall" title="返回作品板"><img src="${photos[10]}" alt="TAMAKO"></a>
  <nav aria-label="社区分区">
@@ -123,11 +124,15 @@ function partnerForm(){
   if(title&&body)newTopic({title,body,type:3})
  }
 }
-function compose(){location.replace('/'+(intent==='fun'?'?intent=fun':'')+'#ask')}
+function compose(){
+ if(location.hash==='#ask'||location.hash.startsWith('#ask/')){scrollTo(0,0);askPage(cloud.me?location.hash.slice(5)||undefined:undefined);return}
+ location.hash='#ask'
+}
 
 function route(){
  if(!cloud.ready)return
- if(/^#(?:studio|ask|work|person)(?:\/|$)/.test(location.hash)){location.reload();return}
+ if(typeof askState!=='undefined'&&askState&&askDirty&&!(location.hash==='#ask'||location.hash.startsWith('#ask/')))askFlush()
+ if(/^#(?:studio|work|person)(?:\/|$)/.test(location.hash)){location.reload();return}
  d.close();
  let [h,focusId]=location.hash.slice(1).split('~')
  if(h==='sea'||/^wave(?:[0-9]+|u[0-9a-f]{32})$/.test(h)){
@@ -147,7 +152,8 @@ function route(){
  const roomRoute=h.match(/^(?:club|chat)(0|[1-9]\d?)$/)
  const roomIndex=roomRoute&&clubs[+roomRoute[1]]?+roomRoute[1]:null
  const inZone=!!zoneOf(-1)
- let town=inZone||roomIndex!=null||/^(board[0-4]|partner|clubs|new|register|(?:wave|p)\d+)$/.test(h)
+ const askRoute=h.match(/^ask(?:\/(u[a-f0-9]{32}))?$/)
+ let town=inZone||roomIndex!=null||!!askRoute||/^(board[0-4]|partner|clubs|new|register|(?:wave|p)\d+)$/.test(h)
  if(!town&&/^work\d+$/.test(h)&&state.works[+h.slice(4)]){location.replace('#work/'+state.works[+h.slice(4)].id);return}
  document.querySelectorAll('body>header,body>footer').forEach(el=>el.remove())
  main.className='wrap';document.querySelector('.townStatus')?.remove()
@@ -160,7 +166,7 @@ function route(){
  const room=h==='clubs'||inZone?-1:roomIndex!=null?roomIndex:/^p\d+$/.test(h)?posts[+h.slice(1)]?.club:null
  header(room);$('body>header').insertAdjacentHTML('afterend',statusBar(true));let match=h.match(/^(?:p|wave)(\d+)$/)
  if(room!=null&&!h.startsWith('p')){scrollTo(0,0);forumPage(room);if(h.startsWith('chat'))focusChat(room);return}
- if(h==='partner'){partnerForm()}else if(h==='new'){if(cloud.me)compose();else{board();account()}}else if(h==='register'){board();account(true)}else if(match&&posts[+match[1]]){let i=+match[1];detail(i)
+ if(h==='partner'){partnerForm()}else if(h==='new'){if(cloud.me)compose();else{board();account()}}else if(askRoute){if(cloud.me)askPage(askRoute[1]);else{board();account()}}else if(h==='register'){board();account(true)}else if(match&&posts[+match[1]]){let i=+match[1];detail(i)
  if(focusId){
   const n=comments(i).findIndex((_,j)=>floorId(i,j+1)===focusId)
   if(n>=0){onlyOP=false;floors();requestAnimationFrame(()=>{if(current===i&&$('.thread'))jump(n+1)})}

@@ -1,0 +1,72 @@
+/* TAMAKO 统一主题：发布作品、作品页沿用三板的白色卡片、浅灰画布与青绿色主按钮 */
+:root{--ink:#192e3b;--muted:#687987;--fin:#e3e8eb;--sun:#0b7366;--paper:#f5f7f8}
+body{background:#f5f7f8;color:#192e3b;font:15px/1.65 "Microsoft YaHei",sans-serif}
+header{background:#fff;border-bottom:1px solid #dce5e7}
+.bar{height:80px}
+.brand{width:152px}
+header .bar nav a{color:#516375}
+header .bar nav a[aria-current]{color:#09675e}
+.deskLink{color:#1d4c57;font-weight:650;font-size:15px}
+.deskLink:hover{color:#08766c}
+.cta{color:#fff;background:#13675e;border-radius:9px;min-height:40px;padding:9px 20px;font-weight:650;font-size:15px}
+.cta:not(:disabled):hover{background:#0d554d;color:#fff}
+.cta:disabled{opacity:.5}
+.secondary{border:1px solid #cdd9df;border-radius:9px;background:#fff;color:#1d4c57;font-weight:600;min-height:40px;padding:8px 16px}
+.secondary:hover{background:#f1f6f6}
+.under{color:#096e64}
+.under:hover{color:#0b5c53}
+#self{color:#1d4c57}
+select,.toolPanel input,.plain input,.editBlock input:not([type=file]):not([type=checkbox]),.qset input,.qset select,.qset textarea{border:1px solid #d3e1e2;border-radius:10px;background:white;color:#203c43}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#68c7ba;box-shadow:0 0 0 3px #0a8b7a1a}
+dialog{background:#fff;border-radius:16px}
+.read p,.plain p,.plain li{color:#3f5563}
+.plain .item{border-top-color:#e3ebee}
+.plain .item p:last-child{color:#0b6f63}
+.kicker{color:#527080}
+.hint{color:#687987}
+footer.wrap{border-top-color:#e3e8eb;color:#687987}
+.motto{color:#192e3b}
+.motto:hover{color:#08766c}
+
+/* 发布作品 */
+.editPage{color:#192e3b}
+.edithead{border-bottom:1px solid #e3e8eb;background:#f5f7f8f2;padding:14px 0}
+.edithead h2{font-size:22px;font-weight:750;letter-spacing:.01em;color:#192e3b}
+.edithead a{color:#096e64;font-size:14px;font-weight:600}
+.edithead .buttons{gap:8px}
+#draftbtn{border:1px solid #cdd9df;border-radius:9px;background:#fff;color:#1d4c57;font-weight:600;min-height:40px;padding:8px 16px}
+#draftbtn:hover{background:#f1f6f6}
+.qset{background:#fff;border:1px solid #dfe6ec;border-radius:13px}
+.qset label{color:#24394b}
+.qset small{color:#687987}
+.bigtitle{color:#192e3b}
+.bigtitle::placeholder,.introbox::placeholder{color:#99a7b1}
+.introbox{color:#3f5563}
+.editBlock{background:#fff;border:1px solid #dfe6ec;border-radius:13px;box-shadow:0 1px 3px #122b4305;padding:16px 18px}
+.editBlock .line strong{color:#24394b;font-size:14px}
+.editBlock .order button{background:#eef3f5;border:1px solid #dfe6ec;border-radius:8px;color:#334e5c}
+.editBlock .order button:hover{color:#06695e;border-color:#9fd3c8}
+.editBlock textarea,.codebox{background:#f7fafb;border:1px solid #e3ecee;border-radius:10px;color:#203c43}
+.editBlock .localmedia,.coverMini{border-radius:10px}
+.footBlock label{color:#4c5f6c}
+.pick,.plain .pick,.toolPanel .pick{background:#eff8f5;border:1px dashed #b9dcd4;border-radius:10px;color:#0b6a5e;font-weight:600}
+.addstrip{border:1.5px dashed #c5d5d8;border-radius:13px}
+.addstrip button{background:#fff;border:1px solid #d3e1e2;border-radius:10px;color:#1d4c57;font-weight:600;font-size:13px;padding:7px 13px}
+.addstrip button:hover{border-color:#68c7ba;color:#06695e;background:#f2fbf8}
+.toolPanel{background:#fff;border:1px solid #dfe6ec;border-radius:13px;box-shadow:0 1px 3px #122b4305}
+.toolPanel h3{font-size:16px;color:#1c3340}
+.toolPanel .hint{color:#687987;font-size:13px}
+.toolPanel label{color:#24394b;font-size:14px;font-weight:600}
+.tagpick button{color:#0b6a5e;background:#f1f7f6;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:500}
+.tagpick button:hover{background:#e0f3ee}
+
+/* 作品页外围（阅读主题本身保留） */
+.crumb{color:#687987}
+.crumb a{color:#096e64;font-weight:600}
+.sourceQ{background:#e7f4f0;color:#1d4b46;border-radius:12px}
+.topics button{background:#f1f7f6;color:#0b6a5e}
+.articleTop .bookmark{background:#fff;border-color:#dfe6ec;color:#192e3b}
+.articleTop .bookmark.on{background:#e0f5ef;color:#0b7366}
+.articleWrap{box-shadow:0 1px 3px #122b4305}
+.grid .card .cover{border-radius:13px}
+.byrow .status{color:#5b6e7b}

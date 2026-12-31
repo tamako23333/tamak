@@ -4,7 +4,7 @@
 <title>TAMAKO · 聊天板 / 创作台 / 作品板</title>
 <meta name="description" content="{{ site.Params.description }}">
 <link rel="icon" href="/tamako/tamako-icon.svg">
-{{- $styles := slice (resources.Get "styles/discover.css") (resources.Get "styles/more.css") (resources.Get "styles/v4.css") | resources.Concat "tamako/site.css" | minify | fingerprint -}}
+{{- $styles := slice (resources.Get "styles/discover.css") (resources.Get "styles/more.css") (resources.Get "styles/v4.css") (resources.Get "styles/town-theme.css") | resources.Concat "tamako/site.css" | minify | fingerprint -}}
 
 {{ $board := resources.Get "town/board.css" | fingerprint }}
 {{ $shared := resources.Get "town/shared.css" | fingerprint }}
@@ -35,11 +35,11 @@
   {{- $sources = $sources | append (resources.Get (printf "js/%s.js" .)) -}}
 {{- end -}}
 {{- $script := $sources | resources.Concat "tamako/community.js" | fingerprint -}}
-{{ $app := slice (resources.Get "js/avatar.js") (resources.Get "town/emoji.js") (resources.Get "town/network.js") (resources.Get "town/reflection.js") (resources.Get "town/clubs.js") (resources.Get "town/field-notes.js") (resources.Get "town/desk.js") (resources.Get "town/intel-export.js") (resources.Get "town/app.js") | resources.Concat "town/online.js" | fingerprint }}
+{{ $app := slice (resources.Get "js/avatar.js") (resources.Get "town/emoji.js") (resources.Get "town/network.js") (resources.Get "town/reflection.js") (resources.Get "town/clubs.js") (resources.Get "town/field-notes.js") (resources.Get "town/desk.js") (resources.Get "town/ask.js") (resources.Get "town/intel-export.js") (resources.Get "town/app.js") | resources.Concat "town/online.js" | fingerprint }}
 
 <script>
 (()=>{
- const isTool=()=>/^#(studio|work|ask|person|invite)(\/|$)/.test(location.hash)
+ const isTool=()=>/^#(studio|work|person|invite)(\/|$)/.test(location.hash)
  function legacy(){
   const match=location.hash.match(/^#q\/(town17|u[\da-f]{32})$/)
   if(match)history.replaceState(null,'','/#p'+(match[1]==='town17'?'17':match[1]))

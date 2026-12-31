@@ -232,7 +232,7 @@ function account(signup=false){
 }
 const cleanMedia=src=>/^\/api\/community\/media\/u[a-f0-9]{32}$/.test(src)?src:'/tamako/tamako-icon.svg'
 function mapCloud(x){
- cloud.mailEnabled=x.mailEnabled===true;cloud.me=x.me;cloud.admin=x.admin;cloud.pendingReports=x.pendingReports;cloud.partnerPublisher=x.partnerPublisher;cloud.forum=x.forum||[]
+ cloud.mailEnabled=x.mailEnabled===true;cloud.me=x.me;cloud.admin=x.admin;cloud.pendingReports=x.pendingReports;cloud.partnerPublisher=x.partnerPublisher;cloud.r2=x.r2===true;cloud.forum=x.forum||[]
  let people=new Map()
  for(const m of x.people){
   if(m.id===x.me){cloud.profile=m;cloud.name=m.name;users[6]=esc(m.name);bios[6]=m.bio;people.set(m.id,6)}
@@ -254,7 +254,7 @@ function mapCloud(x){
   if(!people.has(r.author)||r.kind!=='question')continue
   const doc=JSON.parse(r.doc),i=posts.length
   if(doc.board===3&&doc.partnership!==true)continue
-  const p={fun:doc.intent==="fun",tags:doc.tags||[],media:doc.media||[],tips:doc.tips||[],lead:doc.lead||0,topic:doc.topic,id:r.id,u:people.get(r.author),title:doc.title,body:doc.intro,prize:doc.prize||'',club:doc.club??null,type:doc.board??1,spark:doc.spark,nextStep:doc.nextStep,group:Math.max(0,groups.indexOf(doc.topic)),lines:[],created:r.created,photo:doc.media?.find(m=>m.type==='image')?.src}
+  const p={fun:doc.intent==="fun",tags:doc.tags||[],media:doc.media||[],tips:doc.tips||[],lead:doc.lead||0,topic:doc.topic,id:r.id,u:people.get(r.author),title:doc.title,body:doc.intro,prize:doc.prize||'',club:doc.club??null,type:doc.board??1,spark:doc.spark,nextStep:doc.nextStep,group:Math.max(0,groups.indexOf(doc.topic)),lines:[],created:r.created,revision:r.updated,photo:doc.media?.find(m=>m.type==='image')?.src}
   posts.push(p);byId.set(r.id,i);db.time[i]=r.updated
   if(r.author===x.me)db.own.push(p)
  }

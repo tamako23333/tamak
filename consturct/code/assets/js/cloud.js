@@ -51,8 +51,9 @@ async function cloudRead(init=false){
  self.title=signed()?'我的':'登录或加入'
  self.setAttribute('aria-label',self.title)
  if(signed()){
+   const mine=x.people.find(m=>m.id===x.me)
    self.dataset.go='board4'
-   self.innerHTML='<img src="'+artFace(online.me)+'" alt="我的主页">'
+   self.innerHTML=mine?.avatar?'<img src="/api/community/profile-image/'+mine.avatar+'" alt="我的主页">':'<img src="'+artFace(online.me)+'" alt="我的主页">'
  }else{
    delete self.dataset.go
    self.textContent='登录'

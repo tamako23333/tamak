@@ -695,3 +695,103 @@ canvas.warp{position:fixed;inset:0;width:100vw;height:100vh;z-index:1000}
 .assetRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
 .assetRow a{color:#146958;font-size:14px}
 .folioCover strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+
+/* 发起创作：沿用创作台的卡片与配色，留在同一个社区页面里 */
+.askPage{--muted:#687987;--edge:#e3e8eb;--ink:#0b7366}
+.askPage [hidden]{display:none!important}
+.askPage .deskTop{height:58px}
+.askSplit{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:22px;align-items:start}
+.askCard{background:white;border:1px solid #dfe6ec;border-radius:15px;box-shadow:0 1px 3px #122b4305;padding:24px 28px 22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.askField{display:block;font-size:14px;font-weight:650;color:#24394b}
+.askField>span:not(.askSr){display:block;margin-bottom:6px}
+.askSr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.askField textarea,.askField input{margin:0;width:100%;font-weight:400;font-size:15px;padding:11px 13px;border:1px solid #d3e1e2;border-radius:10px;background:white;color:#203c43;line-height:1.65;resize:vertical}
+.askField textarea:focus,.askField input:focus,.askPiece textarea:focus,.askPiece input:focus{outline:none;border-color:#68c7ba;box-shadow:0 0 0 3px #0a8b7a1a}
+.askTitleField textarea{font-size:19px;font-weight:650;line-height:1.5;min-height:76px;padding:13px 15px}
+.askPicker{border:1.5px dashed #c5d5d8;background:#f7fafb;border-radius:13px;padding:20px 16px;text-align:center;transition:.15s}
+.askPicker.drag{border-color:#08766c;background:#eff9f6}
+.askPicker h3{font-size:17px;color:#1c3340}
+.askPicker p{font-size:13px;color:#647787;margin:5px 0 14px}
+.askPicker .pickLines{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.chooseAsset{display:inline-flex;align-items:center;gap:7px;position:relative;background:white;border:1px solid #d3e1e2;border-radius:24px;padding:9px 15px;font-size:14px;font-weight:600;color:#1d3e48;cursor:pointer;transition:.15s}
+.chooseAsset:hover{border-color:#68c7ba;color:#06695e;background:#f2fbf8}
+.chooseAsset svg{width:18px;height:18px;flex:none}
+.chooseAsset input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%;height:100%;margin:0}
+.chooseAsset:focus-within{outline:3px solid #496fce;outline-offset:2px}
+#askWait{display:block;color:#983d34;font-size:13px;margin-top:8px}
+#askWait:empty{display:none}
+#askStrip:empty{display:none}
+.askPiece{border:1px solid #dfe6ec;border-radius:13px;padding:13px 14px;background:#fbfcfd}
+.askPiece+.askPiece{margin-top:11px}
+.askPiece .line{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.askPiece .order{display:flex;gap:4px;margin-left:auto}
+.askPiece .order button{width:30px;height:30px;border-radius:8px;background:#eef3f5;border:1px solid #dfe6ec;display:grid;place-items:center;font-size:14px;color:#334e5c}
+.askPiece .order button[data-raw="draw"]{width:auto;padding:0 10px;display:inline-flex;gap:4px;align-items:center;font-size:13px}
+.askPiece .order button:hover,.asCover:hover,.cueBtns button:hover{color:#06695e;border-color:#9fd3c8}
+.askPiece .order button:disabled{opacity:.4;cursor:default}
+.askPiece :is(img,video,audio){display:block;width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#eef3f4}
+.askPiece audio{background:none;border-radius:0}
+.askPiece .cueBtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.askPiece .cueBtns button,.asCover{border-radius:18px;background:#eef5f6;border:1px solid #d9e5e7;color:#1d4c57;padding:5px 11px;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.asCover.chosen{background:#e0f5ef;border-color:#7ac7b6;color:#08685d;font-weight:650}
+.askPiece textarea,.askPiece input{width:100%;border:1px solid #d3e1e2;border-radius:10px;padding:9px 11px;font-size:14px;font-weight:400;background:white;margin:8px 0 0;resize:vertical}
+.giftChoice{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#24394b;cursor:pointer}
+.giftChoice input{width:17px;height:17px;margin:0;accent-color:#096459}
+.askActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:4px}
+.askPage .primary{background:#13675e;color:white;border:0;box-shadow:none;border-radius:9px;padding:9px 22px;font-weight:650;font-size:15px}
+.askPage .primary:hover{background:#0d554d;color:white}
+.askActions .secondary,.askPeek .secondary{border:1px solid #cdd9df;border-radius:9px;background:white;color:#1d4c57;font-size:14px;font-weight:600;padding:8px 17px}
+.askActions .secondary:hover{background:#f1f6f6}
+.askActions .link{font-size:14px;color:#096e64;font-weight:600;margin-left:auto}
+.askActions :disabled,.askSketch :disabled{opacity:.5;cursor:wait}
+.askAside{position:sticky;top:16px;min-width:0}
+.askPreview{background:white;border:1px solid #dfe6ec;border-radius:13px;padding:16px 18px;box-shadow:0 1px 3px #122b4305}
+.askPreview h3{font-size:15px;color:#1c3340;margin-bottom:12px}
+.askCardPreview .askCover{position:relative;border-radius:10px;overflow:hidden;background:#eaf3f1;aspect-ratio:16/10;display:grid;place-items:center;margin-bottom:11px}
+.askCardPreview .askCover img{width:100%;height:100%;object-fit:cover;display:block}
+.askCardPreview .askCover>span{position:absolute;right:8px;bottom:8px;background:#10203490;color:white;font-size:12px;border-radius:5px;padding:1px 7px}
+.askCardPreview .askCover .askCoverFallback{position:static;background:none;color:#4f6c72;font-size:14px;font-weight:600;padding:0;font-size:14px}
+.askCardPreview h4{font-size:17px;line-height:1.45;color:#1b3340;overflow-wrap:anywhere}
+.askCardPreview h4.empty{color:#8a98a2;font-weight:500;font-size:15px}
+.askCardPreview p{font-size:14px;color:#4c5f6c;line-height:1.7;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.askPreviewBy{display:flex;align-items:center;gap:7px;font-size:13px;color:#5b6e7b;margin-top:11px;flex-wrap:wrap}
+.askPreviewBy img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.askPreviewBy .askFace{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffdf92;color:#282957;font-weight:800;font-size:12px;flex:none}
+.askPreviewBy em{font-style:normal;background:#e5f6f2;color:#0b7a6c;font-size:12px;border-radius:5px;padding:1px 6px}
+.askPreviewBy b{margin-left:auto;color:#8a5a0e;font-weight:600}
+.askCardPreview>small{display:inline-block;margin-top:9px;font-size:12px;color:#59717c;background:#f1f6f6;border-radius:5px;padding:1px 7px}
+.askAside .hint{font-size:13px;line-height:1.7;color:#687987;margin:11px 2px 0}
+.askPeek .askTip{margin-top:10px;background:#f2f8f6;border-radius:8px;padding:8px 10px;font-size:14px;color:#39515e;-webkit-line-clamp:unset;display:block}
+.askMissing{padding:32px 28px;gap:14px;align-items:flex-start}
+.askMissing .primary{display:inline-block}
+dialog.askSketchDialog:not(.suitcase):not(.lightbox){width:min(760px,94vw)}
+dialog.askRulesDialog:not(.suitcase):not(.lightbox){width:min(620px,94vw)}
+.askSketch .brush{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.askSketch .brush button[data-color]{height:25px;width:25px;border-radius:50%;border:1px solid #0002}
+.askSketch .brush button[aria-pressed=true]{outline:2px solid #203c43;outline-offset:2px}
+.askSketch .brush button:not([data-color]){font-size:14px;margin-left:6px;color:#146958}
+#askPad{display:block;touch-action:none;cursor:crosshair;max-width:100%;max-height:58vh;width:auto;height:auto;margin:0 auto 12px;border-radius:9px;box-shadow:0 0 0 1px #20364a17;background:#f4f8f8}
+.askSketch .line{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.askSketch small{color:#5b707c;font-size:13px}
+.askSketch .primary{background:#0b7366;color:white;border:0;box-shadow:none;border-radius:9px;padding:8px 18px;font-weight:650}
+.askRules{font-size:14px;line-height:1.75;color:#2a404d}
+.askRules h4{font-size:15px;margin:14px 0 4px;color:#16303c}
+.askRules p{margin:8px 0}
+.askRule{border-top:1px solid #e5edef;padding:9px 0}
+.askRule b{display:block;font-size:14px;color:#1b3641}
+.askRule span{display:block;color:#596e7a}
+.askRule em{display:block;font-style:normal;color:#0b6f63;margin-top:2px}
+.askRules .primary{margin-top:12px;background:#0b7366;color:white;border:0;box-shadow:none;border-radius:9px;padding:8px 20px}
+@media(max-width:850px){
+ .askSplit{grid-template-columns:1fr;gap:16px}
+ .askAside{position:static;max-width:460px;width:100%;margin:0 auto}
+}
+@media(max-width:560px){
+ .askCard{padding:16px 14px 15px;gap:13px}
+ .askPicker{padding:16px 10px}
+ .askPicker .pickLines{gap:7px}
+ .chooseAsset{padding:8px 11px;font-size:13px;gap:5px}
+ .askTitleField textarea{font-size:17px}
+ .askActions .primary{flex:1;text-align:center}
+ .askActions .link{margin-left:0}
+}
