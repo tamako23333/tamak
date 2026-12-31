@@ -13,13 +13,15 @@ npx wrangler pages deploy consturct/code/public --project-name tamak --branch ma
 
 上面的直接上传命令沿用现有绑定。这里的 wrangler.toml 是生产配置模板，路径以项目根目录为基准。如需更新绑定，请核对后把模板放在一个独立发布目录的根部，并将 Hugo 站点构建到该目录下的 consturct/code/public，再在发布目录执行 npx wrangler pages deploy --project-name tamak --branch master。确保目标准确，不上传任何私有资料。
 
-首次建库和升级时执行 schema.sql。配置发信服务后公开注册需要昵称、邮箱与一次性验证码。原有邀请和密钥登录保留。老用户用密钥登录后，在「我的 → 账号设置 → 邮箱与分享」验证邮箱即可启用邮箱登录。保留每 IP 每小时 5 次公开注册尝试和 50 个普通成员名额。
+首次建库和升级时执行 schema.sql。账号用邮箱和密码登录；注册必须验证邮箱，可选填邀请码。已绑定邮箱的老用户可在「忘记密码 / 首次设置」设置密码。重置密码会退出所有设备。未绑定的账号须从已有会话进入「设置 → 邮箱、密码与分享权限」完成绑定后再退出。上线前确认这类账号的迁移安排。旧库 members.login 仅作为兼容占位列，不再用于认证。
+
+先创建 member_passwords 表，并为每个环境单独生成至少 32 个随机字节作为 Pages Secret TAMAKO_PASSWORD_SECRET。不要随部署重新生成或与 Resend 密钥共用；丢失或轮换后须通过邮件重设密码。浏览器用 Web Crypto PBKDF2-SHA256（600000 次，按规范化邮箱区分）派生凭据，服务端用独立密钥做 HMAC-SHA256，数据库只保存验证值。派生凭据等同密码，仅通过 HTTPS 传输，不记录请求体。回归测试：node scripts/tamako/test_registration.mjs（Node 24，内存 SQLite 和模拟发信）。
 
 ### 邮箱服务
 
-在部署新 Worker 前，先给对应 D1 执行幂等 schema.sql，创建 member_emails 和 mail_codes。无需迁移既有账号。请先在 Resend 验证发信域名，创建只允许该域名发送的 API key。在 Cloudflare Pages 项目 tamak 的生产环境中设置密钥 RESEND_API_KEY，以及变量 TAMAKO_MAIL_FROM（例如验证 mail.tamak.xyz 后可用 TAMAKO <hello@mail.tamak.xyz>）。密钥不得写入仓库、构建产物或日志。开发环境使用隔离的测试凭据。未配置时验证码服务返回 503，公开注册沿用昵称注册和一次性展示登录密钥，原有密钥仍可登录。
+在部署新 Worker 前，先给对应 D1 执行幂等 schema.sql，创建 member_emails 和 mail_codes。无需迁移既有账号。请先在 Resend 验证发信域名，创建只允许该域名发送的 API key。在 Cloudflare Pages 项目 tamak 的生产环境中设置密钥 RESEND_API_KEY，以及变量 TAMAKO_MAIL_FROM（例如验证 mail.tamak.xyz 后可用 TAMAKO <hello@mail.tamak.xyz>）。密钥不得写入仓库、构建产物或日志。开发环境使用隔离的测试凭据。未配置时不可注册。
 
-验证码按注册、登录和绑定分开，绑定还校验当前账号。每次验证码有效期 10 分钟，最多尝试 5 次，同一用途 60 秒后可重发。为限制费用，每个邮箱每小时最多申请 5 次，每 IP 每小时最多 12 次，全站每日最多申请 90 次。上线前用自有测试邮箱验证注册、退出、验证码登录和旧账号绑定。
+验证码按注册、重设密码和绑定分开，绑定还校验当前账号。每次验证码有效期 10 分钟，最多尝试 5 次，同一用途 60 秒后可重发。每个邮箱每小时最多申请 5 次，每 IP 每小时最多 12 次，全站每日最多申请 90 次。
 
 名片和邮箱独立授权。账号设置中仅可对已关注的作者逐个授权。用户取消关注时同时撤销邮箱授权。打包时按当前有效授权重新读取，邮箱默认不导出，不能写入公开主页、站点或项目 ZIP。
 
@@ -33,7 +35,7 @@ npx wrangler pages deploy consturct/code/public --project-name tamak --branch ma
 
 ## 街区云端版
 
-- 首页与 /community 共用 TAMAKO_DB 和 HttpOnly 登录会话。/#register 无须邀请码，注册后保存 48 位随机登录密钥。密钥不写入浏览器本地存储。每个 IP 每小时最多尝试 5 次公开注册，保留 50 个普通成员名额，访客可浏览。旧邀请注册和管理继续保留。无邮件找回，登录后可以从创作室更换密钥。
+- 首页与 /community 共用 TAMAKO_DB 和 HttpOnly 登录会话。昵称保存成功后 30 天内不能再次修改。profile_images 每位成员最多各保留一份压缩后的头像与壁纸，不使用 R2。
 - /local 是旧体验版入口，仅访问同源浏览器内的旧版数据。新账号不会自动接收本地草稿。在线回复草稿按会员 ID 和帖子 ID 存放在浏览器。
 - /api/community/town 在原 state 上附加按回复聚合的表情和楼主收录标记。town-action 处理引用、回复、表情、关注、情报和结案。回复 target 以 town:类型:父回复ID 表示引用。示例楼号固定，真实回复按数据库 ID 关联。作品与问题复用 save，图片复用 upload。无新表，现有数据库不要重建。昵称、反应和帖子按加载时获取，刷新查看他人最新操作，无后台常驻轮询。
 - 构建步骤与原流程一致。若要扩大注册，先改造全量读取、分页、滥用防护和监控。不要自动启用 R2 或收费套餐。

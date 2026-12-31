@@ -23,7 +23,12 @@ hugo -s consturct/code --minify
 
 ## 发布
 
-Cloudflare Pages 项目是**直接上传模式**，没有接 GitHub，push 不会触发部署。
+每次 TAMAKO 更新默认完成本地、GitHub 和线上三端同步，除非用户明确只做本地修改。不能只部署不推送，也不能把推送成功当作上线成功。
+
+1. 核对 origin/master 与当前变更，运行 `node scripts/tamako/test_registration.mjs` 和相关测试。仅提交本次项目文件，不包含凭据、数据库、构建产物或 capital-nomad。
+2. 用 `git archive` 从本地提交导出 consturct/code，在空目录构建。普通推送到 tamako23333/tamak 的 master，禁止强推。若远端有其他改动，先核对并保留。
+3. 核对 Cloudflare Pages 项目 tamak 的生产部署。若未自动成功发布同一提交，核对绑定和数据库迁移后，只上传该提交的 Hugo 产物，指定 `--branch master --commit-hash <完整提交号>`。
+4. 验证本地 HEAD、GitHub master、生产版本一致，检查 tamak.xyz 和相关接口。回复时报告提交号及部署结果，任一环节失败必须说明。
 
 ### 方式 A：已登录 wrangler
 
@@ -77,5 +82,5 @@ bash scripts/deploy_site.sh
 - `scripts/d1_schema.sql`：D1 建表 SQL。
 - Pages 项目 `tamak` 需要：D1 绑定变量 `DB`；环境变量 `WRITE_KEY`（secret）。未绑定/未设 key 时 API 返回 401/500。
 - 页面 `static/experiment/efficiency-record.html`：本机 localStorage + “保存并上传” + “云端导出 CSV”。
-- 直接上传模式，Git push 不部署；改完执行 `hugo -s consturct/code --minify` 后 `npx wrangler pages deploy consturct/code/public --project-name tamak`。
+- 发布按上方三端同步流程执行。
 - 安全：`WRITE_KEY` 存在浏览器 localStorage，适合个人实验记录；要更强保护，在 Cloudflare Access 里把 `/api/*` 设为需登录。

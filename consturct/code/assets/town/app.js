@@ -7,7 +7,7 @@ users.push('我');bios.push('社区成员');groups.push('其他奇想')
 const $=s=>document.querySelector(s),main=$('main'),d=$('dialog'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 let state={works:[],ideas:[],comments:{},joined:[],stars:[]},galleryDB,section=0
 function pop(title,html){d.innerHTML='<div class="flex"><h3 class="grow">'+title+'</h3><button aria-label="关闭" onclick="d.close()" style="font-size:22px">×</button></div><hr>'+html;d.showModal();d.scrollTop=0}
-d.onclick=e=>{if(!d.querySelector("#personalKey")&&e.target===d&& (e.clientX<d.getBoundingClientRect().left||e.clientX>d.getBoundingClientRect().right))d.close()}
+d.onclick=e=>{if(e.target===d&& (e.clientX<d.getBoundingClientRect().left||e.clientX>d.getBoundingClientRect().right))d.close()}
 
 function home(n=section,query=$('header input').value){
  section=n
@@ -89,7 +89,7 @@ function header(room,hall=false){
  <div class="grow"></div>
  <input aria-label="搜索帖子" placeholder="${hall?'搜作品、作者…':inClub?'搜频道、聊天…':personal?'搜我的动态…':'搜需求、线索…'}" value="${hall||inClub?'':esc(search)}">
  <a class="primary" ${inClub?`onclick="event.preventDefault();focusChat(${room})"`:''} href="${hall?'#studio':inClub?'#clubs':'#new'}">${hall?'＋ 发布作品':inClub?'＋ 发帖':'＋ 发起创作'}</a>
- <a class="selfLink" href="#board4" title="我的创作空间" aria-label="我的" ${personal?'aria-current="page"':''}>${cloud.me?esc(Array.from(cloud.name)[0]):'我的'}</a>
+ <a class="selfLink" href="#board4" title="我的创作空间" aria-label="我的" ${personal?'aria-current="page"':''}>${cloud.me?faceImage(6,esc(Array.from(cloud.name)[0])):'我的'}</a>
  </div>`
  $('header input').oninput=e=>{
   if(hall)return home(section,e.target.value)
@@ -126,7 +126,7 @@ function partnerForm(){
 function compose(){location.replace('/'+(intent==='fun'?'?intent=fun':'')+'#ask')}
 
 function route(){
- if(!cloud.ready||d.querySelector('#personalKey'))return
+ if(!cloud.ready)return
  if(/^#(?:studio|ask|work|person)(?:\/|$)/.test(location.hash)){location.reload();return}
  d.close();
  let [h,focusId]=location.hash.slice(1).split('~')
@@ -255,6 +255,7 @@ function assetAvatar(u){
  if(!id)return ''
  const color=['#ffde9f','#c5defd','#badfc4','#ffc6cf'][id.charCodeAt(1)%4]
  const mark=['hill','bird','house','moon'][id.charCodeAt(2)%4]
+ if(cloud.avatars?.[u])return `<a class="assetAvatar" href="/#person/${id}" aria-label="查看 ${users[u]} 的主页">${faceImage(u,'')}</a>`
  return `<a class="assetAvatar" href="/#person/${id}" aria-label="查看 ${users[u]} 的主页"><svg viewBox="0 0 300 300" aria-hidden="true" style="background:${color}"><g transform="translate(0 40)">${avatarMark({mark})}</g></svg></a>`
 }
 function itemDetail(i,k){
@@ -563,7 +564,7 @@ function updateEmoji(i,j,n){
 
 let current=-1,onlyOP=false,reverse=false,target=0
 const parentOf=(i,n)=>comments(i)[n-1]?.[3]??0
-function speaker(u){return u>=6?'<span class="portrait me">'+(u===6?'我':users[u][0])+'</span>':'<img class="portrait" src="'+photos[[0,1,3,2,5,4][u]]+'" alt="">'}
+function speaker(u){if(cloud.avatars?.[u])return faceImage(u,'');return u>=6?'<span class="portrait me">'+(u===6?'我':users[u][0])+'</span>':'<img class="portrait" src="'+photos[[0,1,3,2,5,4][u]]+'" alt="">'}
 function dateAt(n){return n?new Date(n).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}
 function authorLink(u){return cloud.ids[u]?'<a href="/#person/'+cloud.ids[u]+'">'+users[u]+'</a>':users[u]}
 function titleOf(i,n){return n?comments(i)[n-1]:[posts[i].u,posts[i].body]}
@@ -751,7 +752,7 @@ function packOpen(){if(!cloud.me)return account();
  <label><input type="checkbox" id="reflectionOpt"><span><b>发言与上下文 · 供本地 AI 整理</b><small>附上原帖和回复，方便回看。TAMAKO 不会把内容发给 AI。</small></span></label>
  <details><summary>这些资料可以怎么用？</summary><p>翻翻几年前的留言，你还认同当时的自己吗？把这些年说过的话收在一起，也许能写成一篇文章、一本回忆录，做成一个游戏，或是编成一本自己的经典语录。</p><p>希望这只行囊，能成为你掌握自己数据的第一步。</p></details>
  <details><summary>为什么有些关注者的邮箱不能带走？</summary><p>只有关注者愿意把邮箱分享给你，你才能带走。</p></details>
- <small class="privacy">原始素材可在公开主页的账号管理中下载。行囊没有加密，请妥善保管。</small>
+ <small class="privacy">行囊没有加密，请妥善保管。</small>
  <button class="take" onclick="takeHome()">下载我的行囊　↓ ZIP</button><small id="packStatus" role="status">解压后，打开 index.html 就能阅读。</small></div>`
  d.querySelectorAll('input').forEach(el=>el.onchange=()=>d.querySelector('.take').disabled=!d.querySelector('input:checked:not(:disabled)'))
  d.showModal();d.scrollTop=0

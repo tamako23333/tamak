@@ -67,3 +67,22 @@ CREATE TABLE IF NOT EXISTS member_emails (
 CREATE TABLE IF NOT EXISTS mail_codes (
  scope TEXT PRIMARY KEY, proof TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS member_passwords (
+ member TEXT PRIMARY KEY REFERENCES member_emails(member) ON DELETE CASCADE,
+ verifier TEXT NOT NULL, updated INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS nickname_changes (
+ member TEXT PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+ changed INTEGER NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS track_nickname AFTER UPDATE OF nickname ON members
+WHEN OLD.nickname <> NEW.nickname
+BEGIN
+ INSERT INTO nickname_changes(member,changed) VALUES(NEW.id,unixepoch()*1000)
+ ON CONFLICT(member) DO UPDATE SET changed=excluded.changed;
+END;
+CREATE TABLE IF NOT EXISTS profile_images (
+ member TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ kind TEXT NOT NULL CHECK(kind IN ('avatar','wallpaper')),
+ image_id TEXT NOT NULL UNIQUE, content BLOB NOT NULL, PRIMARY KEY(member,kind)
+);

@@ -1,4 +1,4 @@
-import sys,uuid
+import os,sys,uuid
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 url=sys.argv[1].rstrip('/')
@@ -14,19 +14,16 @@ with sync_playwright() as pw:
   p.on('response',lambda r:print('failure',r.status,r.url[:70]) if r.status>=400 else None)
   p.goto(url)
   return p
- def register(p,name):
-  p.click('text=注册')
-  p.fill('#identify input',name)
+ def login(p,role):
+  p.goto(url+'/#login')
+  p.fill('#identify input[name=email]',os.environ['TAMAKO_TEST_'+role+'_EMAIL'])
+  p.fill('#identify input[name=password]',os.environ['TAMAKO_TEST_'+role+'_PASSWORD'])
   p.click('#identify .btn')
-  p.wait_for_selector('#personalKey')
-  key=p.input_value('#personalKey')
-  p.click('#continue')
-  p.wait_for_selector('.localNotice')
-  return key
+  p.wait_for_selector('.nicknamePick')
  a=new(1366)
  suffix=uuid.uuid4().hex[:5]
- key=register(a,'作者'+suffix)
- print('registered')
+ login(a,'AUTHOR')
+ print('logged in')
  a.click('.portal')
  a.click('a[href="#new"]')
  a.fill('#title','云端测试'+suffix)
@@ -36,7 +33,7 @@ with sync_playwright() as pw:
  link=a.url
  print('topic',link)
  c=new(390)
- register(c,'回复者'+suffix)
+ login(c,'REPLIER')
  c.goto(link)
  c.wait_for_selector('.thread')
  c.fill('#words','试一试')
@@ -75,12 +72,11 @@ with sync_playwright() as pw:
  c.click('dialog button[onclick^=galleryToggle]')
  c.wait_for_selector('text=已收藏')
  print('works ok')
- a.click('.localNotice button:first-child')
+ a.goto(url+'/#board4')
+ a.click('[aria-label="账号设置"]')
  a.click('text=退出登录')
- a.click('text=登录')
- a.fill('#identify input',key)
- a.click('#identify .btn')
- a.wait_for_selector('.localNotice button:has-text("账号")')
+ a.wait_for_selector('.myButtons button:has-text("登录")')
+ login(a,'AUTHOR')
  print('re-login ok')
  assert not errors,errors
  b.close()

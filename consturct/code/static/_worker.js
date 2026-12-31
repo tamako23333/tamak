@@ -181,7 +181,8 @@ function emailAddress(b){
   return address
 }
 async function mailChallenge(req,db,env,b,purpose,issue=false,member=''){
-  check(['register','email-login','bind'].includes(purpose)&& (purpose!=='bind'||member),'请先登录。',401)
+  check(['register','reset','bind'].includes(purpose),'请刷新后使用邮箱和密码登录。')
+  check(purpose!=='bind'||member,'请先登录。',401)
   const email=emailAddress(b)
   check(env.RESEND_API_KEY&&env.TAMAKO_MAIL_FROM,'邮件服务暂未开通，请稍后再试。',503)
   const scope=await digest(JSON.stringify([email,purpose,member]))
@@ -192,15 +193,20 @@ async function mailChallenge(req,db,env,b,purpose,issue=false,member=''){
     await limit(db,'verify:'+ip,35,600000)
     check(/^\d{6}$/.test(b.otp||'')&&typeof b.otp==='string','请输入 6 位验证码。')
     const hash=await proof(b.otp)
-    const [used]=await db.batch([
-      stmt(db,'DELETE FROM mail_codes WHERE scope=? AND proof=? AND expires>? AND tries>0',scope,hash,now),
-      stmt(db,'UPDATE mail_codes SET tries=tries-1 WHERE scope=? AND tries>0',scope)
+    const [attempt,current]=await db.batch([
+      stmt(db,'UPDATE mail_codes SET tries=tries-1 WHERE scope=? AND proof<>? AND expires>? AND tries>0',scope,hash,now),
+      stmt(db,'SELECT tries,expires,proof=? AS valid FROM mail_codes WHERE scope=?',hash,scope)
     ])
-    check(used.meta.changes===1,'验证码错误或已过期，请重新确认。',401)
-    return email
+    const code=current.results[0]
+    check(code,'没有可用的验证码，请核对邮箱和注册或登录入口，重新获取验证码。',401)
+    check(code.expires>now,'验证码已过期，请重新获取。',401)
+    check(code.tries>0,'验证码尝试次数已用完，请重新获取。',401)
+    check(!attempt.meta.changes&&code.valid,'验证码不正确，请使用最新邮件中的 6 位数字。',401)
+    return {email,scope,hash}
   }
   await limit(db,'send:'+ip,12,3600000)
   await limit(db,'address:'+await digest(email),5,3600000)
+  if(purpose==='reset'&&!await one(db,'SELECT 1 FROM member_emails WHERE address=?',email))return answer({ok:true})
   await limit(db,'mail-total',90,DAY)
   await run(db,'DELETE FROM mail_codes WHERE expires<=?',now)
   let n
@@ -208,13 +214,18 @@ async function mailChallenge(req,db,env,b,purpose,issue=false,member=''){
   const code=String(n%1000000).padStart(6,'0'),hash=await proof(code)
   const saved=await run(db,'INSERT INTO mail_codes VALUES(?,?,?,5) ON CONFLICT(scope) DO UPDATE SET proof=excluded.proof,expires=excluded.expires,tries=5 WHERE expires<=?',scope,hash,now+600000,now+540000)
   check(saved.meta.changes,'请等一分钟再获取验证码。',429)
-  const label={register:'注册','email-login':'登录',bind:'绑定邮箱'}[purpose]
-  const sent=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',
-    headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
+  const label={register:'注册',reset:'设置密码',bind:'绑定邮箱'}[purpose]
+  const sent=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'manual',
+    headers:{Authorization:'Bearer '+env.RESEND_API_KEY.trim(),'Content-Type':'application/json'},
     body:JSON.stringify({from:env.TAMAKO_MAIL_FROM,to:[email],subject:'TAMAKO · '+label+'验证码',
       text:`你正在 TAMAKO ${label}。验证码为 ${code}，10 分钟内有效。请勿转发。若非本人操作，请忽略此邮件。`})
   }).catch(()=>null)
   if(!sent?.ok){
+    const failure=sent?await sent.json().catch(()=>null):null
+    const reason=!sent?'network_error':/^[a-z_]{3,48}$/.test(failure?.name||'')?failure.name:'unknown'
+    const detail=/domain.*not verified/i.test(failure?.message||'')?'domain_not_verified':
+      /only send testing emails/i.test(failure?.message||'')?'testing_only':''
+    console.error('mail_delivery_failed',sent?.status||0,reason,detail)
     await run(db,'DELETE FROM mail_codes WHERE scope=? AND proof=?',scope,hash)
     check(false,'邮件没有发出，请稍后重试。',503)
   }
@@ -243,44 +254,88 @@ async function contacts(db,me,count=false){
     WHERE r.kind='follow' AND r.target=? AND m.banned=0`,me).all()
   return count?rows.results[0].n:rows.results
 }
-async function authenticate(req,db,b,register,open=false,env,emailLogin=false){
+async function availableName(db,raw,owner=''){
+  const name=clean(raw,24,true)
+  check(!['我','大米','访客','管理员','我的万事屋','阿沅的放映室','林间电波','桃子汽水','南风慢一拍','七点三分'].includes(name),'这个称呼已保留。')
+  check(!await one(db,'SELECT 1 FROM members WHERE nickname=? COLLATE NOCASE AND id<>?',name,owner),'昵称已被占用，请换一个。',409)
+  return name
+}
+async function passwordVerifier(env,body,address){
+  check(typeof body.passwordKey==='string'&&/^[a-f0-9]{64}$/.test(body.passwordKey),'请刷新页面后输入密码。')
+  check(env.TAMAKO_PASSWORD_SECRET,'密码服务尚未配置。',503)
+  const secret=await crypto.subtle.importKey('raw',enc.encode(env.TAMAKO_PASSWORD_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+  const signature=await crypto.subtle.sign('HMAC',secret,enc.encode(JSON.stringify(['v1',address,body.passwordKey])))
+  return hex(new Uint8Array(signature))
+}
+async function savePassword(req,db,env,body,member=''){
+  const binding=!!member
+  const verifier=await passwordVerifier(env,body,emailAddress(body))
+  const {email,scope,hash}=await mailChallenge(req,db,env,body,member?'bind':'reset',false,member)
+  const now=Date.now()
+  const operations=[]
+  const guard='EXISTS(SELECT 1 FROM mail_codes WHERE scope=? AND proof=? AND expires>? AND tries>0)'
+  const args=[scope,hash,now]
+  if(binding){
+    check(!await one(db,'SELECT 1 FROM member_emails WHERE member=? OR address=?',member,email),'该账号或邮箱已绑定。',409)
+    operations.push(stmt(db,`INSERT OR IGNORE INTO member_emails(member,address,verified)
+      SELECT ?,?,? FROM mail_codes WHERE scope=? AND proof=? AND expires>? AND tries>0`,member,email,now,scope,hash,now))
+  }else{
+    const row=await one(db,'SELECT member FROM member_emails WHERE address=?',email)
+    check(row,'请重新获取验证码。',401)
+    member=row.member
+    operations.push(stmt(db,'DELETE FROM sessions WHERE member=? AND '+guard,member,...args))
+  }
+  const write=binding?'INSERT OR IGNORE':'INSERT OR REPLACE'
+  operations.push(stmt(db,write+` INTO member_passwords(member,verifier,updated)
+    SELECT member,?,? FROM member_emails WHERE member=? AND address=? AND `+guard,verifier,now,member,email,...args),
+    stmt(db,'DELETE FROM mail_codes WHERE scope=? AND proof=?',scope,hash))
+  const results=await db.batch(operations)
+  check(results[results.length-2].meta.changes===1,'验证码已失效或邮箱已绑定，请重新确认。',409)
+}
+async function authenticate(req,db,b,register,env){
   const ip=await digest(req.headers.get('CF-Connecting-IP')||'local')
   await limit(db,'auth:'+ip,30,600000)
   const now=Date.now()
-  const credential=open||emailLogin?keyGen():clean(b.code,64,true)
-  check(/^[0-9a-f]{48}$/.test(credential),'请检查邀请码或登录密钥。')
-  const hash=await digest(credential)
-  let member,login
+  let member
   if(register){
-    const name=clean(b.name,24,true)
-    check(!['我','大米','访客','管理员','我的万事屋','阿沅的放映室','林间电波','桃子汽水','南风慢一拍','七点三分'].includes(name),'这个称呼已保留。')
-    member=uid();login=keyGen()
-    let email
-    if(open){
-      await limit(db,'signup:'+ip,5,3600000)
-      if(hasMail(env))email=await mailChallenge(req,db,env,b,'register')
-      else check(!b.email&&!b.otp,'邮件服务尚未配置，请刷新后使用昵称注册。',503)
-      const created=await run(db,`INSERT INTO tickets(digest,role,created,expiry,revoked)
-        SELECT ?,'member',?,?,0 WHERE NOT EXISTS(SELECT 1 FROM members WHERE nickname=?)
-        AND (SELECT COUNT(*) FROM members WHERE role='member')<50`,hash,now,now+60000,name)
-      check(created.meta.changes,'昵称被占用或内测名额已满。',409)
-    }
-    const createMember=stmt(db,'INSERT OR IGNORE INTO members(id,nickname,ticket,login,role,joined) SELECT ?,?,digest,?,role,? FROM tickets WHERE digest=? AND expiry>? AND revoked=0 AND (role=? OR (SELECT COUNT(*) FROM members WHERE role=\'member\')<50)',member,name,await digest(login),now,hash,now,'admin')
-    const [insert]=await db.batch(email?[createMember,
-      stmt(db,'INSERT INTO member_emails SELECT id,?,? FROM members WHERE id=?',email,now,member)
-    ]:[createMember]).catch(err=>{
+    check(hasMail(env),'邮箱服务尚未配置，暂时无法注册。',503)
+    const name=await availableName(db,b.name)
+    const verifier=await passwordVerifier(env,b,emailAddress(b))
+    const verified=await mailChallenge(req,db,env,b,'register')
+    await limit(db,'signup:'+ip,5,3600000)
+    member=uid()
+    const invitation=clean(b.invitation,48)
+    const hash=invitation?await digest(invitation):member
+    const steps=[]
+    if(!invitation)steps.push(stmt(db,"INSERT INTO tickets(digest,role,created,expiry,revoked) VALUES(?,'member',?,?,0)",hash,now,now+60000))
+    const insertIndex=steps.length
+    steps.push(stmt(db,`INSERT OR IGNORE INTO members(id,nickname,ticket,login,role,joined)
+      SELECT ?,?,digest,?,role,? FROM tickets WHERE digest=? AND expiry>? AND revoked=0
+      AND (role='admin' OR (SELECT COUNT(*) FROM members WHERE role='member')<50)
+      AND NOT EXISTS(SELECT 1 FROM members WHERE nickname=? COLLATE NOCASE)
+      AND EXISTS(SELECT 1 FROM mail_codes WHERE scope=? AND proof=? AND expires>? AND tries>0)`,
+      member,name,member,now,hash,now,name,verified.scope,verified.hash,Date.now()),
+      stmt(db,'INSERT INTO member_emails SELECT id,?,? FROM members WHERE id=?',verified.email,now,member),
+      stmt(db,'INSERT INTO member_passwords SELECT member,?,? FROM member_emails WHERE member=?',verifier,now,member),
+      stmt(db,'DELETE FROM mail_codes WHERE scope=? AND proof=? AND EXISTS(SELECT 1 FROM member_emails WHERE member=?)',verified.scope,verified.hash,member))
+    if(!invitation)steps.push(stmt(db,'DELETE FROM tickets WHERE digest=? AND NOT EXISTS(SELECT 1 FROM members WHERE id=?)',hash,member))
+    const results=await db.batch(steps).catch(err=>{
       if(String(err).includes('member_emails.address'))check(false,'该邮箱已绑定账号，请直接登录。',409)
       throw err
     })
-    check(insert.meta.changes===1,'邀请码无效、已使用、名额已满或昵称已被占用。',409)
-  }else if(emailLogin){
-    const address=await mailChallenge(req,db,env,b,'email-login')
-    const m=await one(db,'SELECT id FROM members JOIN member_emails ON member=id WHERE address=? AND banned=0',address)
-    check(m,'未找到可登录的账号，请先注册或用密钥登录。',401)
-    member=m.id
+    if(!results[insertIndex].meta.changes){
+      await availableName(db,name)
+      check(await one(db,'SELECT 1 FROM mail_codes WHERE scope=? AND proof=? AND expires>? AND tries>0',verified.scope,verified.hash,Date.now()),'验证码已失效，请重新获取。',401)
+      check(false,invitation?'邀请码无效、已使用或名额已满。':'内测名额已满。',409)
+    }
   }else{
-    const m=await one(db,'SELECT id FROM members WHERE login=? AND banned=0',hash)
-    check(m,'登录密钥无效或账号已停用。',401);member=m.id
+    const address=emailAddress(b)
+    await limit(db,'password:'+await digest(address),12,600000)
+    const verifier=await passwordVerifier(env,b,address)
+    const m=await one(db,`SELECT m.id FROM members m JOIN member_emails e ON e.member=m.id
+      JOIN member_passwords p ON p.member=m.id WHERE e.address=? AND p.verifier=? AND m.banned=0`,address,verifier)
+    check(m,'邮箱或密码不正确。还没有密码？请选择「忘记密码 / 首次设置」。',401)
+    member=m.id
   }
   const token=keyGen()
   await db.batch([
@@ -288,7 +343,7 @@ async function authenticate(req,db,b,register,open=false,env,emailLogin=false){
     stmt(db,'DELETE FROM limits WHERE expiry<=?',now),
     stmt(db,'INSERT INTO sessions(digest,member,expiry) VALUES(?,?,?)',await digest(token),member,now+30*DAY)
   ])
-  return answer({id:member,login:open&&hasMail(env)?undefined:login},200,cookie(req,token))
+  return answer({id:member},200,cookie(req,token))
 }
 // The founding admin is the only publisher, even if more admins are added later.
 async function canPublishPartner(db,user){
@@ -300,7 +355,11 @@ const hasMail=env=>!!(env.RESEND_API_KEY&&env.TAMAKO_MAIL_FROM)
 async function state(db,user,r2,town=false,mailEnabled=false){
   const me=user?.id||''
   const [people,posts,replies,reactions,totals]=await db.batch([
-    stmt(db,'SELECT id,nickname AS name,bio,COALESCE(s.homepage,\'\') AS homepage,COALESCE(s.feed,\'\') AS feed FROM members LEFT JOIN sites s ON s.member=id WHERE banned=0 ORDER BY joined'),
+    stmt(db,`SELECT id,nickname AS name,bio,COALESCE(s.homepage,'') AS homepage,COALESCE(s.feed,'') AS feed,
+      (SELECT image_id FROM profile_images WHERE member=id AND kind='avatar') AS avatar,
+      CASE WHEN id=? THEN (SELECT image_id FROM profile_images WHERE member=id AND kind='wallpaper') END AS wallpaper,
+      CASE WHEN id=? THEN (SELECT changed FROM nickname_changes WHERE member=id) END AS renamed
+      FROM members LEFT JOIN sites s ON s.member=id WHERE banned=0 ORDER BY joined`,me,me),
     stmt(db,'SELECT p.id,p.kind,p.author,p.doc,p.created,p.updated FROM posts p JOIN members m ON p.author=m.id WHERE p.hidden=0 AND m.banned=0 ORDER BY p.created DESC'),
     stmt(db,'SELECT r.id,r.q,r.author,r.type,r.message,r.target,r.mediaKey,r.stamp FROM replies r JOIN members m ON r.author=m.id LEFT JOIN posts p ON p.id=r.q WHERE r.hidden=0 AND m.banned=0 AND (p.id IS NULL OR (p.hidden=0 AND EXISTS(SELECT 1 FROM members owner WHERE owner.id=p.author AND owner.banned=0))) ORDER BY r.stamp,r.rowid'),
     stmt(db,'SELECT kind,target FROM reactions WHERE member=?',me),
@@ -689,20 +748,36 @@ async function community(req,env){
   const path=new URL(req.url).pathname.slice(API.length)
   const db=env.TAMAKO_DB,bucket=env.TAMAKO_MEDIA
   check(db,'社区数据库尚未连接。',503)
+  if(req.method==='GET'&&path.startsWith('profile-image/')){
+    const image=await one(db,'SELECT content FROM profile_images JOIN members ON members.id=member WHERE image_id=? AND banned=0',path.slice(14))
+    check(image,'图片不存在。',404)
+    return new Response(new Uint8Array(image.content),{headers:{'Content-Type':'image/jpeg','X-Content-Type-Options':'nosniff','Cache-Control':'private,max-age=3600'}})
+  }
   if(['GET','HEAD'].includes(req.method)&&path.startsWith('media/'))return fileResponse(req,db,bucket,path.slice(6))
   if(req.method==='GET'&&path==='town')return state(db,await session(req,db),!!bucket,true,hasMail(env))
   if(req.method==='GET'&&path==='state')return state(db,await session(req,db),!!bucket,false,hasMail(env))
   if(req.method==='GET'&&path.startsWith('rss/'))return publicFeed(req,db,path.slice(4))
   check(req.method==='POST','请求方式不支持。',405)
   check(req.headers.get('Origin')===new URL(req.url).origin&&req.headers.get('X-Tamako')==='1','请从本站页面提交。',403)
+  if(path==='nickname'){
+    await limit(db,'nickname:'+await digest(req.headers.get('CF-Connecting-IP')||'local'),60,60000)
+    await availableName(db,(await input(req)).name)
+    return answer({ok:true})
+  }
   if(path==='mail-code'){
     const b=await input(req)
+    check(env.TAMAKO_PASSWORD_SECRET,'密码服务尚未配置。',503)
+    if(b.purpose==='register'&&b.name!==undefined)await availableName(db,b.name)
     const user=b.purpose==='bind'?await session(req,db):null
     if(user)check(req.headers.get('X-Town-Member')===user.id,'请刷新页面。',409)
     return mailChallenge(req,db,env,b,b.purpose,true,user?.id)
   }
-  if(path==='register'||path==='email-login')return authenticate(req,db,await input(req),path==='register',path==='register',env,path==='email-login')
-  if(path==='join'||path==='login')return authenticate(req,db,await input(req),path==='join')
+  if(path==='reset'){
+    await savePassword(req,db,env,await input(req))
+    return answer({ok:true},200,cookie(req,''))
+  }
+  if(path==='register'||path==='email-login')return authenticate(req,db,await input(req),path==='register',env)
+  if(['join','login','renew'].includes(path))return answer({error:'请刷新页面，使用邮箱和密码登录。'},410)
   const who=await session(req,db)
   if(path==='logout'){
     if(who)await run(db,'DELETE FROM sessions WHERE digest=?',who.key)
@@ -717,24 +792,45 @@ async function community(req,env){
   }
   await limit(db,'write:'+me,who.role==='admin'?1000:240)
   if(path==='upload')return upload(req,db,bucket,me)
+  if(path==='avatar'||path==='wallpaper'){
+    await limit(db,'appearance:'+me,24,DAY)
+    const bytes=await readBytes(req,path==='avatar'?120000:480000)
+    check(req.headers.get('Content-Type')==='image/jpeg'&&mimeOK(bytes,'image/jpeg'),'请选择有效的图片。')
+    const imageId=uid()
+    await run(db,`INSERT INTO profile_images(member,kind,image_id,content) VALUES(?,?,?,?)
+      ON CONFLICT(member,kind) DO UPDATE SET image_id=excluded.image_id,content=excluded.content`,me,path,imageId,bytes.buffer)
+    return answer({imageId})
+  }
   const b=await input(req)
   if(path==='admin'){
     check(who.role==='admin','需要管理员权限。',403)
     return management(db,b,me,bucket)
   }
-  if(path==='renew'){
-    const login=keyGen()
-    await db.batch([stmt(db,'UPDATE members SET login=? WHERE id=?',await digest(login),me),stmt(db,'DELETE FROM sessions WHERE member=? AND digest<>?',me,who.key)])
-    return answer({login})
-  }
   if(path==='profile'){
-    const home=website(b.homepage),feed=website(b.feed)
-    const name=clean(b.name,24,true)
-    check(!['我','大米','访客','管理员','我的万事屋','阿沅的放映室','林间电波','桃子汽水','南风慢一拍','七点三分'].includes(name),'这个称呼已保留。')
-    const ok=await run(db,'UPDATE OR IGNORE members SET nickname=?,bio=? WHERE id=?',name,clean(b.bio,360),me)
-    check(ok.meta.changes===1,'昵称已被占用。',409)
-    await run(db,'INSERT INTO sites(member,homepage,feed) VALUES(?,?,?) ON CONFLICT(member) DO UPDATE SET homepage=excluded.homepage,feed=excluded.feed',me,home,feed)
-    return answer({ok:true})
+    const current=await one(db,'SELECT nickname AS name,bio FROM members WHERE id=?',me)
+    const name=b.name===undefined?current.name:await availableName(db,b.name,me)
+    const bio=b.bio===undefined?current.bio:clean(b.bio,360)
+    const now=Date.now(),steps=[]
+    if(name!==current.name){
+      steps.push(stmt(db,`UPDATE OR IGNORE members SET nickname=? WHERE id=?
+        AND NOT EXISTS(SELECT 1 FROM nickname_changes WHERE member=? AND changed>?)
+        AND NOT EXISTS(SELECT 1 FROM members WHERE nickname=? COLLATE NOCASE AND id<>?)`,
+        name,me,me,now-30*DAY,name,me))
+    }
+    if(b.bio!==undefined)steps.push(stmt(db,'UPDATE members SET bio=? WHERE id=? AND nickname=?',bio,me,name))
+    if(b.homepage!==undefined||b.feed!==undefined){
+      steps.push(stmt(db,`INSERT INTO sites(member,homepage,feed) SELECT id,?,? FROM members WHERE id=? AND nickname=?
+        ON CONFLICT(member) DO UPDATE SET homepage=excluded.homepage,feed=excluded.feed`,website(b.homepage),website(b.feed),me,name))
+    }
+    steps.push(stmt(db,`SELECT nickname AS name,bio,COALESCE(homepage,'') AS homepage,COALESCE(feed,'') AS feed,changed AS renamed
+      FROM members LEFT JOIN sites s ON s.member=members.id LEFT JOIN nickname_changes n ON n.member=members.id WHERE members.id=?`,me))
+    const results=await db.batch(steps)
+    const updated=results.at(-1).results[0]
+    if(updated.name!==name){
+      check(!updated.renamed||updated.renamed<=now-30*DAY,'昵称每 30 天只能修改一次。',409)
+      check(false,'昵称已被占用。',409)
+    }
+    return answer(updated)
   }
   if(path==='reflection'){
     await limit(db,'reflection:'+me,10,600000)
@@ -790,9 +886,7 @@ async function community(req,env){
   }
   if(path==='mail-settings')return mailPreferences(db,me,b)
   if(path==='mail-bind'){
-    const email=await mailChallenge(req,db,env,b,'bind',false,me)
-    const res=await run(db,'INSERT OR IGNORE INTO member_emails VALUES(?,?,?)',me,email,Date.now())
-    check(res.meta.changes,'该账号或邮箱已绑定。',409)
+    await savePassword(req,db,env,b,me)
     return mailPreferences(db,me,{})
   }
   if(path==='mail-contacts')return answer({me,contacts:await contacts(db,me)})

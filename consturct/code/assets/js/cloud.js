@@ -48,10 +48,10 @@ async function cloudRead(init=false){
  refreshWorks()
  const self=$('#self')
  self.classList.toggle('signed',signed())
- self.title=signed()?'我的主页与账号':'登录或加入'
+ self.title=signed()?'我的':'登录或加入'
  self.setAttribute('aria-label',self.title)
  if(signed()){
-   self.dataset.go='person/'+online.me
+   self.dataset.go='board4'
    self.innerHTML='<img src="'+artFace(online.me)+'" alt="我的主页">'
  }else{
    delete self.dataset.go
@@ -68,32 +68,14 @@ async function action(btn,fn){
 async function copyValue(s){
  try{await navigator.clipboard.writeText(s);notify('已复制')}catch{notify('请选中文字手动复制')}
 }
-function account(register=false){
- if(signed()){
-   pop('<div class="plain cloudBox"><h2 id="dTitle">我的账号</h2><p>已登录为 '+esc(person(online.me).name)+'。个人登录密钥可以用来换设备登录，请妥善保存。</p><div class="buttons">'+(online.admin?'<button class="cta" id="manage">内测管理</button>':'')+'<a href="/#email">邮箱与分享</a><button class="secondary" id="renewKey">更换登录密钥</button><button class="under" id="logout">退出登录</button></div></div>')
-   if(online.admin)$('#manage').onclick=e=>action(e.currentTarget,adminPanel)
-   $('#logout').onclick=e=>action(e.currentTarget,async()=>{await api('logout',{});location.replace('/');location.reload()})
-   $('#renewKey').onclick=e=>{if(confirm('旧密钥将立即失效，其他设备会退出。确定更换？'))action(e.currentTarget,async()=>showKey((await api('renew',{})).login))}
+function account(){
+ if(!signed()){
+   pop('<div class="plain cloudBox"><h2 id="dTitle">欢迎来到 TAMAKO</h2><div class="buttons"><a class="cta" href="/#login">邮箱登录</a><a href="/#register">注册账号</a></div></div>')
    return
  }
- pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　社区内测</div><h2 id="dTitle">'+(register?'带着好奇心，加入吧。':'欢迎回来。')+'</h2><p>'+(register?'邀请码只使用一次。加入后会生成你的个人登录密钥。':'<a href="/#register">注册账号</a>。已有邀请码也可以在下方加入。')+'</p><form id="auth">'+
- (register?'<label>给自己取个昵称<input id="newNick" required maxlength="24" autocomplete="nickname" placeholder="在这里怎么称呼你？"></label>':'')+
- '<label>'+(register?'一次性邀请码':'个人登录密钥')+'<input id="loginKey" required type="password" spellcheck="false" autocomplete="'+(register?'off':'current-password')+'" placeholder="'+(register?'粘贴朋友给你的邀请码':'粘贴加入时保存的密钥')+'"></label><div class="buttons"><button type="submit" class="cta">'+(register?'加入 TAMAKO':'登录')+'</button><button type="button" class="under" id="changeAuth">'+(register?'已有登录密钥':'凭邀请加入')+'</button></div></form><small>发布的内容会公开。未发布的草稿保存在当前浏览器。</small></div>')
- $('#changeAuth').onclick=()=>account(!register)
- $('#auth').onsubmit=e=>{e.preventDefault();action($('#auth [type=submit]'),async()=>{
-   const r=await api(register?'join':'login',{code:$('#loginKey').value.trim(),name:$('#newNick')?.value})
-   if(register)showKey(r.login)
-   else location.reload()
- })}
-}
-function showKey(login){
- sheet.oncancel=e=>e.preventDefault()
- pop('<div class="plain cloudBox"><h2 id="dTitle">请保存你的登录密钥</h2><p>这串密钥只显示一次，持有它的人可以登录你的账号。请妥善保管，不要发给朋友。</p><input readonly id="privateKey" aria-label="个人登录密钥" value="'+esc(login)+'"><div class="buttons"><button class="secondary" id="copySecret">复制密钥</button><button class="secondary" id="saveSecret">保存到文件</button></div><button class="cta" id="finishAuth">我已保存，进入社区</button></div>')
- $('#body .close').hidden=true
- $('#privateKey').onclick=e=>e.target.select()
- $('#copySecret').onclick=()=>copyValue(login)
- $('#saveSecret').onclick=()=>offerDownload(login+'\n\n这是你在 '+location.origin+' 的个人登录密钥，请勿转发。','TAMAKO-个人登录密钥.txt')
- $('#finishAuth').onclick=()=>location.reload()
+ pop('<div class="plain cloudBox"><h2 id="dTitle">我的账号</h2><div class="buttons">'+(online.admin?'<button class="cta" id="manage">内测管理</button>':'')+'<a href="/#board4">我的</a><a href="/#email">邮箱、密码与分享权限</a><button class="under" id="logout">退出登录</button></div></div>')
+ if(online.admin)$('#manage').onclick=e=>action(e.currentTarget,adminPanel)
+ $('#logout').onclick=e=>action(e.currentTarget,async()=>{await api('logout',{});location.replace('/');location.reload()})
 }
 async function adminPanel(){
  const x=await api('admin',{action:'list'})

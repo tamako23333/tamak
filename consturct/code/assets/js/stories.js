@@ -74,6 +74,7 @@ const seeded=new Map(works.map(w=>[w.id,w]))
 function artFace(id){
  let person=members[id]
  if(!person||id==='me')return egg
+ if(/^u[0-9a-f]{32}$/.test(person.avatar))return '/api/community/profile-image/'+person.avatar
  return svg(rect(0,0,600,400,person.color)+'<g transform="translate(35 -9) scale(1.75)">'+avatarMark(person)+'</g>')
 }
 function person(id){return id==='me'?{name:data.nick||'我的万事屋',color:'#ffe7a7',bio:data.bio||'先把好奇的事写下来，慢慢试。',now:'',series:'我的作品',picks:id===joinUser()?data.picks:[]}:members[id]||members.lin}

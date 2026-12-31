@@ -29,20 +29,33 @@ function statusBar(board=false){
  <button onclick="location.reload()">刷新动态</button><a href="/#notes">灵感夹</a>
  ${localStorage.getItem('tamako-town-board-v1')?'<a href="/local">本机存档</a>':''}</div>`
 }
-function mailFields(){
- return `<label>邮箱<input name="email" type="email" maxlength="254" autocomplete="email" required placeholder="你的邮箱地址"></label>
- <div class="mailRow"><input aria-label="邮箱验证码" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="6 位验证码"><button type="button" class="sendCode">获取验证码</button></div>
+async function passwordPayload(form){
+ const data=Object.fromEntries(new FormData(form))
+ const encoder=new TextEncoder()
+ const salt=encoder.encode('TAMAKO:password:v1:'+data.email.trim().toLowerCase())
+ const material=await crypto.subtle.importKey('raw',encoder.encode(data.password),'PBKDF2',false,['deriveBits'])
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,256)
+ return {email:data.email,name:data.name,invitation:data.invitation,otp:data.otp,passwordKey:Array.from(new Uint8Array(bits),byte=>byte.toString(16).padStart(2,'0')).join('')}
+}
+function mailFields(login=false){
+ return `<label>邮箱<input name="email" type="email" maxlength="254" autocomplete="username" required placeholder="你的邮箱地址"></label>
+ ${login?'':'<div class="mailRow"><input aria-label="邮箱验证码" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="6 位验证码"><button type="button" class="sendCode">获取验证码</button></div>'}
+ <label>${login?'密码':'设置密码'}<input name="password" type="password" autocomplete="${login?'current-password':'new-password'}" minlength="12" maxlength="128" required placeholder="${login?'请输入密码':'至少 12 个字符'}"></label>
  <small role="status"></small>`
 }
 function mailForm(form,purpose,finish){
- const btn=form.querySelector('.sendCode'),line=form.querySelector('[role=status]'),email=form.elements.email
- btn.onclick=async()=>{
+ const btn=form.querySelector('.sendCode'),line=form.querySelector('[role=status]:not(#nameStatus)'),email=form.elements.email
+ form.method='post'
+ const nickname=form.elements.namedItem('name'),submit=form.querySelector('[type=submit]')
+ if(btn)btn.onclick=async()=>{
+  if(nickname&&!nickname.reportValidity())return
   if(!email.reportValidity())return
-  btn.disabled=true
+  btn.disabled=submit.disabled=email.readOnly=true
   line.textContent='正在发送…'
   try{
-   await callTown('mail-code',{email:email.value,purpose})
-   line.textContent='验证码已发送，10 分钟内有效。'
+   await callTown('mail-code',{email:email.value,purpose,name:nickname?.value})
+   line.textContent=purpose==='reset'?'若该邮箱已绑定账号，请查收验证码，10 分钟内有效。':'已发送。请使用最新一封邮件中的验证码，10 分钟内有效。'
+   form.elements.otp.value=''
    form.elements.otp.focus()
    let left=60
    const timer=setInterval(()=>{
@@ -50,13 +63,14 @@ function mailForm(form,purpose,finish){
     else btn.textContent=left+' 秒后重发'
    },1000)
   }catch(e){line.textContent=e.message;btn.disabled=false}
+  finally{submit.disabled=email.readOnly=false}
  }
  form.onsubmit=async e=>{
   e.preventDefault()
-  const submit=form.querySelector('[type=submit]')
+  if(submit.disabled)return
   submit.disabled=true
   try{
-   const result=await callTown(purpose==='bind'?'mail-bind':purpose,Object.fromEntries(new FormData(form)))
+   const result=await callTown(purpose==='bind'?'mail-bind':purpose,await passwordPayload(form))
    finish(result)
   }catch(e){line.textContent=e.message}finally{submit.disabled=false}
  }
@@ -68,11 +82,13 @@ function mailSettings(){
 function renderMail({email,list}){
  if(!email&&!cloud.mailEnabled)return pop('邮箱与分享','<p>邮箱验证尚未开通。你的邮箱不会分享给任何人。</p>')
  pop('邮箱与分享',email?`<div class="mailSettings"><b>${esc(email)}</b>
+ <button type="button" id="changePassword">设置或重置密码</button>
  <p>谁可以在打包时带走我的邮箱？</p>
  ${list.map(m=>`<label><input type="checkbox" data-member="${m.id}" ${m.shared?'checked':''}>${esc(m.name)}</label>`).join('')||'<p>关注作者后，可以在这里单独授权。</p>'}
  <small>取消勾选或取消关注，就会停止分享。对方已经下载的副本无法收回。</small>
  <p role="status"></p></div>`:`<form id="bindEmail" class="mailForm"><p>绑定后可以用邮箱登录。只有你选中的人才能带走邮箱。</p>${mailFields()}<button type="submit" class="btn">绑定邮箱</button></form>`)
  if(!email)return mailForm($('#bindEmail'),'bind',renderMail)
+ $('#changePassword').onclick=()=>resetPassword(email)
  const box=$('.mailSettings')
  box.onchange=async e=>{
   const input=e.target,line=box.querySelector('[role=status]')
@@ -83,57 +99,151 @@ function renderMail({email,list}){
   }catch(err){input.checked=!input.checked;line.textContent=err.message}finally{input.disabled=false}
  }
 }
-function account(signup=false,key=false){
+function resetPassword(email){
+ pop('设置或重置密码',`<form id="resetPassword" class="mailForm">
+ <small>使用已绑定的邮箱。设置成功后，所有设备将退出登录。</small>
+ ${mailFields()}<button type="submit" class="btn">保存新密码</button>
+ <button type="button" onclick="account()">返回账号</button></form>`)
+ const form=$('#resetPassword')
+ form.elements.email.value=email
+ mailForm(form,'reset',()=>{
+  if(cloud.me){location.replace('/#login');location.reload();return}
+  account()
+  $('#identify').elements.email.value=form.elements.email.value
+  $('#identify [role=status]').textContent='密码已保存，请用新密码登录。'
+ })
+}
+function profileImageUrl(id){
+ return /^u[0-9a-f]{32}$/.test(id)?'/api/community/profile-image/'+id:''
+}
+function faceImage(index,fallback){
+ const url=profileImageUrl(cloud.avatars?.[index])
+ return url?'<img class="userPhoto" src="'+url+'" alt="">':fallback
+}
+function refreshIdentity(){
+ const avatar=$('header .selfLink')
+ if(avatar)avatar.innerHTML=faceImage(6,esc(Array.from(cloud.name)[0]))
+ if($('.mySpace'))mySpace()
+}
+function pickProfileImage(kind){
+ const picker=document.createElement('input')
+ picker.type='file'
+ picker.accept='image/jpeg,image/png,image/webp'
+ picker.onchange=()=>{
+  const file=picker.files[0]
+  if(!file)return
+  act(async()=>{
+   if(file.size>16000000)throw Error('图片过大，请选择小于 16 MB 的图片。')
+   const {imageId}=await channelUpload(file,kind)
+   cloud.profile[kind]=imageId
+   if(kind==='avatar')cloud.avatars[6]=imageId
+   refreshIdentity()
+  })
+ }
+ picker.click()
+}
+function editMyProfile(rename=false){
+ if(!cloud.me)return account()
+ const next=(cloud.profile.renamed||0)+30*86400000
+ const locked=next>Date.now()
+ if(rename&&locked)return pop('修改昵称','<p>昵称每 30 天可修改一次。下次可修改时间：'+new Date(next).toLocaleString()+'</p>')
+ pop(rename?'修改昵称':'编辑资料',`<form id="myProfile" class="mailForm">
+ ${rename?`<label>昵称<input name="name" autocomplete="nickname" required maxlength="24"></label>
+ <small>昵称不能与他人重复。保存成功后，30 天内无法再次修改。</small>`:`
+ <label>个人简介<textarea name="bio" rows="4" maxlength="360" placeholder="说说你感兴趣的事"></textarea></label>
+ <details><summary>个人网站与订阅链接（选填）</summary>
+ <label>个人网站<input name="homepage" type="url" maxlength="600" placeholder="https://"></label>
+ <label>RSS 地址<input name="feed" type="url" maxlength="600" placeholder="https://"></label>
+ <small>填写后，其他人也能看到这两个链接。</small></details>`}
+ <small role="status"></small><button class="btn" type="submit">${rename?'确认修改昵称':'保存资料'}</button></form>`)
+ const form=$('#myProfile'),fields=form.elements
+ for(const field of ['name','bio','homepage','feed']){
+  const input=fields.namedItem(field)
+  if(input)input.value=cloud.profile[field]||''
+ }
+ form.addEventListener('invalid',event=>{
+  const details=event.target.closest('details')
+  if(details)details.open=true
+ },true)
+ form.onsubmit=async event=>{
+  event.preventDefault()
+  const submit=form.querySelector('[type=submit]'),status=form.querySelector('[role=status]')
+  const values=Object.fromEntries(new FormData(form))
+  if(rename){
+   values.name=values.name.trim()
+   if(!values.name||values.name===cloud.name){status.textContent='请输入新的昵称。';return}
+  }
+  submit.disabled=true
+  status.textContent='正在保存…'
+  try{
+   const updated=await callTown('profile',values)
+   Object.assign(cloud.profile,updated)
+   cloud.name=cloud.peopleNames[6]=cloud.profile.name
+   users[6]=esc(cloud.name)
+   bios[6]=cloud.profile.bio
+   if(form.isConnected)d.close()
+   refreshIdentity()
+  }catch(error){status.textContent=error.message}
+  finally{submit.disabled=false}
+ }
+}
+function account(signup=false){
  if(cloud.me){
-  pop('我的账号',`<p>已登录 · ${esc(cloud.name)}</p><button class="btn" onclick="mailSettings()">邮箱与分享</button>${cloud.partnerPublisher?'<p><a class="link" href="#board3" onclick="d.close()">管理合作广告 ↗</a></p>':''}<p><a href="/#person/${cloud.me}">个人主页、密钥和账号管理 ↗</a></p><hr><button class="btn" onclick="act(async()=>{await callTown('logout',{});location.reload()})">退出登录</button>`)
+  pop('设置',`<div class="accountMenu">
+   <button onclick="mailSettings()">邮箱、密码与分享权限</button>
+   ${cloud.partnerPublisher?'<a href="#board3" onclick="d.close()">管理合作广告</a>':''}
+   <button class="signOut" onclick="act(async()=>{await callTown('logout',{});location.reload()})">退出登录</button></div>`)
   return
  }
- const keySignup=signup&&!cloud.mailEnabled
- if(!signup&&!cloud.mailEnabled)key=true
  pop(signup?'注册 TAMAKO':'登录 TAMAKO',`<form id="identify" class="mailForm">
- ${signup?'<label>昵称<input name="name" required maxlength="24" autocomplete="nickname"></label>':''}
- ${keySignup?'<small>注册后请保存个人登录密钥，换设备时用它登录。</small>':key?'<label>个人登录密钥<input name="code" autocomplete="current-password" type="password" required maxlength="64"></label>':mailFields()}
+ ${signup?'<label>昵称<input name="name" required maxlength="24" autocomplete="nickname" aria-describedby="nameStatus"><small id="nameStatus" role="status"></small></label>':''}
+ ${mailFields(!signup)}
+ ${signup?'<details><summary>邀请码（选填）</summary><input name="invitation" aria-label="邀请码" maxlength="48" autocomplete="off"></details>':''}
  <button type="submit" class="btn">${signup?'创建账号':'登录'}</button>
- ${signup||!cloud.mailEnabled?'':`<button type="button" onclick="account(false,${!key})">${key?'用邮箱登录':'用个人密钥登录'}</button>`}
+ ${signup||!cloud.mailEnabled?'':'<button type="button" id="forgotPassword">忘记密码 / 首次设置</button>'}
  <button type="button" onclick="account(${!signup})">${signup?'已有账号，去登录':'没有账号？免费注册'}</button></form>`)
+ if($('#forgotPassword'))$('#forgotPassword').onclick=()=>resetPassword($('#identify').elements.email.value)
+ if(signup){
+  const field=$('#identify').elements.namedItem('name'),status=$('#nameStatus')
+  let revision=0
+  field.oninput=()=>{
+   revision++
+   field.setCustomValidity('')
+   status.textContent=''
+  }
+  field.onblur=async()=>{
+   const name=field.value.trim(),current=++revision
+   if(!name)return
+   try{
+    await callTown('nickname',{name})
+    if(current===revision)status.textContent='昵称可用'
+   }catch(error){
+    if(current!==revision)return
+    status.textContent=error.message
+    if(error.message.includes('占用')||error.message.includes('保留'))field.setCustomValidity(error.message)
+   }
+  }
+ }
  const done=()=>{
   if(['#register','#login'].includes(location.hash))history.replaceState({},'','/#board4')
   location.reload()
  }
- if(keySignup){
-  $('#identify').onsubmit=e=>{
-   e.preventDefault()
-   const name=e.target.elements.name.value.trim()
-   act(async()=>{
-    const result=await callTown('register',{name})
-    d.innerHTML=`<h3>请保存你的个人登录密钥</h3><p>这是下次登录的凭证，请勿发给别人。</p><input id="personalKey" readonly aria-label="登录密钥"><button class="btn" id="keep">下载密钥文件</button>　<button id="continue">已保存，进入社区 →</button>`
-    if(!d.open)d.showModal()
-    d.oncancel=e=>e.preventDefault()
-    $('#personalKey').value=result.login
-    $('#personalKey').onclick=e=>e.target.select()
-    $('#keep').onclick=()=>siteDownload(new Blob([result.login],{type:'text/plain'}),'TAMAKO-login.txt')
-    $('#continue').onclick=done
-   },false)
-  }
-  return
- }
- if(!key)return mailForm($('#identify'),signup?'register':'email-login',done)
- $('#identify').onsubmit=e=>{
-  e.preventDefault()
-  const code=e.target.elements.code.value.trim()
-  act(async()=>{await callTown('login',{code});done()},false)
- }
+ mailForm($('#identify'),signup?'register':'email-login',done)
 }
 const cleanMedia=src=>/^\/api\/community\/media\/u[a-f0-9]{32}$/.test(src)?src:'/tamako/tamako-icon.svg'
 function mapCloud(x){
  cloud.mailEnabled=x.mailEnabled===true;cloud.me=x.me;cloud.admin=x.admin;cloud.pendingReports=x.pendingReports;cloud.partnerPublisher=x.partnerPublisher;cloud.forum=x.forum||[]
  let people=new Map()
  for(const m of x.people){
-  if(m.id===x.me){cloud.name=m.name;users[6]=esc(m.name);bios[6]=m.bio;people.set(m.id,6)}
+  if(m.id===x.me){cloud.profile=m;cloud.name=m.name;users[6]=esc(m.name);bios[6]=m.bio;people.set(m.id,6)}
   else people.set(m.id,users.push(esc(m.name))-1)
  }
  cloud.peopleNames={}
- for(const person of x.people)cloud.peopleNames[people.get(person.id)]=person.name
+ cloud.avatars={}
+ for(const person of x.people){
+  cloud.peopleNames[people.get(person.id)]=person.name
+  cloud.avatars[people.get(person.id)]=person.avatar
+ }
  for(const [id,index] of people)cloud.ids[index]=id
  db.inspired=new Set(x.reactions.filter(r=>r.kind==='inspire').map(r=>r.target))
  db.also=new Set(x.reactions.filter(r=>r.kind==='also').map(r=>r.target))
@@ -194,10 +304,10 @@ async function boot(){
  main.innerHTML='<div style="padding:42px;text-align:center"><p>社区连接失败，请刷新重试。</p><button onclick="location.reload()">重试</button>　<a href="/local">查看本机存档</a></div>';console.warn(e.message)
  }
 }
-async function channelUpload(file){
+async function channelUpload(file,kind='upload'){
  const bitmap=await createImageBitmap(file)
  const canvas=document.createElement('canvas')
- const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height))
+ const scale=Math.min(1,(kind==='avatar'?320:1280)/Math.max(bitmap.width,bitmap.height))
  canvas.width=Math.max(1,Math.round(bitmap.width*scale))
  canvas.height=Math.max(1,Math.round(bitmap.height*scale))
  const ctx=canvas.getContext('2d')
@@ -206,7 +316,10 @@ async function channelUpload(file){
  bitmap.close()
  for(const quality of [.86,.7,.52,.38]){
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality))
-  if(blob&&blob.size<=480000)return (await callTown('upload',blob)).url
+  if(blob&&blob.size<=(kind==='avatar'?120000:480000)){
+   const result=await callTown(kind,blob)
+   return kind==='upload'?result.url:result
+  }
  }
  throw Error('封面过大，请换一张图片。')
 }

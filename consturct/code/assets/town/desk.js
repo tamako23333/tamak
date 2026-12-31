@@ -180,6 +180,8 @@ function mySpace(){
  const empty=query?'没找到匹配的内容':hints[shelf]
  main.innerHTML=`<div class="desk mySpace ${me?'': 'guestSpace'}">
  <section class="myHero">
+ ${me?`<button class="wallpaperPick" aria-label="更换壁纸" title="更换壁纸" onclick="pickProfileImage('wallpaper')">`:''}
+ ${me&&cloud.profile.wallpaper?`<img class="mySky" alt="" src="${profileImageUrl(cloud.profile.wallpaper)}">`:`
  <svg class="mySky" viewBox="0 0 1200 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
  <defs><linearGradient id="day" x2="0" y2="1"><stop stop-color="#79c9ed"/><stop offset="1" stop-color="#fff5cc"/></linearGradient>
  <g id="cloudbank" fill="#fffdf2"><path d="M0 35q3-12 24-11q12-23 34-14q35-30 55 8q23-4 29 10l32 7Z"/></g>
@@ -194,13 +196,14 @@ function mySpace(){
  <path fill="#96ce78" d="M0 73Q221 48 500 166L620 180H0ZM652 180Q838 76 1200 104V180Z"/>
  <path fill="#398f77" d="M0 98Q301 104 413 180H0ZM730 180Q950 101 1200 131V180Z"/>
  <path d="M480 48q8 0 12 6q4-8 12-9m-55 17q6 0 9 4q3-5 8-6" fill="none" stroke="#36798e" stroke-width="2.5"/>
- </svg>
- <div class="myIntro"><div class="myFace">${me?esc(Array.from(cloud.name)[0]):'<img src="'+photos[10]+'" alt="TAMAKO">'}</div>
- <div class="myButtons"><a href="#notes">灵感夹</a>${me?`<a href="/#person/${me}">公开主页 ↗</a><button onclick="account()">账号设置</button>`:'<button onclick="account()">登录</button><button onclick="account(true)">注册</button>'}</div>
- <h1>${me?esc(cloud.name):'我的创作空间'}</h1>
+ </svg>`}
+ ${me?'</button>':''}
+ <div class="myIntro">${me?`<button class="myFace" aria-label="更换头像" title="更换头像" onclick="pickProfileImage('avatar')">${faceImage(6,esc(Array.from(cloud.name)[0]))}</button>`:'<div class="myFace"><img src="'+photos[10]+'" alt="TAMAKO"></div>'}
+ <div class="myButtons">${me?`<button onclick="account()" aria-label="账号设置">设置</button><button onclick="editMyProfile()">编辑资料</button>`:'<button onclick="account()">登录</button><button onclick="account(true)">注册</button>'}</div>
+ <h1>${me?`<button class="nicknamePick" title="修改昵称" onclick="editMyProfile(true)">${esc(cloud.name)}</button>`:'我的创作空间'}</h1>
  <p>${me?esc(bios[6]||'还没有写个人简介'):'登录后，回到你发起的讨论，看看一起想的办法有了什么进展。'}</p>
  ${me?`<div class="myStats"><span><b>${started}</b> 发起讨论</span><span><b>${joined}</b> 参与需求</span><span><b>${solved}</b> 已解决</span><span><b>${own.length}</b> 作品</span></div>`:''}</div></section>
- ${me?`<div class="assetRow">${travelButton()}<a href="#studio/drafts">作品草稿 ↗</a></div>`:''}
+ <div class="assetRow"><a href="#notes">灵感夹</a>${me?`<a href="#studio/drafts">作品草稿 ↗</a>${travelButton()}`:''}</div>
  <section class="myFeed"><div class="myTabs">${tabs.map((t,j)=>`<button aria-pressed="${shelf===j}" onclick="shelf=${j};mySpace()">${t}</button>`).join('')}</div>
  ${me&&feed?`<div class="${shelf===5?'myWorks':''}">${feed}</div>`:`<div class="myEmpty"><h3>${esc(me?empty:'登录后查看')}</h3>${query?'<button onclick="search=\'\';document.querySelector(\'header input\').value=\'\';mySpace()">清除搜索</button>':shelf<2?'<a href="#new">＋ 提出需求</a>':shelf===5?'<a href="#hall">去作品板 →</a>':'<a href="#board0">去创作台看看 →</a>'}</div>`}
  </section></div>`

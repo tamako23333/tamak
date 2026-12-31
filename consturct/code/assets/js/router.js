@@ -88,7 +88,7 @@ document.addEventListener('click',e=>{
  else if(d.action)studioDo(d.action)
  if(d.add||d.order!==undefined||d.cut!==undefined||d.topic)moveBlock(d)
 })
-sheet.addEventListener('click',e=>{if(e.target!==sheet||$('#privateKey'))return;const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()})
+sheet.addEventListener('click',e=>{if(e.target!==sheet)return;const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()})
 sheet.addEventListener('close',()=>{document.body.appendChild(toast);body.innerHTML='';back=null})
 query.oninput=()=>{
  const q=query.value

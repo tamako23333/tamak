@@ -97,7 +97,7 @@
 #self:not(.signed):not(:has(img)){padding:8px 3px;white-space:nowrap;background:none;border:0;border-radius:0;font-size:14px;color:var(--ink);font-weight:700;min-width:36px}
 .cloudBox label{display:block;font-weight:600;font-size:14px;margin:14px 0}
 .cloudBox input,.cloudBox textarea,.cloudBox #ticketValue{width:100%;background:white;border:1px solid #dddcd6;border-radius:13px;margin-top:7px;padding:13px 15px;font-size:15px;min-height:42px;line-height:1.5}
-.cloudBox #privateKey,.cloudBox #ticketValue{font:14px/1.6 Consolas,monospace;color:var(--ink);background:#fff3c7;margin:0 0 12px}
+.cloudBox #ticketValue{font:14px/1.6 Consolas,monospace;color:var(--ink);background:#fff3c7;margin:0 0 12px}
 .cloudBox .buttons{margin:16px 0;flex-wrap:wrap}.cloudBox small{color:#6d6b7a}
 .cloudBox summary{font-weight:600;cursor:pointer}.cloudBox details,.cloudBox section{margin:14px 0;border-top:1px solid #dfdfd7;padding:12px 0;overflow-wrap:anywhere}
 .cloudBox .line{gap:8px;flex-wrap:wrap}.cloudBox h3{margin:17px 0 8px}

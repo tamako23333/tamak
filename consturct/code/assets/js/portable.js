@@ -66,7 +66,7 @@ function followChoice(id){
  $('#leaveCard').onclick=()=>perform(true)
 }
 function transferPage(){
- pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　我的行李</div><h2 id="dTitle">以后在哪儿写，都由你决定。</h2><p>下载一份 ZIP，解压后打开 site 里的 index.html，就能离线看自己的提问和作品。只上传 site 文件夹，就可以放到自己的域名。</p><h3>给自己的存档</h3><p>private 里有公开内容的原始数据、自己写的回应、问题下的公开讨论和协作出处、关注与收藏、粉丝人数和主动留给你的名片。有合作提议被回应或作品关联的问题，还会附上共创记录和收益讨论提纲。OPML 文件可导入阅读器继续订阅。</p><p>只带走已发布的媒体版本。草稿、已撤回或下架的内容、登录密钥不在包内。别人的评论和名片只供自己留存。下载不会删除账号。</p><label><input type="checkbox" id="exportEmail"> 包含关注者授权的邮箱（仅存入 private）</label><div class="buttons"><button id="goZip"  class="cta">下载我的行李</button><button class="under" data-act="close">再逛一会</button></div><div id="packStatus" role="status"></div></div>')
+ pop('<div class="plain cloudBox"><div class="kicker">TAMAKO　/　我的行李</div><h2 id="dTitle">以后在哪儿写，都由你决定。</h2><p>下载一份 ZIP，解压后打开 site 里的 index.html，就能离线看自己的提问和作品。只上传 site 文件夹，就可以放到自己的域名。</p><h3>给自己的存档</h3><p>private 里有公开内容的原始数据、自己写的回应、问题下的公开讨论和协作出处、关注与收藏、粉丝人数和主动留给你的名片。有合作提议被回应或作品关联的问题，还会附上共创记录和收益讨论提纲。OPML 文件可导入阅读器继续订阅。</p><p>只带走已发布的媒体版本。草稿、已撤回或下架的内容、登录凭据不在包内。别人的评论和名片只供自己留存。下载不会删除账号。</p><label><input type="checkbox" id="exportEmail"> 包含关注者授权的邮箱（仅存入 private）</label><div class="buttons"><button id="goZip"  class="cta">下载我的行李</button><button class="under" data-act="close">再逛一会</button></div><div id="packStatus" role="status"></div></div>')
  const line=$('#packStatus')
  $('#goZip').onclick=e=>action(e.currentTarget,async()=>{
    try{await exportArchive(s=>line.textContent=s)}

@@ -19,7 +19,15 @@ dialog:not(.suitcase):not(.lightbox){border:0;border-radius:16px;width:min(430px
 dialog::backdrop{background:#10223985;backdrop-filter:blur(4px)}
 dialog .flex{display:flex;align-items:center}dialog .flex .grow{flex:1}dialog hr{border:0;border-top:1px solid #dfe9e6;margin:15px 0}
 dialog .btn{padding:10px 15px;background:#076f61;color:#fff;text-align:center;border-radius:8px;margin:8px 0}
-#identify{display:grid;gap:9px}#identify input,#personalKey{display:block;width:100%;background:#f3f7f7;padding:11px;margin-top:8px;border-radius:7px}
+#identify{display:grid;gap:9px}#identify input{display:block;width:100%;background:#f3f7f7;padding:11px;margin-top:8px;border-radius:7px}
+.wallpaperPick{display:block;width:100%;padding:0;cursor:pointer}
+.wallpaperPick .mySky{object-fit:cover}
+.myIntro button.myFace{overflow:hidden;cursor:pointer;padding:0}
+.nicknamePick{font:inherit;color:inherit;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.nicknamePick:hover{color:#127469}
+.userPhoto{width:36px;height:36px;object-fit:cover;border-radius:50%}
+.myIntro .myFace .userPhoto,.selfLink .userPhoto,.assetAvatar .userPhoto{width:100%;height:100%;position:absolute;inset:0}
+.selfLink,.assetAvatar{position:relative}
 .thread .cover{max-width:100%;max-height:440px}
 .reviewBox{line-height:1.7;font-size:15px;overflow-wrap:anywhere}
 .reviewBox section{padding:12px 0;border-bottom:1px solid #dae4e5}
@@ -33,6 +41,18 @@ dialog .mailForm input{width:100%;min-width:0;border:1px solid #d3e1e2;border-ra
 .mailRow{display:flex;gap:8px}
 .mailRow button{flex:none;color:#00695f;background:#e9f6f1;border-radius:10px;padding:6px 10px}
 .mailForm small:empty{display:none}
+#myProfile textarea{width:100%;resize:vertical;padding:10px;border:1px solid #d3e1e2;border-radius:10px;background:white;color:#203c43;font:inherit}
+#myProfile summary{cursor:pointer;font-size:14px;color:#146958}
+#myProfile details label{margin-top:12px}
+#myProfile small[role=status]{color:#983d34}
+.accountMenu{display:grid;width:min(350px,72vw)}
+.accountMenu>*{padding:14px 4px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5edeb;text-align:left;font-size:15px;color:#203c43}
+.accountMenu>:not(.signOut)::after{content:'›';color:#68857f;font-size:20px;line-height:1}
+.accountMenu .signOut{justify-content:center;color:#ad4136;border:0}
+.accountMenu>:hover{background:#f3f8f6}
+.mySpace .myIntro .myButtons>*{padding:7px 14px;font-size:14px}
+.mySpace .assetRow{flex-wrap:wrap}
+@media(max-width:520px){.mySpace .myIntro .myButtons>*{padding:6px 10px;font-size:13px}.mySpace .assetRow{gap:8px}.mySpace .assetRow a{font-size:13px}}
 dialog .mailSettings label{display:flex;align-items:center;gap:10px;cursor:pointer}
 dialog .mailSettings input{width:18px;height:18px;accent-color:#008473}
 .mailSettings p{margin:0}
